@@ -1276,6 +1276,102 @@ button, input, select, textarea {
   margin-bottom: 2rem;
 }
 
+.calc-form-header-festive {
+  text-align: center;
+  position: relative;
+  padding-top: 0.25rem;
+  margin-bottom: 1.75rem;
+}
+
+.calc-xmas-garland {
+  width: 100%;
+  max-width: 360px;
+  margin: 0 auto 0.25rem auto;
+  pointer-events: none;
+}
+
+.calc-xmas-garland-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.45));
+}
+
+.calc-xmas-garland .xmas-bulb {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: xmasSwayGentle 4s ease-in-out infinite;
+}
+
+.calc-xmas-garland .xmas-bulb-1 circle {
+  animation: xmasTwinkleRed 2.4s ease-in-out infinite;
+}
+
+.calc-xmas-garland .xmas-bulb-2 circle:first-of-type {
+  animation: xmasTwinkleGold 2.1s ease-in-out infinite 0.5s;
+}
+
+.calc-xmas-garland .xmas-bulb-3 circle {
+  animation: xmasTwinkleGreen 2.6s ease-in-out infinite 1s;
+}
+
+.calc-xmas-garland .xmas-star-glow {
+  filter: drop-shadow(0 0 6px rgba(255, 215, 0, 0.75));
+  animation: xmasTwinkleGold 2.5s ease-in-out infinite;
+}
+
+.calc-festive-title {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  text-align: center;
+  margin-bottom: 0.45rem !important;
+}
+
+.title-xmas-charm {
+  display: inline-block;
+  font-size: 1.2rem;
+  line-height: 1;
+  transform-origin: 50% 0%;
+  filter: drop-shadow(0 2px 6px rgba(212, 175, 55, 0.4));
+}
+
+.title-xmas-charm.charm-left {
+  animation: xmasSwayGentle 3.8s ease-in-out infinite;
+}
+
+.title-xmas-charm.charm-right {
+  animation: xmasSwayGentle 3.8s ease-in-out infinite 0.8s;
+}
+
+.calc-festive-sub {
+  text-align: center;
+  margin-bottom: 0 !important;
+}
+
+@keyframes xmasSwayGentle {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+
+@keyframes xmasTwinkleGold {
+  0%, 100% { opacity: 1; filter: drop-shadow(0 0 7px rgba(255, 215, 0, 0.85)); }
+  50% { opacity: 0.55; filter: drop-shadow(0 0 2px rgba(255, 215, 0, 0.35)); }
+}
+
+@keyframes xmasTwinkleRed {
+  0%, 100% { opacity: 0.65; filter: drop-shadow(0 0 3px rgba(230, 57, 70, 0.4)); }
+  50% { opacity: 1; filter: drop-shadow(0 0 8px rgba(230, 57, 70, 0.9)); }
+}
+
+@keyframes xmasTwinkleGreen {
+  0%, 100% { opacity: 0.7; filter: drop-shadow(0 0 3px rgba(42, 157, 111, 0.4)); }
+  50% { opacity: 1; filter: drop-shadow(0 0 8px rgba(42, 157, 111, 0.9)); }
+}
+
 .calc-group {
   margin-bottom: 1.75rem;
 }
@@ -4565,6 +4661,15 @@ textarea.form-control {
   .calc-form-side p {
     font-size: 0.66rem !important;
     margin-bottom: 0.75rem !important;
+  }
+  .calc-form-header-festive {
+    margin-bottom: 0.85rem !important;
+  }
+  .calc-xmas-garland {
+    max-width: 240px !important;
+  }
+  .title-xmas-charm {
+    font-size: 0.9rem !important;
   }
   .calc-group {
     margin-bottom: 0.75rem !important;
