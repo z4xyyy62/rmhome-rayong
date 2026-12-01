@@ -3389,6 +3389,10 @@ const MAX_CALC_ADDONS = 6;
 
 const DEFAULT_CALC_SETTINGS = {
   baseRate: 18500,
+  showMonthlyEst: true,
+  interestRate: 4.8,
+  loanYears: 30,
+  loanPercent: 100,
   addons: [
     { id: 'addon_1', label: 'สระว่ายน้ำส่วนตัวระบบเกลือ (+4.5 แสน)', price: 450000, type: 'fixed' },
     { id: 'addon_2', label: 'Smart Home + Solar Roof (+2.2 แสน)', price: 220000, type: 'fixed' },
@@ -3398,9 +3402,21 @@ const DEFAULT_CALC_SETTINGS = {
 
 function normalizeCalcSettings(parsed) {
   if (!parsed || typeof parsed !== 'object') {
-    return { baseRate: DEFAULT_CALC_SETTINGS.baseRate, addons: DEFAULT_CALC_SETTINGS.addons.map(a => ({ ...a })) };
+    return {
+      baseRate: DEFAULT_CALC_SETTINGS.baseRate,
+      showMonthlyEst: true,
+      interestRate: DEFAULT_CALC_SETTINGS.interestRate,
+      loanYears: DEFAULT_CALC_SETTINGS.loanYears,
+      loanPercent: DEFAULT_CALC_SETTINGS.loanPercent,
+      addons: DEFAULT_CALC_SETTINGS.addons.map(a => ({ ...a }))
+    };
   }
   const baseRate = parseInt(parsed.baseRate ?? parsed.premium ?? parsed.standard, 10) || 18500;
+  const showMonthlyEst = parsed.showMonthlyEst !== false;
+  const parsedInterest = parseFloat(parsed.interestRate);
+  const interestRate = Number.isFinite(parsedInterest) && parsedInterest >= 0 ? parsedInterest : 4.8;
+  const loanYears = Math.max(1, parseInt(parsed.loanYears, 10) || 30);
+  const loanPercent = Math.min(100, Math.max(1, parseInt(parsed.loanPercent, 10) || 100));
   let addons;
   if (Array.isArray(parsed.addons)) {
     addons = parsed.addons.slice(0, MAX_CALC_ADDONS).map((a, idx) => ({
@@ -3417,7 +3433,7 @@ function normalizeCalcSettings(parsed) {
       { id: 'addon_3', label: 'งาน Built-in ตกแต่งภายใน (+3,500 บ./ตร.ม.)', price: parseInt(parsed.interior, 10) || 3500, type: 'per_sqm' }
     ];
   }
-  return { baseRate, addons };
+  return { baseRate, showMonthlyEst, interestRate, loanYears, loanPercent, addons };
 }
 
 function getStoredCalculatorSettings() {
@@ -3555,6 +3571,11 @@ function initCalculatorCMS() {
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const baseRate = parseInt(document.getElementById('calcBaseRate')?.value, 10) || 18500;
+      const showMonthlyEst = document.getElementById('calcShowMonthly')?.checked !== false;
+      const rawRate = parseFloat(document.getElementById('calcInterestRate')?.value);
+      const interestRate = Number.isFinite(rawRate) && rawRate >= 0 ? rawRate : 4.8;
+      const loanYears = Math.max(1, parseInt(document.getElementById('calcLoanYears')?.value, 10) || 30);
+      const loanPercent = Math.min(100, Math.max(1, parseInt(document.getElementById('calcLoanPercent')?.value, 10) || 100));
       const addons = collectCalcAddonsFromDom();
 
       const hasEmptyLabel = addons.some(a => !a.label);
@@ -3563,7 +3584,7 @@ function initCalculatorCMS() {
         return;
       }
 
-      saveCalculatorSettings({ baseRate, addons });
+      saveCalculatorSettings({ baseRate, showMonthlyEst, interestRate, loanYears, loanPercent, addons });
 
       const feedback = document.getElementById('calcSettingsSaveFeedback');
       if (feedback) {
@@ -3581,6 +3602,14 @@ function loadCalculatorSettingsForm() {
   const s = getStoredCalculatorSettings();
   const baseEl = document.getElementById('calcBaseRate');
   if (baseEl) baseEl.value = s.baseRate;
+  const showEl = document.getElementById('calcShowMonthly');
+  if (showEl) showEl.checked = s.showMonthlyEst !== false;
+  const intEl = document.getElementById('calcInterestRate');
+  if (intEl) intEl.value = s.interestRate;
+  const yrsEl = document.getElementById('calcLoanYears');
+  if (yrsEl) yrsEl.value = s.loanYears;
+  const pctEl = document.getElementById('calcLoanPercent');
+  if (pctEl) pctEl.value = s.loanPercent;
   _editingCalcAddons = Array.isArray(s.addons) ? s.addons.map(a => ({ ...a })) : [];
   renderAdminCalcAddonsList();
 }

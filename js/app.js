@@ -1135,7 +1135,9 @@ function initCalculator() {
   const addonsGroup = document.getElementById('calcAddonsGroup');
   const addonsContainer = document.getElementById('calcAddonsContainer');
   const totalPriceDisplay = document.getElementById('calcTotalPrice');
+  const monthlyWrap = document.getElementById('calcMonthlyWrap');
   const monthlyEstDisplay = document.getElementById('calcMonthlyEst');
+  const monthlyNoteDisplay = document.getElementById('calcMonthlyNote');
   const bookEstimateBtn = document.getElementById('btnBookEstimate');
 
   const MAX_ADDONS = 6;
@@ -1147,14 +1149,30 @@ function initCalculator() {
 
   let calcSettings = {
     baseRate: 18500,
+    showMonthlyEst: true,
+    interestRate: 4.8,
+    loanYears: 30,
+    loanPercent: 100,
     addons: DEFAULT_ADDONS
   };
 
   function normalizeCalcSettings(parsed) {
     if (!parsed || typeof parsed !== 'object') {
-      return { baseRate: 18500, addons: DEFAULT_ADDONS };
+      return {
+        baseRate: 18500,
+        showMonthlyEst: true,
+        interestRate: 4.8,
+        loanYears: 30,
+        loanPercent: 100,
+        addons: DEFAULT_ADDONS
+      };
     }
     const baseRate = parseInt(parsed.baseRate ?? parsed.premium ?? parsed.standard, 10) || 18500;
+    const showMonthlyEst = parsed.showMonthlyEst !== false;
+    const parsedInterest = parseFloat(parsed.interestRate);
+    const interestRate = Number.isFinite(parsedInterest) && parsedInterest >= 0 ? parsedInterest : 4.8;
+    const loanYears = Math.max(1, parseInt(parsed.loanYears, 10) || 30);
+    const loanPercent = Math.min(100, Math.max(1, parseInt(parsed.loanPercent, 10) || 100));
     let addons;
     if (Array.isArray(parsed.addons)) {
       addons = parsed.addons.slice(0, MAX_ADDONS).map((a, idx) => ({
@@ -1170,7 +1188,7 @@ function initCalculator() {
         { id: 'addon_3', label: 'งาน Built-in ตกแต่งภายใน (+3,500 บ./ตร.ม.)', price: parseInt(parsed.interior, 10) || 3500, type: 'per_sqm' }
       ];
     }
-    return { baseRate, addons };
+    return { baseRate, showMonthlyEst, interestRate, loanYears, loanPercent, addons };
   }
 
   function loadCalcRatesFromStorage() {
@@ -1264,11 +1282,27 @@ function initCalculator() {
     const millions = (basePrice / 1000000).toFixed(2);
     totalPriceDisplay.textContent = `฿ ${millions} ล้านบาท`;
 
-    // Monthly installment estimate (Approx 30 yrs @ 4.8% per month ~ 5,240 per million)
-    const monthlyRatePerMillion = 5240;
-    const estimatedMonthly = Math.round((basePrice / 1000000) * monthlyRatePerMillion);
-    if (monthlyEstDisplay) {
-      monthlyEstDisplay.textContent = `${estimatedMonthly.toLocaleString('th-TH')} บาท/เดือน`;
+    // Monthly installment estimate (คำนวณตามสูตรธนาคาร PMT จากค่าที่ตั้งในแดชบอร์ด)
+    if (monthlyWrap) {
+      monthlyWrap.style.display = calcSettings.showMonthlyEst ? '' : 'none';
+    }
+    if (calcSettings.showMonthlyEst) {
+      const principal = basePrice * (calcSettings.loanPercent / 100);
+      const months = calcSettings.loanYears * 12;
+      const monthlyRate = (calcSettings.interestRate / 100) / 12;
+      let estimatedMonthly = 0;
+      if (monthlyRate > 0) {
+        const factor = Math.pow(1 + monthlyRate, months);
+        estimatedMonthly = Math.round(principal * (monthlyRate * factor) / (factor - 1));
+      } else {
+        estimatedMonthly = Math.round(principal / months);
+      }
+      if (monthlyEstDisplay) {
+        monthlyEstDisplay.textContent = `${estimatedMonthly.toLocaleString('th-TH')} บาท/เดือน`;
+      }
+      if (monthlyNoteDisplay) {
+        monthlyNoteDisplay.textContent = `*คิดจากอัตราดอกเบี้ย ${calcSettings.interestRate}% ระยะเวลา ${calcSettings.loanYears} ปี วงเงินกู้ ${calcSettings.loanPercent}%`;
+      }
     }
   }
 
