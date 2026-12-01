@@ -304,130 +304,124 @@ button, input, select, textarea {
    ========================================================================== */
 
 .text-gold {
-  color: #e6ca7a;
+  color: var(--color-gold-400);
 }
 
 .text-gold-gradient {
-  color: #e6ca7a;
+  color: var(--color-gold-400);
   display: inline-block;
 }
 
 .gold-badge {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.36rem 0.95rem;
-  background: rgba(212, 175, 55, 0.08);
-  border: 1px solid rgba(212, 175, 55, 0.28);
-  border-radius: 6px;
-  color: #ebd28a;
-  font-size: 0.74rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  backdrop-filter: blur(6px);
+  gap: 0.5rem;
+  padding: 0.4rem 1rem;
+  background: rgba(212, 175, 55, 0.12);
+  border: 1px solid var(--border-gold-subtle);
+  border-radius: var(--radius-full);
+  color: var(--color-gold-300);
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
 }
 
 .gold-badge svg {
-  width: 14px;
-  height: 14px;
-  fill: #e6ca7a;
+  width: 16px;
+  height: 16px;
+  fill: var(--color-gold-400);
 }
 
 .section-tag {
   text-align: center;
-  margin-bottom: 0.85rem;
+  margin-bottom: 0.75rem;
 }
 
 .section-title {
-  font-size: clamp(1.75rem, 2.8vw, 2.35rem);
+  font-size: 2.25rem;
   font-weight: 700;
   line-height: 1.3;
   text-align: center;
   color: var(--text-pure);
-  margin-bottom: 0.85rem;
-  letter-spacing: -0.02em;
+  margin-bottom: 1rem;
+  letter-spacing: -0.015em;
 }
 
 .section-subtitle {
-  font-size: 1.02rem;
-  color: rgba(240, 224, 227, 0.82);
+  font-size: 1.05rem;
+  color: var(--text-muted);
   text-align: center;
-  max-width: 680px;
-  margin: 0 auto 3.25rem auto;
+  max-width: 700px;
+  margin: 0 auto 3.5rem auto;
   font-weight: 400;
-  line-height: 1.75;
+  line-height: 1.7;
 }
 
-/* Modern Architectural Luxury Buttons */
+/* Button Styles */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.55rem;
-  padding: 0.75rem 1.65rem;
-  border-radius: 10px;
-  font-size: 0.92rem;
+  gap: 0.5rem;
+  padding: 0.65rem 1.4rem;
+  border-radius: 9px;
+  font-size: 0.9rem;
   font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: 0.01em;
+  line-height: 1.35;
   cursor: pointer;
-  transition: background-color 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, color 220ms ease, box-shadow 220ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1), filter 220ms ease;
-  border: 1px solid transparent;
+  transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease, box-shadow 220ms ease, transform 220ms ease, filter 220ms ease;
+  border: none;
   position: relative;
   z-index: 1;
   text-align: center;
 }
 
 .btn-gold {
-  background: #d8b75a;
-  color: #1a0609;
-  border-color: rgba(255, 240, 194, 0.35);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 2px 8px rgba(0, 0, 0, 0.28);
+  background: var(--color-gold-500);
+  color: #1f070b;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
   font-weight: 600;
 }
 
 .btn-gold:hover {
-  background: #e3c670;
-  transform: translateY(-1.5px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 6px 16px rgba(0, 0, 0, 0.34);
+  background: var(--color-gold-400);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
   color: #120406;
 }
 
 .btn-gold:active {
   transform: translateY(0);
-  background: #cca94a;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  filter: brightness(0.96);
 }
 
 .btn-outline-gold {
-  background: rgba(24, 7, 11, 0.58);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  color: #f3df9e;
-  border: 1px solid rgba(216, 183, 90, 0.55);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  background: rgba(56, 12, 20, 0.65);
+  color: var(--color-gold-300);
+  border: 1.5px solid var(--color-gold-500);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
 }
 
 .btn-outline-gold:hover {
-  background: rgba(216, 183, 90, 0.14);
-  border-color: #ebd28a;
-  color: #ffffff;
-  transform: translateY(-1.5px);
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+  background: rgba(212, 175, 55, 0.14);
+  border-color: var(--color-gold-300);
+  color: var(--color-gold-100);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
 }
 
 .btn-emerald {
   background: var(--color-primary-600);
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 8px rgba(0, 0, 0, 0.24);
+  color: #fff;
+  border: 1px solid var(--color-primary-400);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
 }
 
 .btn-emerald:hover {
   background: var(--color-primary-500);
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
-  transform: translateY(-1.5px);
+  filter: brightness(1.06);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
+  transform: translateY(-1px);
 }
 
 /* ==========================================================================
@@ -638,17 +632,14 @@ button, input, select, textarea {
 }
 
 .btn-nav-call {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 0.45rem;
-  font-family: var(--font-sans);
-  font-variant-numeric: tabular-nums;
-  font-size: 0.86rem;
+  gap: 0.5rem;
+  font-size: 0.88rem;
   font-weight: 600;
-  color: #f1d77e;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(216, 183, 90, 0.35);
-  padding: 0.54rem 1.05rem;
+  color: var(--color-gold-300);
+  border: 1px solid var(--border-gold-subtle);
+  padding: 0.55rem 1.05rem;
   border-radius: 9px;
   white-space: nowrap;
   flex-shrink: 0;
@@ -656,9 +647,9 @@ button, input, select, textarea {
 }
 
 .btn-nav-call:hover {
-  background: rgba(216, 183, 90, 0.14);
-  border-color: #ebd28a;
-  color: #ffffff;
+  background: rgba(212, 175, 55, 0.12);
+  border-color: var(--color-gold-400);
+  color: var(--color-gold-100);
 }
 
 /* Mobile Toggle */
@@ -981,13 +972,13 @@ button, input, select, textarea {
 }
 
 .hero-title {
-  font-size: clamp(2.2rem, 4.1vw, 3.55rem);
-  line-height: 1.24;
+  font-size: 3.3rem;
+  line-height: 1.28;
   font-weight: 700;
   color: var(--text-pure);
-  margin-bottom: 1.15rem;
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.58);
-  letter-spacing: -0.02em;
+  margin-bottom: 1.25rem;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
+  letter-spacing: -0.015em;
 }
 
 .hero-title span {
@@ -996,20 +987,20 @@ button, input, select, textarea {
 
 .hero-title .hero-brand-gold {
   display: block;
-  color: #ebd28a;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
+  color: var(--color-gold-400);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
   font-weight: 700;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
 }
 
 .hero-description {
-  font-size: 1.08rem;
-  color: rgba(255, 255, 255, 0.92);
-  max-width: 680px;
-  margin: 0 auto 2.15rem auto;
+  font-size: 1.12rem;
+  color: #ffffff;
+  max-width: 720px;
+  margin: 0 auto 2.25rem auto;
   font-weight: 400;
   line-height: 1.75;
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.65);
 }
 
 .hero-actions {
@@ -1050,20 +1041,19 @@ button, input, select, textarea {
 
 .stat-number {
   font-family: var(--font-sans);
-  font-size: 2.3rem;
-  font-weight: 600;
+  font-size: 2.2rem;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.03em;
-  color: #ebd28a;
+  letter-spacing: -0.02em;
+  color: var(--color-gold-400);
   line-height: 1.15;
-  margin-bottom: 0.28rem;
+  margin-bottom: 0.3rem;
 }
 
 .stat-label {
-  font-size: 0.84rem;
-  color: rgba(255, 245, 245, 0.78);
-  font-weight: 400;
-  letter-spacing: 0.01em;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-weight: 500;
 }
 
 /* ==========================================================================
@@ -1086,30 +1076,30 @@ button, input, select, textarea {
 }
 
 .filter-btn {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: rgba(255, 245, 245, 0.8);
-  padding: 0.48rem 1.05rem;
+  background: var(--bg-festive-green-subtle);
+  border: 1px solid var(--border-festive-green);
+  color: var(--text-muted);
+  padding: 0.45rem 1rem;
   border-radius: 8px;
-  font-size: 0.84rem;
-  font-weight: 500;
+  font-size: 0.82rem;
+  font-weight: 600;
   cursor: pointer;
   transition: all 220ms ease;
   position: relative;
 }
 
 .filter-btn:hover {
-  border-color: rgba(216, 183, 90, 0.55);
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--color-gold-400);
+  color: var(--color-gold-200);
+  background: rgba(22, 70, 50, 0.9);
 }
 
 .filter-btn.active {
   background: var(--color-primary-500);
   color: #ffffff;
   font-weight: 600;
-  border: 1px solid rgba(216, 183, 90, 0.65);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
+  border: 1px solid var(--color-gold-500);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
 }
 
 .has-ribbon {
@@ -1651,8 +1641,8 @@ button, input, select, textarea {
   font-size: 2.75rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.03em;
-  color: #ebd28a;
+  letter-spacing: -0.02em;
+  color: var(--color-gold-400);
   line-height: 1.15;
   margin-bottom: 0.5rem;
 }
@@ -2178,67 +2168,67 @@ button, input, select, textarea {
   align-items: center;
 }
 
-/* Modern Matte Gold Review Button */
+/* Matte Gold Review Button (+ เขียนรีวิวความประทับใจ) */
 .btn-review-add-gold {
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
-  padding: 0.7rem 1.45rem;
-  background: #d8b75a;
-  color: #1a0609;
+  padding: 0.65rem 1.35rem;
+  background: var(--color-gold-500);
+  color: #1f070b;
   font-size: 0.9rem;
   font-weight: 600;
   font-family: inherit;
-  border: 1px solid rgba(255, 240, 194, 0.35);
-  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 9px;
   cursor: pointer;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 2px 8px rgba(0, 0, 0, 0.25);
-  transition: background-color 220ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  transition: background-color 220ms ease, transform 220ms ease, box-shadow 220ms ease, filter 220ms ease;
   white-space: nowrap;
   text-decoration: none;
 }
 
 .btn-review-add-gold:hover {
-  transform: translateY(-1.5px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 6px 14px rgba(0, 0, 0, 0.32);
-  background: #e3c670;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
+  background: var(--color-gold-400);
   color: #120406;
 }
 
 .btn-review-add-gold:active {
   transform: translateY(0);
-  background: #cca94a;
+  filter: brightness(0.96);
 }
 
 .btn-gold-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 21px;
-  height: 21px;
-  background: #1a0609;
-  color: #ebd28a;
-  border-radius: 6px;
-  font-size: 0.9rem;
+  width: 22px;
+  height: 22px;
+  background: #042217;
+  color: var(--color-gold-400);
+  border-radius: 50%;
+  font-size: 0.95rem;
   font-weight: 700;
   line-height: 1;
 }
 
-/* Dynamic Realtime Badge */
+/* Dynamic Realtime Badge (มุมซ้ายบน เมื่อมีรีวิวเกิน 3 รายการ) */
 .reviews-badge-wrap {
-  margin-top: 0.65rem;
+  margin-top: 0.6rem;
 }
 
 .reviews-more-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.48rem 1.05rem;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(216, 183, 90, 0.4);
-  border-radius: 8px;
-  color: #ebd28a;
-  font-size: 0.84rem;
+  padding: 0.5rem 1.05rem;
+  background: rgba(14, 61, 41, 0.78);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  border-radius: 9px;
+  color: var(--color-gold-300);
+  font-size: 0.85rem;
   font-weight: 600;
   font-family: inherit;
   cursor: pointer;
@@ -2246,10 +2236,10 @@ button, input, select, textarea {
 }
 
 .reviews-more-pill:hover {
-  background: rgba(216, 183, 90, 0.14);
-  border-color: #ebd28a;
+  background: rgba(20, 83, 56, 0.95);
+  border-color: var(--color-gold-400);
   transform: translateY(-1px);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.24);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
   color: #ffffff;
 }
 
@@ -2786,9 +2776,9 @@ textarea.form-control {
 }
 
 .float-call {
-  background: #d8b75a;
+  background: var(--color-gold-500);
   color: #0c1a14;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 3px 10px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
 }
 
 .float-call svg {
@@ -3334,23 +3324,23 @@ textarea.form-control {
   align-items: center;
   gap: 0.5rem;
   padding: 0.55rem 1.35rem !important;
-  background: rgba(15, 23, 42, 0.88);
-  border: 1px solid rgba(37, 244, 238, 0.5);
+  background: #0f172a;
+  border: 1.5px solid #25f4ee;
   border-radius: 9px;
   color: #ffffff;
-  font-size: 0.86rem !important;
+  font-size: 0.88rem !important;
   font-weight: 600;
   text-decoration: none;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
   transition: all 220ms ease;
 }
 
 .btn-tiktok-pill:hover {
   transform: translateY(-1px);
-  border-color: rgba(254, 44, 85, 0.8);
-  background: rgba(15, 23, 42, 1);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
-  color: #ebd28a;
+  border-color: #fe2c55;
+  filter: brightness(1.08);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  color: var(--color-gold-300);
 }
 
 .tiktok-brand-svg {
@@ -3505,28 +3495,27 @@ textarea.form-control {
   align-items: center;
   gap: 0.35rem;
   padding: 0.45rem 1rem;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(4, 20, 14, 0.75);
+  border: 1px solid rgba(212, 175, 55, 0.3);
   border-radius: 8px;
-  color: rgba(255, 245, 245, 0.78);
+  color: #cbd5e1;
   font-size: 0.82rem;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
   transition: all 220ms ease;
 }
 
 .view-mode-pill:hover {
-  border-color: rgba(216, 183, 90, 0.55);
+  border-color: var(--color-gold-400);
   color: #ffffff;
-  background: rgba(255, 255, 255, 0.08);
+  filter: brightness(1.08);
 }
 
 .view-mode-pill.active {
   background: #0e3d29;
-  border-color: rgba(216, 183, 90, 0.65);
-  color: #ebd28a;
-  font-weight: 600;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
+  border-color: var(--color-gold-500);
+  color: var(--color-gold-300);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
 }
 
 .orbit-stage-wrapper {
@@ -3789,9 +3778,9 @@ textarea.form-control {
 }
 
 .btn-orbit-view {
-  background: rgba(14, 61, 41, 0.92);
-  color: #ebd28a;
-  border: 1px solid rgba(216, 183, 90, 0.55);
+  background: #0e3d29;
+  color: var(--color-gold-300);
+  border: 1px solid var(--color-gold-500);
   padding: 0.5rem 1rem;
   font-size: 0.82rem;
   font-weight: 600;
@@ -3802,10 +3791,9 @@ textarea.form-control {
 }
 
 .btn-orbit-view:hover {
-  background: #d8b75a;
-  border-color: #ebd28a;
-  color: #0b1c14;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
+  background: var(--color-gold-500);
+  color: #03140d;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
 }
 
 /* Orbit Controls Bar */
@@ -3823,10 +3811,10 @@ textarea.form-control {
   align-items: center;
   gap: 0.35rem;
   padding: 0.42rem 0.95rem;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(216, 183, 90, 0.3);
+  background: rgba(14, 61, 41, 0.65);
+  border: 1px solid rgba(212, 175, 55, 0.35);
   border-radius: 8px;
-  color: rgba(255, 255, 255, 0.9);
+  color: #ffffff;
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
@@ -3840,21 +3828,22 @@ textarea.form-control {
 }
 
 .btn-orbit-control:hover {
-  background: rgba(14, 61, 41, 0.8);
-  border-color: #ebd28a;
-  color: #ebd28a;
+  background: #0e3d29;
+  border-color: var(--color-gold-400);
+  color: var(--color-gold-300);
+  filter: brightness(1.06);
 }
 
 .btn-orbit-toggle {
-  background: rgba(4, 20, 14, 0.78);
-  border-color: rgba(37, 244, 238, 0.55);
-  color: #5eead4;
+  background: rgba(4, 20, 14, 0.8);
+  border-color: #25f4ee;
+  color: #25f4ee;
 }
 
 .btn-orbit-toggle:hover {
-  border-color: #5eead4;
+  border-color: #25f4ee;
   color: #ffffff;
-  background: rgba(4, 20, 14, 0.95);
+  filter: brightness(1.08);
 }
 
 .orbit-guide-hint {
