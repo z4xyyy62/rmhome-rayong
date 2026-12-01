@@ -571,7 +571,7 @@
         <!-- Form Side -->
         <div class="calc-form-side">
           <h3>กำหนดความต้องการสร้างบ้านของคุณ</h3>
-          <p>ปรับเลื่อนขนาดพื้นที่และเกรดวัสดุเพื่อดูราคาแบบเรียลไทม์</p>
+          <p>ปรับเลื่อนขนาดพื้นที่และเลือกออปชันพิเศษเพื่อดูราคาแบบเรียลไทม์</p>
 
           <!-- Area Slider -->
           <div class="calc-group">
@@ -588,47 +588,23 @@
             </div>
           </div>
 
-          <!-- Grade Selection -->
-          <div class="calc-group">
-            <div class="calc-label-row">
-              <span class="calc-label">ระดับสเปกวัสดุก่อสร้าง:</span>
-            </div>
-            <div class="spec-selector-grid">
-              <div class="spec-option-card" data-rate="15500" data-tier="standard">
-                <div class="spec-title">Standard Silver</div>
-                <div class="spec-desc" id="calcDescStandard">15,500 บ./ตร.ม.</div>
-                <div style="font-size:0.7rem; color:var(--text-dim); margin-top:0.2rem;">วัสดุ SCG มาตรฐาน</div>
-              </div>
-              <div class="spec-option-card active" data-rate="18500" data-tier="premium">
-                <div class="spec-title">Luxury Gold 👑</div>
-                <div class="spec-desc" id="calcDescPremium">18,500 บ./ตร.ม.</div>
-                <div style="font-size:0.7rem; color:var(--text-dim); margin-top:0.2rem;">สเปกพรีเมียมยอดนิยม</div>
-              </div>
-              <div class="spec-option-card" data-rate="23000" data-tier="luxury">
-                <div class="spec-title">Ultra Platinum</div>
-                <div class="spec-desc" id="calcDescLuxury">23,000 บ./ตร.ม.</div>
-                <div style="font-size:0.7rem; color:var(--text-dim); margin-top:0.2rem;">คัดสรรวัสดุนำเข้าหรู</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Add-ons Checkbox -->
-          <div class="calc-group">
+          <!-- Add-ons Checkbox (Dynamic up to 6 items from Admin Dashboard) -->
+          <div class="calc-group" id="calcAddonsGroup">
             <div class="calc-label-row">
               <span class="calc-label">ออปชันพิเศษเพิ่มเติม (Add-ons):</span>
             </div>
-            <div class="options-toggle-row">
+            <div class="options-toggle-row" id="calcAddonsContainer">
               <label class="toggle-item">
-                <input type="checkbox" id="optPool">
-                <span id="optPoolLabel">สระว่ายน้ำส่วนตัวระบบเกลือ (+4.5 แสน)</span>
+                <input type="checkbox" class="calc-addon-cb" data-addon-idx="0">
+                <span>สระว่ายน้ำส่วนตัวระบบเกลือ (+4.5 แสน)</span>
               </label>
               <label class="toggle-item">
-                <input type="checkbox" id="optSmart">
-                <span id="optSmartLabel">Smart Home + Solar Roof (+2.2 แสน)</span>
+                <input type="checkbox" class="calc-addon-cb" data-addon-idx="1">
+                <span>Smart Home + Solar Roof (+2.2 แสน)</span>
               </label>
               <label class="toggle-item">
-                <input type="checkbox" id="optInterior">
-                <span id="optInteriorLabel">งาน Built-in ตกแต่งภายใน (+3,500 บ./ตร.ม.)</span>
+                <input type="checkbox" class="calc-addon-cb" data-addon-idx="2">
+                <span>งาน Built-in ตกแต่งภายใน (+3,500 บ./ตร.ม.)</span>
               </label>
             </div>
           </div>
@@ -1575,8 +1551,8 @@
   </div>
 
   <!-- Javascript -->
-  <script src="js/cloud-sync.js?v=20261201fix"></script>
-  <script src="js/app.js?v=20261201fix"></script>
+  <script src="js/cloud-sync.js?v=20261201calc"></script>
+  <script src="js/app.js?v=20261201calc"></script>
 </body>
 
 </html>

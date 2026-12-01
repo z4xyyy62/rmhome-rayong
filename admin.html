@@ -1180,35 +1180,42 @@
         </div>
 
         <form id="calculatorSettingsForm">
-          <div class="form-grid-2col">
-            <div class="form-group">
-              <label class="form-label" for="calcRateStandard">ราคาเกรด Standard (บาท / ตร.ม.) *</label>
-              <input type="number" id="calcRateStandard" class="form-control" value="15500" required>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="calcRatePremium">ราคาเกรด Premium (บาท / ตร.ม.) *</label>
-              <input type="number" id="calcRatePremium" class="form-control" value="18500" required>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="calcRateLuxury">ราคาเกรด Luxury (บาท / ตร.ม.) *</label>
-              <input type="number" id="calcRateLuxury" class="form-control" value="22500" required>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="calcCostPool">ราคาสระว่ายน้ำระบบเกลือ (บาท)</label>
-              <input type="number" id="calcCostPool" class="form-control" value="450000">
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="calcCostSmart">ราคา Smart Home + Solar (บาท)</label>
-              <input type="number" id="calcCostSmart" class="form-control" value="220000">
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="calcRateInterior">ราคาบิ้วท์อินตกแต่งภายใน (บาท / ตร.ม.)</label>
-              <input type="number" id="calcRateInterior" class="form-control" value="3500">
+          <div class="cms-section-group" style="margin-bottom:1.5rem; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:1.25rem;">
+            <h4 style="font-size:0.95rem; font-weight:700; color:#0e3d29; margin-bottom:0.85rem;">
+              📐 ราคาค่าก่อสร้างพื้นฐาน
+            </h4>
+            <div class="form-group" style="max-width:360px;">
+              <label class="form-label" for="calcBaseRate">ราคาค่าก่อสร้างพื้นฐาน (บาท / ตร.ม.) *</label>
+              <input type="number" id="calcBaseRate" class="form-control" value="18500" min="1000" required>
             </div>
           </div>
-          <div style="margin-top:1.5rem; display:flex; align-items:center; gap:1rem;">
+
+          <div class="cms-section-group" style="margin-bottom:1.5rem; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:1.25rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+              <div>
+                <h4 style="font-size:0.95rem; font-weight:700; color:#0e3d29; margin:0;">
+                  ☑️ ออปชันพิเศษเพิ่มเติม (Add-ons) — ปรับเพิ่ม/ลดช่องติ๊กได้ (สูงสุด 6 ข้อ)
+                </h4>
+                <p style="font-size:0.78rem; color:#64748b; margin:4px 0 0 0;">
+                  จำนวนข้อที่ตั้งไว้ตรงนี้จะแสดงเป็นช่องติ๊กบนหน้าเว็บตามจริง (เช่น ตั้งไว้ 2 ข้อ จะโชว์แค่ 2 ติ๊ก)
+                </p>
+              </div>
+              <div style="display:flex; align-items:center; gap:0.6rem;">
+                <span class="badge-trend green" id="calcAddonsCountBadge">3 / 6 ข้อ</span>
+                <button type="button" id="btnAddCalcAddon" class="btn-action-outline" style="background:#0e3d29; color:#fff; border-color:#d4af37; font-weight:600;">
+                  + เพิ่มหัวข้อติ๊ก
+                </button>
+              </div>
+            </div>
+
+            <div id="adminCalcAddonsList" style="display:flex; flex-direction:column; gap:0.85rem;">
+              <!-- Dynamic Add-on rows injected by js/admin.js -->
+            </div>
+          </div>
+
+          <div style="margin-top:1.5rem; display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
             <button type="submit" class="btn-green-submit" id="btnSaveCalculatorSettings">
-              💾 บันทึกอัตราคำนวณงบ
+              💾 บันทึกการตั้งค่าคำนวณงบ
             </button>
             <span id="calcSettingsSaveFeedback" style="font-size:0.85rem; color:#16a34a; font-weight:600; display:none;">
               ✅ บันทึกการตั้งค่าคำนวณงบเรียบร้อยแล้ว!
@@ -1691,8 +1698,8 @@
     </div>
   </div>
 
-  <script src="js/cloud-sync.js?v=20261201fix"></script>
-  <script src="js/admin.js?v=20261201fix"></script>
+  <script src="js/cloud-sync.js?v=20261201calc"></script>
+  <script src="js/admin.js?v=20261201calc"></script>
 </body>
 </html>
 
