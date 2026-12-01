@@ -1,18 +1,30 @@
-﻿/**
+/**
  * RMHome Cloud Sync Engine (Firebase Realtime Database)
- * เธเธดเธเธเนเธเนเธญเธกเธนเธฅเนเธ”เธเธเธญเธฃเนเธ”เนเธฅเธฐเธซเธเนเธฒเน€เธงเนเธเธซเธฅเธฑเธเนเธเธ Real-time เธ—เธฑเนเธงเนเธฅเธ
+ * ซิงค์ข้อมูลแดชบอร์ดและหน้าเว็บหลักแบบ Real-time ทั่วโลก
  */
 
 (function () {
   const CLOUD_CONFIG_KEY = 'rm_cloud_db_url';
   const DEFAULT_CLOUD_URL = 'https://rmhome-35591-default-rtdb.asia-southeast1.firebasedatabase.app';
-  
-  // URL เน€เธฃเธดเนเธกเธ•เนเธเน€เธเธทเนเธญเธกเธ•เนเธญเธเธฑเธ Firebase Realtime Database เธเธญเธเธเธธเธ“เธญเธฑเธ•เนเธเธกเธฑเธ•เธด
+
+  // URL เริ่มต้นเชื่อมต่อกับ Firebase Realtime Database ของคุณอัตโนมัติ
   let cloudDbUrl = localStorage.getItem(CLOUD_CONFIG_KEY) || DEFAULT_CLOUD_URL;
 
   function cleanUrl(url) {
     if (!url) return '';
     return url.trim().replace(/\/+$/, '');
+  }
+
+  // BroadcastChannel สำหรับซิงค์ข้อมูลข้ามแท็บทันทีในเบราว์เซอร์เดียวกัน
+  let _bc = null;
+  try {
+    _bc = new BroadcastChannel('rmhome_sync');
+  } catch (e) {}
+
+  function broadcastUpdate(key) {
+    try {
+      if (_bc) _bc.postMessage({ key, ts: Date.now() });
+    } catch (e) {}
   }
 
   const CloudSync = {
@@ -30,19 +42,16 @@
       return Boolean(url && (url.includes('firebase') || url.startsWith('http')));
     },
 
-    /**
-     * เธ”เธถเธเธเนเธญเธกเธนเธฅเธ—เธฑเนเธเธซเธกเธ”เธเธฒเธ Cloud Database เธฅเธเธกเธฒเธญเธฑเธเน€เธ”เธ•เน€เธเธฃเธทเนเธญเธ
-     */
+    // ดึงข้อมูลทั้งหมดจาก Cloud Database ลงมาอัปเดตในเครื่อง
     fetchAll: async function () {
       const baseUrl = this.getUrl();
       if (!baseUrl) return null;
 
       try {
-        const res = await fetch(`${baseUrl}/rmhome.json?timeout=6s`);
+        const res = await fetch(`${baseUrl}/rmhome.json?timeout=6s&_t=${Date.now()}`);
         if (!res.ok) throw new Error('Cloud fetch failed');
         const data = await res.json();
         if (data && typeof data === 'object') {
-          // เธญเธฑเธเน€เธ”เธ•เธฅเธ local storage
           Object.keys(data).forEach(key => {
             if (data[key] !== undefined && data[key] !== null) {
               const val = typeof data[key] === 'object' ? JSON.stringify(data[key]) : String(data[key]);
@@ -61,12 +70,10 @@
       return null;
     },
 
-    /**
-     * เธชเนเธเธเนเธญเธกเธนเธฅ 1 เธฃเธฒเธขเธเธฒเธฃเธเธถเนเธ Cloud Database
-     */
+    // ส่งข้อมูล 1 รายการขึ้น Cloud Database
     saveItem: async function (key, value) {
       const baseUrl = this.getUrl();
-      if (!baseUrl) return;
+      if (!baseUrl) return false;
 
       try {
         const res = await fetch(`${baseUrl}/rmhome/${key}.json`, {
@@ -74,8 +81,9 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(value)
         });
+        if (!res.ok) return false;
 
-        // เธญเธฑเธเน€เธ”เธ• timestamp เธเธฅเธฒเธ เน€เธเธทเนเธญเนเธซเนเธ—เธธเธเน€เธเธฃเธทเนเธญเธเธ—เธตเนเน€เธเธดเธ”เน€เธงเนเธเธญเธขเธนเนเธฃเธนเนเธงเนเธฒเธกเธตเธเนเธญเธกเธนเธฅเนเธซเธกเน
+        // อัปเดต timestamp กลางหลังจากเขียนข้อมูลจริงสำเร็จ เพื่อป้องกัน race condition
         if (key !== 'rm_last_sync_timestamp') {
           const now = Date.now();
           try {
@@ -87,15 +95,14 @@
             body: JSON.stringify(now)
           });
         }
+        return true;
       } catch (err) {
         console.warn(`[CloudSync] Save failed for ${key}:`, err);
         return false;
       }
     },
 
-    /**
-     * เธเธฑเธเธเธฒเธฃเน€เธเธฅเธตเนเธขเธเนเธเธฅเธเธเนเธญเธกเธนเธฅเนเธเธ Real-time เธเนเธฒเธกเธ—เธธเธเน€เธเธฃเธทเนเธญเธ (Polling Timestamp เนเธเธเธเธฃเธฐเธซเธขเธฑเธ”เน€เธเนเธ•)
-     */
+    // ฟังการเปลี่ยนแปลงข้อมูลแบบ Real-time ข้ามทุกเครื่อง (Polling Timestamp)
     startRealtimeListener: function (callback) {
       const baseUrl = this.getUrl();
       if (!baseUrl) return;
@@ -120,9 +127,7 @@
       }, 7000);
     },
 
-    /**
-     * เธชเนเธเธเนเธญเธกเธนเธฅ local เธ—เธฑเนเธเธซเธกเธ”เธเธถเนเธ Cloud
-     */
+    // ส่งข้อมูล local ทั้งหมดขึ้น Cloud
     pushAllLocalToCloud: async function () {
       const baseUrl = this.getUrl();
       if (!baseUrl) return false;
@@ -132,18 +137,21 @@
         'rm_reviews',
         'rm_services',
         'rm_standards',
+        'rm_tiktok_clips',
         'rm_why_us',
         'rm_workflow',
         'rm_site_info',
         'rm_calculator_settings',
         'rm_service_areas',
-        'rm_leads'
+        'rm_construction_projects',
+        'rm_leads',
+        'rm_line_webhook_url'
       ];
 
       const payload = {};
       keys.forEach(k => {
         const raw = localStorage.getItem(k);
-        if (raw) {
+        if (raw !== null && raw !== undefined && raw !== '') {
           try {
             payload[k] = JSON.parse(raw);
           } catch (e) {
@@ -152,38 +160,42 @@
         }
       });
 
+      const now = Date.now();
+      payload.rm_last_sync_timestamp = now;
+
       try {
         const res = await fetch(`${baseUrl}/rmhome.json`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
+        if (res.ok) {
+          try {
+            originalSetItem('rm_last_sync_timestamp', String(now));
+          } catch (e) {}
+        }
         return res.ok;
       } catch (err) {
         console.error('[CloudSync] pushAllLocalToCloud error:', err);
         return false;
       }
+    },
+
+    syncAll: function () {
+      return CloudSync.pushAllLocalToCloud();
+    },
+
+    onUpdate: function (callback) {
+      try {
+        const bc = new BroadcastChannel('rmhome_sync');
+        bc.onmessage = function (e) {
+          if (typeof callback === 'function') callback(e.data);
+        };
+      } catch (e) {}
     }
   };
 
-  // Auto-sync Interceptor: เน€เธกเธทเนเธญเธกเธตเธเธฒเธฃเน€เธเธ rm_ เนเธ”เน เธเธฐเธชเนเธเธเธถเนเธ Cloud เธญเธฑเธ•เนเธเธกเธฑเธ•เธดเธ—เธฑเธเธ—เธต
-
-  // BroadcastChannel: sync real-time ข้ามแท็บทันที (ไม่ต้องรอ Firebase polling)
-  let _bc = null;
-  try { _bc = new BroadcastChannel('rmhome_sync'); } catch (e) {}
-
-  function broadcastUpdate(key) {
-    try { if (_bc) _bc.postMessage({ key, ts: Date.now() }); } catch (e) {}
-  }
-
-  // syncAll alias
-  CloudSync.syncAll = function () { return CloudSync.pushAllLocalToCloud(); };
-
-  // onUpdate: ให้ index.html ฟัง BroadcastChannel
-  CloudSync.onUpdate = function (callback) {
-    try { const bc = new BroadcastChannel('rmhome_sync'); bc.onmessage = function (e) { if (typeof callback === 'function') callback(e.data); }; } catch (e) {}
-  };
-
+  // Auto-sync Interceptor: เมื่อมีการเซฟ rm_ ใดๆ จะส่งสัญญาณข้ามแท็บและส่งขึ้น Cloud อัตโนมัติทันที
   const originalSetItem = localStorage.setItem.bind(localStorage);
   localStorage.setItem = function (key, value) {
     try {
@@ -191,9 +203,17 @@
     } catch (quotaErr) {
       console.warn(`[CloudSync] LocalStorage quota skipped for ${key}, continuing Cloud DB sync.`);
     }
-    if (key && key.startsWith('rm_') && !key.includes('session') && !key.includes('cloud_db') && !key.includes('page_views') && !key.includes('sessions')) {
+    if (
+      key &&
+      key.startsWith('rm_') &&
+      !key.includes('session') &&
+      !key.includes('cloud_db') &&
+      !key.includes('page_views') &&
+      !key.includes('sessions') &&
+      !key.includes('deploy_clean')
+    ) {
       broadcastUpdate(key);
-      if (CloudSync.isConnected()) {
+      if (CloudSync.isConnected() && key !== 'rm_last_sync_timestamp') {
         try {
           const parsed = JSON.parse(value);
           CloudSync.saveItem(key, parsed);
@@ -216,11 +236,11 @@
     function updateBadge() {
       if (!cloudDbStatusBadge) return;
       if (CloudSync.isConnected()) {
-        cloudDbStatusBadge.innerHTML = '<span style="color:#16a34a; font-weight:700;">๐ข เน€เธเธทเนเธญเธกเธ•เนเธญ Cloud DB เธชเธณเน€เธฃเนเธ (เธญเธญเธเนเธฅเธเนเธ—เธฑเนเธงเนเธฅเธ)</span>';
-        if (btnCloudSync) btnCloudSync.innerHTML = '<span>๐ข Cloud DB เธ—เธณเธเธฒเธเธญเธขเธนเน</span>';
+        cloudDbStatusBadge.innerHTML = '<span style="color:#16a34a; font-weight:700;">🟢 เชื่อมต่อ Cloud DB สำเร็จ (ออนไลน์ทั่วโลก)</span>';
+        if (btnCloudSync) btnCloudSync.innerHTML = '<span>🟢 Cloud DB ทำงานอยู่</span>';
       } else {
-        cloudDbStatusBadge.innerHTML = '<span style="color:#ca8a04; font-weight:600;">๐ก เธขเธฑเธเนเธกเนเนเธ”เนเน€เธเธทเนเธญเธกเธ•เนเธญ Cloud</span>';
-        if (btnCloudSync) btnCloudSync.innerHTML = '<span>โ๏ธ เธ•เธฑเนเธเธเนเธฒ Cloud DB</span>';
+        cloudDbStatusBadge.innerHTML = '<span style="color:#ca8a04; font-weight:600;">🟡 ยังไม่ได้เชื่อมต่อ Cloud</span>';
+        if (btnCloudSync) btnCloudSync.innerHTML = '<span>☁️ ตั้งค่า Cloud DB</span>';
       }
     }
 
@@ -237,31 +257,34 @@
       closeCloudSyncModal.onclick = function () {
         cloudSyncModal.classList.remove('open');
       };
+      cloudSyncModal.addEventListener('click', function (e) {
+        if (e.target === cloudSyncModal) cloudSyncModal.classList.remove('open');
+      });
     }
 
     if (btnSaveCloudDbUrl && cloudDbUrlInput) {
       btnSaveCloudDbUrl.onclick = async function () {
         const val = cloudDbUrlInput.value.trim();
         if (!val) {
-          alert('เธเธฃเธธเธ“เธฒเธเธฃเธญเธ Firebase Realtime Database URL เธเนเธญเธเธเธฃเธฑเธ');
+          alert('กรุณากรอก Firebase Realtime Database URL ก่อนครับ');
           return;
         }
 
         btnSaveCloudDbUrl.disabled = true;
-        btnSaveCloudDbUrl.textContent = 'โณ เธเธณเธฅเธฑเธเธชเนเธเธเนเธญเธกเธนเธฅเธเธถเนเธ Cloud...';
+        btnSaveCloudDbUrl.textContent = '⏳ กำลังส่งข้อมูลขึ้น Cloud...';
 
         CloudSync.setUrl(val);
         const success = await CloudSync.pushAllLocalToCloud();
 
         btnSaveCloudDbUrl.disabled = false;
-        btnSaveCloudDbUrl.textContent = '๐’พ เธเธฑเธเธ—เธถเธเนเธฅเธฐเธเธดเธเธเนเธเนเธญเธกเธนเธฅเธเธถเนเธ Cloud เธ—เธฑเธเธ—เธต';
+        btnSaveCloudDbUrl.textContent = '💾 บันทึกและซิงค์ข้อมูลขึ้น Cloud ทันที';
         updateBadge();
 
         if (success) {
-          alert('๐ เธขเธญเธ”เน€เธขเธตเนเธขเธกเธกเธฒเธเธเธฃเธฑเธ! เน€เธเธทเนเธญเธกเธ•เนเธญเธเธฒเธเธเนเธญเธกเธนเธฅ Cloud เธชเธณเน€เธฃเนเธ 100%!\n\nเธ•เนเธญเธเธฒเธเธเธตเนเนเธกเนเธงเนเธฒเธเธธเธ“เธเธฐเนเธเนเธเนเธญเธเธงเธฒเธกเธซเธฃเธทเธญเน€เธเธดเนเธกเธเธฅเธเธฒเธเธญเธฐเนเธฃเนเธเนเธ”เธเธเธญเธฃเนเธ” เธเนเธญเธกเธนเธฅเธเธฐเน€เธ”เนเธเนเธเนเธชเธ”เธเธเธฅเธเธเธกเธทเธญเธ–เธทเธญเนเธฅเธฐเธเธญเธกเธเธญเธเธฅเธนเธเธเนเธฒเธ—เธธเธเธเธเนเธเนเธฅเธเธ—เธฑเธเธ—เธตเธเธฃเธฑเธ!');
+          alert('🎉 ยอดเยี่ยมมากครับ! เชื่อมต่อฐานข้อมูล Cloud สำเร็จ 100%!\n\nต่อจากนี้ไม่ว่าคุณจะแก้ข้อความหรือเพิ่มผลงานอะไรในแดชบอร์ด ข้อมูลจะเด้งไปแสดงผลบนมือถือและคอมของลูกค้าทุกคนในโลกทันทีครับ!');
           cloudSyncModal.classList.remove('open');
         } else {
-          alert('เธเธฑเธเธ—เธถเธ URL เน€เธฃเธตเธขเธเธฃเนเธญเธขเนเธฅเนเธงเธเธฃเธฑเธ!\n\nโ ๏ธ เธเธณเนเธเธฐเธเธณ: เธซเธฒเธเธขเธฑเธเธชเนเธเธเนเธญเธกเธนเธฅเนเธกเนเธเนเธฒเธ เนเธซเนเธ•เธฃเธงเธเธชเธญเธเนเธ Firebase Console เธงเนเธฒเนเธ”เนเธ•เธฑเนเธเธเนเธฒ Rules เน€เธเนเธ "read: true, write: true" เนเธฅเนเธงเธซเธฃเธทเธญเธขเธฑเธเธเธฃเธฑเธ');
+          alert('บันทึก URL เรียบร้อยแล้วครับ!\n\n⚠️ คำแนะนำ: หากยังส่งข้อมูลไม่ผ่าน ให้ตรวจสอบใน Firebase Console ว่าได้ตั้งค่า Rules เป็น "read: true, write: true" แล้วหรือยังครับ');
           cloudSyncModal.classList.remove('open');
         }
       };

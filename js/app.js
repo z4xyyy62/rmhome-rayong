@@ -1,4 +1,4 @@
-﻿/**
+/**
  * RMHome Rayong (สร้างบ้านระยอง)
  * Interactive Application Scripts
  */
@@ -1156,7 +1156,53 @@ function initCalculator() {
   const monthlyEstDisplay = document.getElementById('calcMonthlyEst');
   const bookEstimateBtn = document.getElementById('btnBookEstimate');
 
-  let currentRate = 18500; // Default: Luxury Gold
+  let calcRates = {
+    standard: 15500,
+    premium: 18500,
+    luxury: 23000,
+    pool: 450000,
+    smart: 220000,
+    interior: 3500
+  };
+  let currentRate = calcRates.premium; // Default: Luxury Gold
+
+  function loadCalcRatesFromStorage() {
+    try {
+      const raw = localStorage.getItem('rm_calculator_settings');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          calcRates = {
+            standard: parseInt(parsed.standard, 10) || 15500,
+            premium: parseInt(parsed.premium, 10) || 18500,
+            luxury: parseInt(parsed.luxury, 10) || 23000,
+            pool: parseInt(parsed.pool, 10) || 450000,
+            smart: parseInt(parsed.smart, 10) || 220000,
+            interior: parseInt(parsed.interior, 10) || 3500
+          };
+        }
+      }
+    } catch (e) {}
+
+    // อัปเดตราคาและข้อความบนการ์ด + checkbox
+    const tierMap = { standard: 'calcDescStandard', premium: 'calcDescPremium', luxury: 'calcDescLuxury' };
+    specOptions.forEach(opt => {
+      const tier = opt.getAttribute('data-tier');
+      if (tier && calcRates[tier]) {
+        opt.setAttribute('data-rate', String(calcRates[tier]));
+        const descEl = document.getElementById(tierMap[tier]);
+        if (descEl) descEl.textContent = `${calcRates[tier].toLocaleString('th-TH')} บ./ตร.ม.`;
+        if (opt.classList.contains('active')) currentRate = calcRates[tier];
+      }
+    });
+
+    const poolLbl = document.getElementById('optPoolLabel');
+    if (poolLbl) poolLbl.textContent = `สระว่ายน้ำส่วนตัวระบบเกลือ (+${(calcRates.pool / 100000).toFixed(1).replace(/\.0$/, '')} แสน)`;
+    const smartLbl = document.getElementById('optSmartLabel');
+    if (smartLbl) smartLbl.textContent = `Smart Home + Solar Roof (+${(calcRates.smart / 100000).toFixed(1).replace(/\.0$/, '')} แสน)`;
+    const intLbl = document.getElementById('optInteriorLabel');
+    if (intLbl) intLbl.textContent = `งาน Built-in ตกแต่งภายใน (+${calcRates.interior.toLocaleString('th-TH')} บ./ตร.ม.)`;
+  }
 
   // Handle spec card selection
   specOptions.forEach(opt => {
@@ -1195,13 +1241,14 @@ function initCalculator() {
   });
 
   function updateCalculation() {
+    if (!areaSlider || !totalPriceDisplay) return;
     const area = parseInt(areaSlider.value, 10);
     let basePrice = area * currentRate;
 
     // Additional options
-    if (poolCheckbox && poolCheckbox.checked) basePrice += 450000;
-    if (smartCheckbox && smartCheckbox.checked) basePrice += 220000;
-    if (interiorCheckbox && interiorCheckbox.checked) basePrice += (area * 3500);
+    if (poolCheckbox && poolCheckbox.checked) basePrice += calcRates.pool;
+    if (smartCheckbox && smartCheckbox.checked) basePrice += calcRates.smart;
+    if (interiorCheckbox && interiorCheckbox.checked) basePrice += (area * calcRates.interior);
 
     // Format millions or thousands in Thai Baht
     const millions = (basePrice / 1000000).toFixed(2);
@@ -1235,7 +1282,13 @@ function initCalculator() {
     });
   }
 
-  // Initial calculation
+  window.applyCalculatorSettings = function () {
+    loadCalcRatesFromStorage();
+    updateCalculation();
+  };
+
+  // Initial calculation with stored rates
+  loadCalcRatesFromStorage();
   updateCalculation();
 }
 
@@ -2264,17 +2317,21 @@ function initDynamicCMSContent() {
   renderStandards();
   renderTikTokFeed();
   renderWorkflow();
+  renderServiceAreas();
 
   // Cross-tab/window real-time sync via storage event
   window.addEventListener('storage', (e) => {
-    if (e.key === 'rm_tiktok_clips') renderTikTokFeed();
+    if (e.key === 'rm_tiktok_clips' || e.key === 'rm_why_us' || e.key === 'rm_last_sync_timestamp') renderTikTokFeed();
     if (e.key === 'rm_site_info' || e.key === 'rm_last_sync_timestamp') renderSiteInfo();
     if (e.key === 'rm_reviews' || e.key === 'rm_last_sync_timestamp') renderReviews();
     if (e.key === 'rm_services' || e.key === 'rm_last_sync_timestamp') renderServices();
     if (e.key === 'rm_standards' || e.key === 'rm_last_sync_timestamp') renderStandards();
-    if (e.key === 'rm_why_us' || e.key === 'rm_last_sync_timestamp') renderTikTokFeed();
     if (e.key === 'rm_workflow' || e.key === 'rm_last_sync_timestamp') renderWorkflow();
     if (e.key === 'rm_portfolio_items' || e.key === 'rm_last_sync_timestamp') renderHouseGrid();
+    if (e.key === 'rm_calculator_settings' || e.key === 'rm_last_sync_timestamp') {
+      if (typeof window.applyCalculatorSettings === 'function') window.applyCalculatorSettings();
+    }
+    if (e.key === 'rm_service_areas' || e.key === 'rm_last_sync_timestamp') renderServiceAreas();
   });
 
   // In-page real-time sync event
@@ -2286,19 +2343,25 @@ function initDynamicCMSContent() {
     renderTikTokFeed();
     renderWorkflow();
     renderHouseGrid();
+    renderServiceAreas();
+    if (typeof window.applyCalculatorSettings === 'function') window.applyCalculatorSettings();
   });
 
   // BroadcastChannel: รับ real-time update จากแดชบอร์ด (ทำงานข้ามแท็บทันทีไม่ต้องรอ Firebase)
-  if (window.CloudSync && typeof window.CloudSync.onUpdate === "function") {
+  if (window.CloudSync && typeof window.CloudSync.onUpdate === 'function') {
     window.CloudSync.onUpdate(function (data) {
       const k = data && data.key;
-      if (!k || k === "rm_site_info" || k === "rm_last_sync_timestamp") renderSiteInfo();
-      if (!k || k === "rm_reviews" || k === "rm_last_sync_timestamp") renderReviews();
-      if (!k || k === "rm_services" || k === "rm_last_sync_timestamp") renderServices();
-      if (!k || k === "rm_standards" || k === "rm_last_sync_timestamp") renderStandards();
-      if (!k || k === "rm_why_us" || k === "rm_last_sync_timestamp") renderTikTokFeed();
-      if (!k || k === "rm_workflow" || k === "rm_last_sync_timestamp") renderWorkflow();
-      if (!k || k === "rm_portfolio_items" || k === "rm_last_sync_timestamp") renderHouseGrid();
+      if (!k || k === 'rm_site_info' || k === 'rm_last_sync_timestamp') renderSiteInfo();
+      if (!k || k === 'rm_reviews' || k === 'rm_last_sync_timestamp') renderReviews();
+      if (!k || k === 'rm_services' || k === 'rm_last_sync_timestamp') renderServices();
+      if (!k || k === 'rm_standards' || k === 'rm_last_sync_timestamp') renderStandards();
+      if (!k || k === 'rm_tiktok_clips' || k === 'rm_why_us' || k === 'rm_last_sync_timestamp') renderTikTokFeed();
+      if (!k || k === 'rm_workflow' || k === 'rm_last_sync_timestamp') renderWorkflow();
+      if (!k || k === 'rm_portfolio_items' || k === 'rm_last_sync_timestamp') renderHouseGrid();
+      if (!k || k === 'rm_calculator_settings' || k === 'rm_last_sync_timestamp') {
+        if (typeof window.applyCalculatorSettings === 'function') window.applyCalculatorSettings();
+      }
+      if (!k || k === 'rm_service_areas' || k === 'rm_last_sync_timestamp') renderServiceAreas();
     });
   }
 }
@@ -2909,9 +2972,26 @@ function renderWorkflow() {
 
 function renderSiteInfo() {
   try {
-    const SITE_DEFAULTS = { brandName:'RMHOME', brandSub:'RAYONG', stat1Num:'10+', stat1Label:'ปีประสบการณ์', stat2Num:'200+', stat2Label:'หลังส่งมอบสมบูรณ์', stat3Num:'0%', stat3Label:'สถิติงาน สัญญาไม่เสร็จ', heroBadge:'บริษัทรับสร้างบ้านอันดับ 1', heroTitle:'สร้างบ้านในฝันของคุณ', heroSubtitle:'' };
+    const SITE_DEFAULTS = {
+      brandName: 'RMHOME',
+      brandSub: 'สร้างบ้านระยอง • คุณภาพพรีเมียม',
+      heroBadge: 'บริษัทรับสร้างบ้านอันดับ 1 ในจังหวัดระยอง และพื้นที่เศรษฐกิจ EEC',
+      heroTitle: 'สร้างบ้านในฝันของคุณ<br><span class="hero-brand-gold">สร้างบ้านระยอง RMHome</span>',
+      heroSubtitle: 'เนรมิตบ้านคุณภาพระดับพรีเมียม ผสานความหรูหราและอบอุ่นต้อนรับเทศกาลแห่งความสุข ออกแบบเฉพาะเพื่อชีวิตคุณ คุมงบได้ ไม่บานปลาย หมดปัญหาทิ้งงาน 100% พร้อมบริการยื่นกู้และขออนุญาตครบวงจร',
+      heroBtn1Text: 'ชมบ้านอบอุ่นที่เรามอบให้คุณ',
+      heroBtn2Text: 'คำนวณงบสร้างบ้านทันที',
+      stat1Num: '10+',
+      stat1Label: 'ปีประสบการณ์ในระยอง',
+      stat2Num: '200+',
+      stat2Label: 'หลังส่งมอบผลงานจริง',
+      stat3Num: '100%',
+      stat3Label: 'คุมงบได้ ไม่ทิ้งงาน',
+      stat4Num: '20 ปี',
+      stat4Label: 'รับประกันโครงสร้าง'
+    };
     const raw = localStorage.getItem('rm_site_info');
-    const info = raw ? { ...SITE_DEFAULTS, ...JSON.parse(raw) } : SITE_DEFAULTS;
+    if (!raw) return;
+    const info = { ...SITE_DEFAULTS, ...JSON.parse(raw) };
 
     // Helper functions
     const setText = (id, text) => {
@@ -2961,12 +3041,16 @@ function renderSiteInfo() {
     setText('heroBadgeText', info.heroBadge);
     if (info.heroTitle) setHtml('heroTitleEl', info.heroTitle);
     if (info.heroSubtitle) setText('heroDescEl', info.heroSubtitle);
+    if (info.heroBtn1Text) setText('heroBtn1Text', info.heroBtn1Text);
+    if (info.heroBtn2Text) setText('heroBtn2Text', info.heroBtn2Text);
     setText('heroStat1Num', info.stat1Num);
     setText('heroStat1Label', info.stat1Label);
     setText('heroStat2Num', info.stat2Num);
     setText('heroStat2Label', info.stat2Label);
     setText('heroStat3Num', info.stat3Num);
     setText('heroStat3Label', info.stat3Label);
+    setText('heroStat4Num', info.stat4Num);
+    setText('heroStat4Label', info.stat4Label);
 
     // หมวด 3: หัวข้อและคำบรรยายของแต่ละหมวด
     if (info.secModelsTitle) setHtml('secModelsTitle', info.secModelsTitle);
@@ -3017,6 +3101,36 @@ function renderSiteInfo() {
   } catch (e) {}
 }
 
+function renderServiceAreas() {
+  try {
+    const raw = localStorage.getItem('rm_service_areas');
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (!data || typeof data !== 'object') return;
+
+    const provEl = document.getElementById('secAreasProvinces');
+    if (provEl && data.provinces) {
+      provEl.textContent = data.provinces;
+    }
+
+    const grid = document.getElementById('siteAreasGrid');
+    if (grid && Array.isArray(data.districts) && data.districts.length > 0) {
+      const pinSvg = '<svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" /></svg>';
+      const districtHtml = data.districts
+        .filter(d => d && d.trim())
+        .map(d => `<div class="area-pill">${pinSvg}<span>${escapeHtml(d.trim())}</span></div>`)
+        .join('');
+      const provincesList = (data.provinces || '')
+        .split(/[·,]/)
+        .map(p => p.trim())
+        .filter(Boolean)
+        .map(p => `<div class="area-pill area-pill-gold">${pinSvg}<span>${escapeHtml(p)}</span></div>`)
+        .join('');
+      grid.innerHTML = districtHtml + provincesList;
+    }
+  } catch (e) {}
+}
+
 // ==========================================================================
 // CloudSync Global Realtime Listener for All Visitors & Devices
 // ==========================================================================
@@ -3026,9 +3140,11 @@ function renderSiteInfo() {
     if (typeof renderReviews === 'function') renderReviews();
     if (typeof renderServices === 'function') renderServices();
     if (typeof renderStandards === 'function') renderStandards();
-    if (typeof renderWhyUs === 'function') renderTikTokFeed();
+    if (typeof renderTikTokFeed === 'function') renderTikTokFeed();
     if (typeof renderWorkflow === 'function') renderWorkflow();
     if (typeof renderSiteInfo === 'function') renderSiteInfo();
+    if (typeof renderServiceAreas === 'function') renderServiceAreas();
+    if (typeof window.applyCalculatorSettings === 'function') window.applyCalculatorSettings();
   }
 
   if (window.CloudSync && window.CloudSync.isConnected()) {

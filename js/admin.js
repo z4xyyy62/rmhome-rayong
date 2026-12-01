@@ -19,31 +19,51 @@ const DEFAULT_LEADS = [];
 
 let currentFilter = 'all';
 
-document.addEventListener('DOMContentLoaded', async () => {
-  if (window.CloudSync && window.CloudSync.isConnected()) {
-    try {
-      await window.CloudSync.fetchAll();
-    } catch (e) {}
-  }
+function refreshAllDashboardViews(skipActiveForms = false) {
+  try {
+    _cachedPortfolioItems = null;
+    if (typeof renderMetrics === 'function') renderMetrics();
+    if (typeof renderLeadsList === 'function') renderLeadsList();
+    if (typeof renderAdminPortfolioList === 'function') renderAdminPortfolioList();
+    if (typeof renderLeadsTabList === 'function') renderLeadsTabList();
+    if (typeof renderAdminReviewsList === 'function') renderAdminReviewsList();
+    if (typeof renderAdminServicesList === 'function') renderAdminServicesList();
+    if (typeof renderAdminStandardsList === 'function') renderAdminStandardsList();
+    if (typeof renderAdminTikTokList === 'function') renderAdminTikTokList();
+    if (typeof renderAdminWorkflowList === 'function') renderAdminWorkflowList();
+    if (typeof renderSiteTrackerAdmin === 'function') renderSiteTrackerAdmin();
+    if (typeof renderTabAdminUsersList === 'function') renderTabAdminUsersList();
+
+    const activeEl = document.activeElement;
+    const isEditingSiteForm = skipActiveForms && activeEl && activeEl.closest && activeEl.closest('#siteContentForm');
+    const isEditingCalcForm = skipActiveForms && activeEl && activeEl.closest && activeEl.closest('#calculatorSettingsForm');
+    const isEditingAreasForm = skipActiveForms && activeEl && activeEl.closest && activeEl.closest('#areasSettingsForm');
+
+    if (!isEditingSiteForm && typeof loadSiteContentForm === 'function') loadSiteContentForm();
+    if (!isEditingCalcForm && typeof loadCalculatorSettingsForm === 'function') loadCalculatorSettingsForm();
+    if (!isEditingAreasForm && typeof loadAreasSettingsForm === 'function') loadAreasSettingsForm();
+  } catch (err) {}
+}
+
+document.addEventListener('DOMContentLoaded', () => {
   purgeLegacyDummyData();
   initAuth();
   initDashboard();
 
+  // ดึงข้อมูลล่าสุดจาก Cloud ในพื้นหลัง (ไม่บล็อกหน้าล็อกอินหรือปุ่มต่างๆ)
+  if (window.CloudSync && window.CloudSync.isConnected()) {
+    window.CloudSync.fetchAll().then((data) => {
+      if (data) {
+        purgeLegacyDummyData();
+        refreshAllDashboardViews(true);
+      }
+    }).catch(() => {});
+  }
+
   // ฟังสัญญาณเมื่อมี Lead ใหม่ส่งมาจากหน้าเว็บ หรือมีการแก้ไขจากเครื่องอื่น
   if (window.CloudSync && typeof window.CloudSync.startRealtimeListener === 'function') {
     window.CloudSync.startRealtimeListener(() => {
-      try {
-        _cachedPortfolioItems = null;
-        if (typeof renderMetrics === 'function') renderMetrics();
-        if (typeof renderLeadsList === 'function') renderLeadsList();
-        if (typeof renderAdminPortfolioList === 'function') renderAdminPortfolioList();
-        if (typeof renderLeadsTabList === 'function') renderLeadsTabList();
-        if (typeof renderAdminReviewsList === 'function') renderAdminReviewsList();
-        if (typeof renderAdminServicesList === 'function') renderAdminServicesList();
-        if (typeof renderAdminStandardsList === 'function') renderAdminStandardsList();
-        if (typeof renderAdminWhyUsList === 'function') renderAdminWhyUsList();
-        if (typeof renderAdminWorkflowList === 'function') renderAdminWorkflowList();
-      } catch (err) {}
+      refreshAllDashboardViews(true);
     });
   }
 });
@@ -907,15 +927,21 @@ function initActionButtons() {
     }
   });
 
-  // Refresh Button
+  // Refresh Button (ดึงข้อมูลล่าสุดจาก Cloud ด้วย)
   const refreshBtn = document.getElementById('btnRefresh');
   if (refreshBtn) {
-    refreshBtn.addEventListener('click', () => {
+    refreshBtn.addEventListener('click', async () => {
       refreshBtn.style.opacity = '0.6';
+      refreshBtn.disabled = true;
+      try {
+        if (window.CloudSync && window.CloudSync.isConnected()) {
+          await window.CloudSync.fetchAll();
+        }
+      } catch (e) {}
+      refreshAllDashboardViews(false);
       setTimeout(() => {
-        renderMetrics();
-        renderLeadsList();
         refreshBtn.style.opacity = '1';
+        refreshBtn.disabled = false;
       }, 250);
     });
   }
@@ -925,11 +951,12 @@ function initActionButtons() {
   if (clearOldDataBtn) {
     clearOldDataBtn.addEventListener('click', () => {
       if (confirm('คุณต้องการลบข้อมูล Leads เก่าทั้งหมด และรีเซ็ตตัวเลขเป็น 0 ใช่หรือไม่?\n\n(เพื่อเตรียมพร้อมรับ Deploy รายงานตัวใหม่จากหน้าเว็บ)')) {
-        localStorage.removeItem('rm_leads');
+        localStorage.setItem('rm_leads', '[]');
         localStorage.setItem('rm_page_views', '0');
         localStorage.setItem('rm_sessions', '0');
         renderMetrics();
         renderLeadsList();
+        if (typeof renderLeadsTabList === 'function') renderLeadsTabList();
         alert('✅ ลบข้อมูลเก่าในแดชบอร์ดออกเรียบร้อยแล้ว!\n\nแดชบอร์ดอยู่ในสถานะ Standby พร้อมรับรายงานตัวใหม่ทันที');
       }
     });
@@ -1960,7 +1987,7 @@ function switchAdminTab(tabName) {
   if (targetTabId === 'tabReviews') renderAdminReviewsList();
   else if (targetTabId === 'tabServices') renderAdminServicesList();
   else if (targetTabId === 'tabStandards') renderAdminStandardsList();
-  else if (targetTabId === 'tabWhyUs') renderAdminWhyUsList();
+  else if (targetTabId === 'tabTikTok') renderAdminTikTokList();
   else if (targetTabId === 'tabWorkflow') renderAdminWorkflowList();
   else if (targetTabId === 'tabSiteContent') loadSiteContentForm();
   else if (targetTabId === 'tabCalculator') loadCalculatorSettingsForm();
@@ -3206,12 +3233,16 @@ const DEFAULT_SITE_INFO = {
   heroBadge: 'บริษัทรับสร้างบ้านอันดับ 1 ในจังหวัดระยอง และพื้นที่เศรษฐกิจ EEC',
   heroTitle: 'สร้างบ้านในฝันของคุณ<br><span class="hero-brand-gold">สร้างบ้านระยอง RMHome</span>',
   heroSubtitle: 'เนรมิตบ้านคุณภาพระดับพรีเมียม ผสานความหรูหราและอบอุ่นต้อนรับเทศกาลแห่งความสุข ออกแบบเฉพาะเพื่อชีวิตคุณ คุมงบได้ ไม่บานปลาย หมดปัญหาทิ้งงาน 100% พร้อมบริการยื่นกู้และขออนุญาตครบวงจร',
+  heroBtn1Text: 'ชมบ้านอบอุ่นที่เรามอบให้คุณ',
+  heroBtn2Text: 'คำนวณงบสร้างบ้านทันที',
   stat1Num: '10+',
   stat1Label: 'ปีประสบการณ์ในระยอง',
   stat2Num: '200+',
   stat2Label: 'หลังส่งมอบผลงานจริง',
   stat3Num: '100%',
   stat3Label: 'คุมงบได้ ไม่ทิ้งงาน',
+  stat4Num: '20 ปี',
+  stat4Label: 'รับประกันโครงสร้าง',
 
   // หมวด 3: หัวข้อและคำบรรยายของแต่ละหมวด
   secModelsTitle: 'บ้านอบอุ่นที่เรามอบให้คุณ <span class="text-gold-gradient">RMHome ระยอง</span>',
@@ -3286,37 +3317,41 @@ function initSiteContentCMS() {
         address: getVal('editAddress', '41/5 หมู่ 4 หมู่บ้านหนองตะแบก ต.ตาขัน อ.บ้านค่าย จ.ระยอง 21120'),
 
         // หมวด 2
-        heroBadge: getVal('editHeroBadge', 'บริษัทรับสร้างบ้านอันดับ 1 ในจังหวัดระยอง และพื้นที่เศรษฐกิจ EEC'),
-        heroTitle: getVal('editHeroTitle', 'สร้างบ้านในฝันของคุณ<br><span class="hero-brand-gold">สร้างบ้านระยอง RMHome</span>'),
-        heroSubtitle: getVal('editHeroSubtitle', 'บริษัทรับสร้างบ้านคุณภาพพรีเมียมอันดับ 1 ในระยอง ออกแบบบ้านสวย คุมงบได้ 100%'),
-        stat1Num: getVal('editStat1Num', '10+'),
-        stat1Label: getVal('editStat1Label', 'ปีประสบการณ์ในระยอง'),
-        stat2Num: getVal('editStat2Num', '200+'),
-        stat2Label: getVal('editStat2Label', 'หลังส่งมอบผลงานจริง'),
-        stat3Num: getVal('editStat3Num', '100%'),
-        stat3Label: getVal('editStat3Label', 'คุมงบได้ ไม่ทิ้งงาน'),
+        heroBadge: getVal('editHeroBadge', DEFAULT_SITE_INFO.heroBadge),
+        heroTitle: getVal('editHeroTitle', DEFAULT_SITE_INFO.heroTitle),
+        heroSubtitle: getVal('editHeroSubtitle', DEFAULT_SITE_INFO.heroSubtitle),
+        heroBtn1Text: getVal('editHeroBtn1Text', DEFAULT_SITE_INFO.heroBtn1Text),
+        heroBtn2Text: getVal('editHeroBtn2Text', DEFAULT_SITE_INFO.heroBtn2Text),
+        stat1Num: getVal('editStat1Num', DEFAULT_SITE_INFO.stat1Num),
+        stat1Label: getVal('editStat1Label', DEFAULT_SITE_INFO.stat1Label),
+        stat2Num: getVal('editStat2Num', DEFAULT_SITE_INFO.stat2Num),
+        stat2Label: getVal('editStat2Label', DEFAULT_SITE_INFO.stat2Label),
+        stat3Num: getVal('editStat3Num', DEFAULT_SITE_INFO.stat3Num),
+        stat3Label: getVal('editStat3Label', DEFAULT_SITE_INFO.stat3Label),
+        stat4Num: getVal('editStat4Num', DEFAULT_SITE_INFO.stat4Num),
+        stat4Label: getVal('editStat4Label', DEFAULT_SITE_INFO.stat4Label),
 
         // หมวด 3
-        secModelsTitle: getVal('editSecModelsTitle', 'บ้านอบอุ่นที่เรามอบให้คุณ'),
-        secModelsSubtitle: getVal('editSecModelsSubtitle', 'ดีไซน์สถาปัตยกรรมร่วมสมัย ลงตัวกับสภาพอากาศเมืองระยอง'),
-        secCalcTitle: getVal('editSecCalcTitle', 'โปรแกรมคำนวณงบสร้างบ้าน ระยอง'),
-        secCalcSubtitle: getVal('editSecCalcSubtitle', 'วางแผนการเงินอย่างแม่นยำ เลือกระดับวัสดุและขนาดพื้นที่ใช้สอย'),
-        secServicesTitle: getVal('editSecServicesTitle', 'บริการครบวงจร ของเรา'),
-        secServicesSubtitle: getVal('editSecServicesSubtitle', 'ดูแลครบ จบในที่เดียว ลดความยุ่งยาก ประหยัดเวลา'),
-        secStandardsTitle: getVal('editSecStandardsTitle', 'มาตรฐานงานวิศวกรรมสากล'),
-        secStandardsSubtitle: getVal('editSecStandardsSubtitle', 'คัดสรรวัสดุพรีเมียม และควบคุมงานก่อสร้างทุกขั้นตอนโดยวิศวกรวิชาชีพ'),
-        secWorkflowTitle: getVal('editSecWorkflowTitle', 'ขั้นตอนสร้างบ้านง่ายๆ กับเรา'),
-        secWorkflowSubtitle: getVal('editSecWorkflowSubtitle', 'กระบวนการทำงานที่เป็นระบบ ตรวจสอบได้ทุกขั้นตอน'),
-        secTrackerTitle: getVal('editSecTrackerTitle', '🔍 ตรวจเช็กความคืบหน้างานก่อสร้างบ้านของคุณ'),
-        secTrackerSubtitle: getVal('editSecTrackerSubtitle', 'กรุณากรอกหมายเลขสัญญา หรือเบอร์โทรศัพท์ เพื่อเข้าดูรายงานความคืบหน้า'),
-        secAreasTitle: getVal('editSecAreasTitle', 'พื้นที่ให้บริการรับสร้างบ้านในจังหวัดระยอง และภาคตะวันออก'),
-        secReviewsTitle: getVal('editSecReviewsTitle', 'เสียงตอบรับจาก ลูกค้าตัวจริง'),
-        secContactTitle: getVal('editSecContactTitle', 'ติดต่อขอรับคำปรึกษา & ประเมินราคาฟรี'),
-        secContactSubtitle: getVal('editSecContactSubtitle', 'พร้อมให้คำแนะนำ ออกแบบ 3D และประเมินราคาเบื้องต้นฟรี'),
+        secModelsTitle: getVal('editSecModelsTitle', DEFAULT_SITE_INFO.secModelsTitle),
+        secModelsSubtitle: getVal('editSecModelsSubtitle', DEFAULT_SITE_INFO.secModelsSubtitle),
+        secCalcTitle: getVal('editSecCalcTitle', DEFAULT_SITE_INFO.secCalcTitle),
+        secCalcSubtitle: getVal('editSecCalcSubtitle', DEFAULT_SITE_INFO.secCalcSubtitle),
+        secServicesTitle: getVal('editSecServicesTitle', DEFAULT_SITE_INFO.secServicesTitle),
+        secServicesSubtitle: getVal('editSecServicesSubtitle', DEFAULT_SITE_INFO.secServicesSubtitle),
+        secStandardsTitle: getVal('editSecStandardsTitle', DEFAULT_SITE_INFO.secStandardsTitle),
+        secStandardsSubtitle: getVal('editSecStandardsSubtitle', DEFAULT_SITE_INFO.secStandardsSubtitle),
+        secWorkflowTitle: getVal('editSecWorkflowTitle', DEFAULT_SITE_INFO.secWorkflowTitle),
+        secWorkflowSubtitle: getVal('editSecWorkflowSubtitle', DEFAULT_SITE_INFO.secWorkflowSubtitle),
+        secTrackerTitle: getVal('editSecTrackerTitle', DEFAULT_SITE_INFO.secTrackerTitle),
+        secTrackerSubtitle: getVal('editSecTrackerSubtitle', DEFAULT_SITE_INFO.secTrackerSubtitle),
+        secAreasTitle: getVal('editSecAreasTitle', DEFAULT_SITE_INFO.secAreasTitle),
+        secReviewsTitle: getVal('editSecReviewsTitle', DEFAULT_SITE_INFO.secReviewsTitle),
+        secContactTitle: getVal('editSecContactTitle', DEFAULT_SITE_INFO.secContactTitle),
+        secContactSubtitle: getVal('editSecContactSubtitle', DEFAULT_SITE_INFO.secContactSubtitle),
 
         // หมวด 4
-        footerAbout: getVal('editFooterAbout', 'บริษัทรับสร้างบ้านคุณภาพพรีเมียม ออกแบบและก่อสร้างด้วยมาตรฐานวิศวกรรม'),
-        footerCopyright: getVal('editFooterCopyright', '© 2026 RMHome Rayong. All Rights Reserved.')
+        footerAbout: getVal('editFooterAbout', DEFAULT_SITE_INFO.footerAbout),
+        footerCopyright: getVal('editFooterCopyright', DEFAULT_SITE_INFO.footerCopyright)
       };
 
       saveSiteInfo(info);
@@ -3361,34 +3396,38 @@ function loadSiteContentForm() {
   setVal('editHeroBadge', info.heroBadge);
   setVal('editHeroTitle', info.heroTitle);
   setVal('editHeroSubtitle', info.heroSubtitle);
-  setVal('editStat1Num', info.stat1Num || '10+');
-  setVal('editStat1Label', info.stat1Label || 'ปีประสบการณ์ในระยอง');
-  setVal('editStat2Num', info.stat2Num || '200+');
-  setVal('editStat2Label', info.stat2Label || 'หลังส่งมอบผลงานจริง');
-  setVal('editStat3Num', info.stat3Num || '100%');
-  setVal('editStat3Label', info.stat3Label || 'คุมงบได้ ไม่ทิ้งงาน');
+  setVal('editHeroBtn1Text', info.heroBtn1Text || DEFAULT_SITE_INFO.heroBtn1Text);
+  setVal('editHeroBtn2Text', info.heroBtn2Text || DEFAULT_SITE_INFO.heroBtn2Text);
+  setVal('editStat1Num', info.stat1Num || DEFAULT_SITE_INFO.stat1Num);
+  setVal('editStat1Label', info.stat1Label || DEFAULT_SITE_INFO.stat1Label);
+  setVal('editStat2Num', info.stat2Num || DEFAULT_SITE_INFO.stat2Num);
+  setVal('editStat2Label', info.stat2Label || DEFAULT_SITE_INFO.stat2Label);
+  setVal('editStat3Num', info.stat3Num || DEFAULT_SITE_INFO.stat3Num);
+  setVal('editStat3Label', info.stat3Label || DEFAULT_SITE_INFO.stat3Label);
+  setVal('editStat4Num', info.stat4Num || DEFAULT_SITE_INFO.stat4Num);
+  setVal('editStat4Label', info.stat4Label || DEFAULT_SITE_INFO.stat4Label);
 
   // หมวด 3
-  setVal('editSecModelsTitle', info.secModelsTitle || 'บ้านอบอุ่นที่เรามอบให้คุณ');
-  setVal('editSecModelsSubtitle', info.secModelsSubtitle || 'ดีไซน์สถาปัตยกรรมร่วมสมัย ลงตัวกับสภาพอากาศเมืองระยอง');
-  setVal('editSecCalcTitle', info.secCalcTitle || 'โปรแกรมคำนวณงบสร้างบ้าน ระยอง');
-  setVal('editSecCalcSubtitle', info.secCalcSubtitle || 'วางแผนการเงินอย่างแม่นยำ เลือกระดับวัสดุและขนาดพื้นที่ใช้สอย');
-  setVal('editSecServicesTitle', info.secServicesTitle || 'บริการครบวงจร ของเรา');
-  setVal('editSecServicesSubtitle', info.secServicesSubtitle || 'ดูแลครบ จบในที่เดียว ลดความยุ่งยาก ประหยัดเวลา');
-  setVal('editSecStandardsTitle', info.secStandardsTitle || 'มาตรฐานงานวิศวกรรมสากล');
-  setVal('editSecStandardsSubtitle', info.secStandardsSubtitle || 'คัดสรรวัสดุพรีเมียม และควบคุมงานก่อสร้างทุกขั้นตอนโดยวิศวกรวิชาชีพ');
-  setVal('editSecWorkflowTitle', info.secWorkflowTitle || 'ขั้นตอนสร้างบ้านง่ายๆ กับเรา');
-  setVal('editSecWorkflowSubtitle', info.secWorkflowSubtitle || 'กระบวนการทำงานที่เป็นระบบ ตรวจสอบได้ทุกขั้นตอน');
-  setVal('editSecTrackerTitle', info.secTrackerTitle || '🔍 ตรวจเช็กความคืบหน้างานก่อสร้างบ้านของคุณ');
-  setVal('editSecTrackerSubtitle', info.secTrackerSubtitle || 'กรุณากรอกหมายเลขสัญญา หรือเบอร์โทรศัพท์ เพื่อเข้าดูรายงานความคืบหน้า');
-  setVal('editSecAreasTitle', info.secAreasTitle || 'พื้นที่ให้บริการรับสร้างบ้านในจังหวัดระยอง และภาคตะวันออก');
-  setVal('editSecReviewsTitle', info.secReviewsTitle || 'เสียงตอบรับจาก ลูกค้าตัวจริง');
-  setVal('editSecContactTitle', info.secContactTitle || 'ติดต่อขอรับคำปรึกษา & ประเมินราคาฟรี');
-  setVal('editSecContactSubtitle', info.secContactSubtitle || 'พร้อมให้คำแนะนำ ออกแบบ 3D และประเมินราคาเบื้องต้นฟรี');
+  setVal('editSecModelsTitle', info.secModelsTitle || DEFAULT_SITE_INFO.secModelsTitle);
+  setVal('editSecModelsSubtitle', info.secModelsSubtitle || DEFAULT_SITE_INFO.secModelsSubtitle);
+  setVal('editSecCalcTitle', info.secCalcTitle || DEFAULT_SITE_INFO.secCalcTitle);
+  setVal('editSecCalcSubtitle', info.secCalcSubtitle || DEFAULT_SITE_INFO.secCalcSubtitle);
+  setVal('editSecServicesTitle', info.secServicesTitle || DEFAULT_SITE_INFO.secServicesTitle);
+  setVal('editSecServicesSubtitle', info.secServicesSubtitle || DEFAULT_SITE_INFO.secServicesSubtitle);
+  setVal('editSecStandardsTitle', info.secStandardsTitle || DEFAULT_SITE_INFO.secStandardsTitle);
+  setVal('editSecStandardsSubtitle', info.secStandardsSubtitle || DEFAULT_SITE_INFO.secStandardsSubtitle);
+  setVal('editSecWorkflowTitle', info.secWorkflowTitle || DEFAULT_SITE_INFO.secWorkflowTitle);
+  setVal('editSecWorkflowSubtitle', info.secWorkflowSubtitle || DEFAULT_SITE_INFO.secWorkflowSubtitle);
+  setVal('editSecTrackerTitle', info.secTrackerTitle || DEFAULT_SITE_INFO.secTrackerTitle);
+  setVal('editSecTrackerSubtitle', info.secTrackerSubtitle || DEFAULT_SITE_INFO.secTrackerSubtitle);
+  setVal('editSecAreasTitle', info.secAreasTitle || DEFAULT_SITE_INFO.secAreasTitle);
+  setVal('editSecReviewsTitle', info.secReviewsTitle || DEFAULT_SITE_INFO.secReviewsTitle);
+  setVal('editSecContactTitle', info.secContactTitle || DEFAULT_SITE_INFO.secContactTitle);
+  setVal('editSecContactSubtitle', info.secContactSubtitle || DEFAULT_SITE_INFO.secContactSubtitle);
 
   // หมวด 4
-  setVal('editFooterAbout', info.footerAbout || 'บริษัทรับสร้างบ้านคุณภาพพรีเมียม ออกแบบและก่อสร้างด้วยมาตรฐานวิศวกรรม');
-  setVal('editFooterCopyright', info.footerCopyright || '© 2026 RMHome Rayong. All Rights Reserved.');
+  setVal('editFooterAbout', info.footerAbout || DEFAULT_SITE_INFO.footerAbout);
+  setVal('editFooterCopyright', info.footerCopyright || DEFAULT_SITE_INFO.footerCopyright);
 }
 
 /* ==========================================================================

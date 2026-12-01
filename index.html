@@ -271,14 +271,14 @@
           <svg style="width:18px; height:18px; fill:currentColor;" viewBox="0 0 24 24">
             <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
           </svg>
-          ชมบ้านอบอุ่นที่เรามอบให้คุณ
+          <span id="heroBtn1Text">ชมบ้านอบอุ่นที่เรามอบให้คุณ</span>
         </a>
         <a href="#calculator" class="btn btn-outline-gold">
           <svg style="width:18px; height:18px; fill:currentColor;" viewBox="0 0 24 24">
             <path
               d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-6 14H7v-2h6v2zm4-4H7v-2h10v2zm0-4H7V7h10v2z" />
           </svg>
-          คำนวณงบสร้างบ้านทันที
+          <span id="heroBtn2Text">คำนวณงบสร้างบ้านทันที</span>
         </a>
       </div>
 
@@ -595,19 +595,19 @@
               <span class="calc-label">ระดับสเปกวัสดุก่อสร้าง:</span>
             </div>
             <div class="spec-selector-grid">
-              <div class="spec-option-card" data-rate="15500">
+              <div class="spec-option-card" data-rate="15500" data-tier="standard">
                 <div class="spec-title">Standard Silver</div>
-                <div class="spec-desc">15,500 บ./ตร.ม.</div>
+                <div class="spec-desc" id="calcDescStandard">15,500 บ./ตร.ม.</div>
                 <div style="font-size:0.7rem; color:var(--text-dim); margin-top:0.2rem;">วัสดุ SCG มาตรฐาน</div>
               </div>
-              <div class="spec-option-card active" data-rate="18500">
+              <div class="spec-option-card active" data-rate="18500" data-tier="premium">
                 <div class="spec-title">Luxury Gold 👑</div>
-                <div class="spec-desc">18,500 บ./ตร.ม.</div>
+                <div class="spec-desc" id="calcDescPremium">18,500 บ./ตร.ม.</div>
                 <div style="font-size:0.7rem; color:var(--text-dim); margin-top:0.2rem;">สเปกพรีเมียมยอดนิยม</div>
               </div>
-              <div class="spec-option-card" data-rate="23000">
+              <div class="spec-option-card" data-rate="23000" data-tier="luxury">
                 <div class="spec-title">Ultra Platinum</div>
-                <div class="spec-desc">23,000 บ./ตร.ม.</div>
+                <div class="spec-desc" id="calcDescLuxury">23,000 บ./ตร.ม.</div>
                 <div style="font-size:0.7rem; color:var(--text-dim); margin-top:0.2rem;">คัดสรรวัสดุนำเข้าหรู</div>
               </div>
             </div>
@@ -621,15 +621,15 @@
             <div class="options-toggle-row">
               <label class="toggle-item">
                 <input type="checkbox" id="optPool">
-                <span>สระว่ายน้ำส่วนตัวระบบเกลือ (+4.5 แสน)</span>
+                <span id="optPoolLabel">สระว่ายน้ำส่วนตัวระบบเกลือ (+4.5 แสน)</span>
               </label>
               <label class="toggle-item">
                 <input type="checkbox" id="optSmart">
-                <span>Smart Home + Solar Roof (+2.2 แสน)</span>
+                <span id="optSmartLabel">Smart Home + Solar Roof (+2.2 แสน)</span>
               </label>
               <label class="toggle-item">
                 <input type="checkbox" id="optInterior">
-                <span>งาน Built-in ตกแต่งภายใน (+3,500 บ./ตร.ม.)</span>
+                <span id="optInteriorLabel">งาน Built-in ตกแต่งภายใน (+3,500 บ./ตร.ม.)</span>
               </label>
             </div>
           </div>
@@ -930,10 +930,10 @@
           <span class="gold-badge">COVERAGE AREA</span>
         </div>
         <h3 id="secAreasTitle">พื้นที่ให้บริการรับสร้างบ้านในจังหวัดระยอง และภาคตะวันออก</h3>
-        <p>RMHome พร้อมส่งทีมสำรวจและเข้าก่อสร้างครอบคลุมทุกอำเภอในระยอง และจังหวัดใกล้เคียง: <strong>ชลบุรี · จันทบุรี
+        <p id="secAreasSub">RMHome พร้อมส่งทีมสำรวจและเข้าก่อสร้างครอบคลุมทุกอำเภอในระยอง และจังหวัดใกล้เคียง: <strong id="secAreasProvinces">ชลบุรี · จันทบุรี
             · ตราด · ปราจีนบุรี · ฉะเชิงเทรา · สระแก้ว</strong></p>
 
-        <div class="areas-badges-grid">
+        <div class="areas-badges-grid" id="siteAreasGrid">
           <div class="area-pill">
             <svg viewBox="0 0 24 24">
               <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" />
@@ -1612,8 +1612,8 @@
   </div>
 
   <!-- Javascript -->
-  <script src="js/cloud-sync.js"></script>
-  <script src="js/app.js?v=20261109private"></script>
+  <script src="js/cloud-sync.js?v=20261201fix"></script>
+  <script src="js/app.js?v=20261201fix"></script>
 </body>
 
 </html>
