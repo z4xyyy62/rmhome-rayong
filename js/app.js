@@ -2987,6 +2987,14 @@ function renderSiteInfo() {
     const SITE_DEFAULTS = {
       brandName: 'RMHOME',
       brandSub: 'สร้างบ้านระยอง • คุณภาพพรีเมียม',
+      promoPill: 'PROMOTION 2026',
+      phone: '091-299-8797',
+      promoText: 'จองสร้างบ้านระยองวันนี้ ฟรี! ออกแบบ 3D + ค่าขออนุญาตก่อสร้าง + ส่วนลดสูงสุด 300,000 บ.',
+      hours: 'เปิดบริการ: จันทร์ - เสาร์ (09:00 - 18:00 น.)',
+      lineId: 'sunny_anavin',
+      lineUrl: 'https://line.me/ti/p/~sunny_anavin',
+      navModelsLabel: 'บ้านอบอุ่นที่เรามอบให้คุณ',
+      address: '41/5 หมู่ 4 หมู่บ้านหนองตะแบก ต.ตาขัน อ.บ้านค่าย จ.ระยอง 21120',
       heroBadge: 'บริษัทรับสร้างบ้านอันดับ 1 ในจังหวัดระยอง และพื้นที่เศรษฐกิจ EEC',
       heroTitle: 'สร้างบ้านในฝันของคุณ<br><span class="hero-brand-gold">สร้างบ้านระยอง RMHome</span>',
       heroSubtitle: 'เนรมิตบ้านคุณภาพระดับพรีเมียม ผสานความหรูหราและอบอุ่นต้อนรับเทศกาลแห่งความสุข ออกแบบเฉพาะเพื่อชีวิตคุณ คุมงบได้ ไม่บานปลาย หมดปัญหาทิ้งงาน 100% พร้อมบริการยื่นกู้และขออนุญาตครบวงจร',
@@ -2999,115 +3007,188 @@ function renderSiteInfo() {
       stat3Num: '100%',
       stat3Label: 'คุมงบได้ ไม่ทิ้งงาน',
       stat4Num: '20 ปี',
-      stat4Label: 'รับประกันโครงสร้าง'
+      stat4Label: 'รับประกันโครงสร้าง',
+      secModelsTitle: 'บ้านอบอุ่นที่เรามอบให้คุณ <span class="text-gold-gradient">RMHome ระยอง</span>',
+      secModelsSubtitle: 'ดีไซน์สถาปัตยกรรมร่วมสมัย ลงตัวกับสภาพอากาศเมืองชายฝั่งระยอง ฟังก์ชันตอบโจทย์ทุกเจเนอเรชัน ปรับแต่งแปลนได้ตามขนาดที่ดินของคุณ',
+      secCalcTitle: 'โปรแกรมคำนวณงบสร้างบ้าน <span class="text-gold-gradient">ระยอง</span>',
+      secCalcSubtitle: 'วางแผนการเงินอย่างแม่นยำ เลือกระดับวัสดุและขนาดพื้นที่ใช้สอย เพื่อประเมินราคาก่อสร้างและค่างวดผ่อนธนาคารโดยประมาณ',
+      secServicesTitle: 'บริการครบวงจร <span class="text-gold-gradient">ของเรา</span>',
+      secServicesSubtitle: 'RMHome ดูแลครบ จบในที่เดียว ลดความยุ่งยาก ประหยัดเวลา เพื่อความสะดวกสบายสูงสุดของเจ้าของบ้าน',
+      secStandardsTitle: 'มาตรฐานงานวิศวกรรมสากล<br><span class="text-gold-gradient">มั่นคง ปลอดภัย อยู่ได้ชั่วลูกชั่วหลาน</span>',
+      secStandardsSubtitle: 'เพราะบ้านคือการลงทุนครั้งสำคัญในชีวิต RMHome ยึดมั่นในความซื่อสัตย์และมาตรฐานวิศวกรรมสูงสุด เราไม่ลดสเปกวัสดุ ตรวจสอบคุณภาพตามคู่มือ QC มากกว่า 120 รายการก่อนส่งมอบ',
+      secWorkflowTitle: '6 ขั้นตอนสร้างบ้านง่ายๆ <span class="text-gold-gradient">กับ RMHome</span>',
+      secWorkflowSubtitle: 'กระบวนการทำงานที่เป็นระบบ ตรวจสอบได้ทุกขั้นตอน เพื่อความสบายใจสูงสุดของเจ้าของบ้าน',
+      secAreasTitle: 'พื้นที่ให้บริการรับสร้างบ้านในจังหวัดระยอง และภาคตะวันออก',
+      secReviewsTitle: 'เสียงตอบรับจาก <span class="text-gold-gradient">ลูกค้าในระยอง</span>',
+      secContactTitle: 'พร้อมสร้างบ้านในฝัน<br><span class="text-gold-gradient">ปรึกษาวิศวกร RMHome</span>',
+      secContactSubtitle: 'ติดต่อสอบถาม นัดหมายสำรวจแปลงที่ดินในจังหวัดระยองฟรี หรือขอรับคำแนะนำด้านสินเชื่อและการออกแบบบ้านได้ทุกวัน',
+      footerAbout: 'บริษัท อาร์เอ็มโฮม คอนสตรัคชั่น (ระยอง) จำกัด ผู้นำนวัตกรรมการรับสร้างบ้านครบวงจรในจังหวัดระยอง ด้วยทีมวิศวกรและสถาปนิกวิชาชีพ มาตรฐานโครงสร้างรับประกัน 20 ปี',
+      footerCopyright: '© 2026 RMHome Rayong (สร้างบ้านระยอง). All Rights Reserved.'
     };
     const raw = localStorage.getItem('rm_site_info');
     if (!raw) return;
     const info = { ...SITE_DEFAULTS, ...JSON.parse(raw) };
 
-    // Helper functions
-    const setText = (id, text) => {
-      const el = document.getElementById(id);
-      if (el && text !== undefined && text !== null) el.textContent = text;
+    const cleanStr = (v) => (v === undefined || v === null) ? '' : String(v).trim();
+    const toggleEl = (el, visible) => {
+      if (el) el.style.display = visible ? '' : 'none';
     };
-    const setHtml = (id, html) => {
+
+    // ถ้าข้อความว่าง ให้ล้างข้อความและซ่อน UI ชิ้นนั้น (หรือ wrapper ที่ระบุ) ทันที
+    const applyText = (id, rawVal, hideTarget = null, prefix = '') => {
       const el = document.getElementById(id);
-      if (el && html !== undefined && html !== null) el.innerHTML = html;
+      if (!el) return false;
+      const val = cleanStr(rawVal);
+      const target = hideTarget || el;
+      if (!val) {
+        el.textContent = '';
+        toggleEl(target, false);
+        return false;
+      }
+      el.textContent = prefix ? `${prefix}${val}` : val;
+      toggleEl(el, true);
+      if (target !== el) toggleEl(target, true);
+      return true;
+    };
+
+    const applyHtml = (id, rawVal, hideTarget = null) => {
+      const el = document.getElementById(id);
+      if (!el) return false;
+      const val = cleanStr(rawVal);
+      const target = hideTarget || el;
+      if (!val) {
+        el.innerHTML = '';
+        toggleEl(target, false);
+        return false;
+      }
+      el.innerHTML = val;
+      toggleEl(el, true);
+      if (target !== el) toggleEl(target, true);
+      return true;
     };
 
     // หมวด 1: ข้อมูลแบรนด์ & การติดต่อ
-    if (info.brandName) {
-      setText('siteBrandTitle', info.brandName);
-      setText('siteFooterBrandTitle', info.brandName);
+    applyText('siteBrandTitle', info.brandName);
+    applyText('siteFooterBrandTitle', info.brandName);
+    applyText('siteBrandSub', info.brandSub);
+    applyText('siteFooterBrandSub', info.brandSub);
+
+    const hasPromoPill = applyText('sitePromoPill', info.promoPill);
+    const hasPromoText = applyText('sitePromoText', info.promoText);
+    const topBarLeft = document.querySelector('.top-bar-left');
+    toggleEl(topBarLeft, hasPromoPill || hasPromoText);
+
+    const phoneVal = cleanStr(info.phone);
+    const cleanPhone = phoneVal.replace(/[^0-9]/g, '');
+    const hotlineLink = document.getElementById('siteHotlineLink');
+    const hasHotline = applyText('siteHotlineText', phoneVal, hotlineLink, 'สายด่วนวิศวกร: ');
+    if (hotlineLink && cleanPhone) hotlineLink.href = `tel:${cleanPhone}`;
+
+    const footerPhoneLink = document.getElementById('siteFooterPhoneLink');
+    applyText('siteFooterPhoneLink', phoneVal, footerPhoneLink ? footerPhoneLink.closest('div') : null);
+    if (footerPhoneLink && cleanPhone) footerPhoneLink.href = `tel:${cleanPhone}`;
+
+    const contactPhoneLink = document.getElementById('siteContactPhoneLink');
+    applyText('siteContactPhoneLink', phoneVal, contactPhoneLink ? contactPhoneLink.closest('.direct-item') : null);
+    if (contactPhoneLink && cleanPhone) contactPhoneLink.href = `tel:${cleanPhone}`;
+
+    const hasHours = applyText('siteHoursText', info.hours);
+    const topBarRight = document.querySelector('.top-bar-right');
+    if (topBarRight) {
+      const sep = topBarRight.querySelector('span:not([id])');
+      toggleEl(sep, hasHotline && hasHours);
+      toggleEl(topBarRight, hasHotline || hasHours);
     }
-    if (info.brandSub) {
-      setText('siteBrandSub', info.brandSub);
-      setText('siteFooterBrandSub', info.brandSub);
-    }
-    if (info.promoText) setText('sitePromoText', info.promoText);
-    if (info.promoPill) setText('sitePromoPill', info.promoPill);
-    if (info.phone) {
-      setText('siteHotlineText', `สายด่วนวิศวกร: ${info.phone}`);
-      const cleanPhone = info.phone.replace(/[^0-9]/g, '');
-      const link = document.getElementById('siteHotlineLink');
-      if (link) link.href = `tel:${cleanPhone}`;
-      const footerPhoneLink = document.getElementById('siteFooterPhoneLink');
-      if (footerPhoneLink) {
-        footerPhoneLink.href = `tel:${cleanPhone}`;
-        footerPhoneLink.textContent = info.phone;
-      }
-      const contactPhoneLink = document.getElementById('siteContactPhoneLink');
-      if (contactPhoneLink) {
-        contactPhoneLink.href = `tel:${cleanPhone}`;
-        contactPhoneLink.textContent = info.phone;
-      }
-    }
-    if (info.hours) setText('siteHoursText', info.hours);
-    if (info.address) {
-      setText('siteAddressMain', info.address);
-      setText('siteAddressFooter', `📍 ${info.address}`);
-    }
-    if (info.navModelsLabel) setText('navLinkModels', info.navModelsLabel);
+    toggleEl(document.querySelector('.top-bar'), hasPromoPill || hasPromoText || hasHotline || hasHours);
+
+    const navModelsEl = document.getElementById('navLinkModels');
+    applyText('navLinkModels', info.navModelsLabel, navModelsEl ? navModelsEl.closest('li') : null);
+
+    const addrMainEl = document.getElementById('siteAddressMain');
+    applyText('siteAddressMain', info.address, addrMainEl ? addrMainEl.closest('.direct-item') : null);
+    applyText('siteAddressFooter', info.address, null, '📍 ');
 
     // หมวด 2: Hero & สถิติ
-    setText('heroBadgeText', info.heroBadge);
-    if (info.heroTitle) setHtml('heroTitleEl', info.heroTitle);
-    if (info.heroSubtitle) setText('heroDescEl', info.heroSubtitle);
-    if (info.heroBtn1Text) setText('heroBtn1Text', info.heroBtn1Text);
-    if (info.heroBtn2Text) setText('heroBtn2Text', info.heroBtn2Text);
-    setText('heroStat1Num', info.stat1Num);
-    setText('heroStat1Label', info.stat1Label);
-    setText('heroStat2Num', info.stat2Num);
-    setText('heroStat2Label', info.stat2Label);
-    setText('heroStat3Num', info.stat3Num);
-    setText('heroStat3Label', info.stat3Label);
-    setText('heroStat4Num', info.stat4Num);
-    setText('heroStat4Label', info.stat4Label);
+    const heroBadgeEl = document.getElementById('heroBadgeText');
+    applyText('heroBadgeText', info.heroBadge, heroBadgeEl ? heroBadgeEl.closest('.hero-badge-wrap') : null);
+    applyHtml('heroTitleEl', info.heroTitle);
+    applyText('heroDescEl', info.heroSubtitle);
+
+    const btn1TextEl = document.getElementById('heroBtn1Text');
+    const hasBtn1 = applyText('heroBtn1Text', info.heroBtn1Text, btn1TextEl ? btn1TextEl.closest('a') : null);
+    const btn2TextEl = document.getElementById('heroBtn2Text');
+    const hasBtn2 = applyText('heroBtn2Text', info.heroBtn2Text, btn2TextEl ? btn2TextEl.closest('a') : null);
+    toggleEl(document.querySelector('.hero-actions'), hasBtn1 || hasBtn2);
+
+    let visibleStats = 0;
+    for (let i = 1; i <= 4; i++) {
+      const numId = `heroStat${i}Num`;
+      const lblId = `heroStat${i}Label`;
+      const hasNum = applyText(numId, info[`stat${i}Num`]);
+      const hasLbl = applyText(lblId, info[`stat${i}Label`]);
+      const statEl = document.getElementById(numId) || document.getElementById(lblId);
+      const itemWrap = statEl ? statEl.closest('.stat-item') : null;
+      const showItem = hasNum || hasLbl;
+      toggleEl(itemWrap, showItem);
+      if (showItem) visibleStats++;
+    }
+    toggleEl(document.querySelector('.hero-stats'), visibleStats > 0);
 
     // หมวด 3: หัวข้อและคำบรรยายของแต่ละหมวด
-    if (info.secModelsTitle) setHtml('secModelsTitle', info.secModelsTitle);
-    if (info.secModelsSubtitle) setText('secModelsSubtitle', info.secModelsSubtitle);
-    if (info.secCalcTitle) setHtml('secCalcTitle', info.secCalcTitle);
-    if (info.secCalcSubtitle) setText('secCalcSubtitle', info.secCalcSubtitle);
-    if (info.secServicesTitle) setHtml('secServicesTitle', info.secServicesTitle);
-    if (info.secServicesSubtitle) setText('secServicesSubtitle', info.secServicesSubtitle);
-    if (info.secStandardsTitle) setHtml('secStandardsTitle', info.secStandardsTitle);
-    if (info.secStandardsSubtitle) setText('secStandardsSubtitle', info.secStandardsSubtitle);
-    if (info.secWorkflowTitle) setHtml('secWorkflowTitle', info.secWorkflowTitle);
-    if (info.secWorkflowSubtitle) setText('secWorkflowSubtitle', info.secWorkflowSubtitle);
-    if (info.secAreasTitle) setText('secAreasTitle', info.secAreasTitle);
-    if (info.secReviewsTitle) setHtml('secReviewsTitle', info.secReviewsTitle);
-    if (info.secContactTitle) setHtml('secContactTitle', info.secContactTitle);
-    if (info.secContactSubtitle) setText('secContactSubtitle', info.secContactSubtitle);
+    applyHtml('secModelsTitle', info.secModelsTitle);
+    applyText('secModelsSubtitle', info.secModelsSubtitle);
+    applyHtml('secCalcTitle', info.secCalcTitle);
+    applyText('secCalcSubtitle', info.secCalcSubtitle);
+    applyHtml('secServicesTitle', info.secServicesTitle);
+    applyText('secServicesSubtitle', info.secServicesSubtitle);
+    applyHtml('secStandardsTitle', info.secStandardsTitle);
+    applyText('secStandardsSubtitle', info.secStandardsSubtitle);
+    applyHtml('secWorkflowTitle', info.secWorkflowTitle);
+    applyText('secWorkflowSubtitle', info.secWorkflowSubtitle);
+    applyText('secAreasTitle', info.secAreasTitle);
+    applyHtml('secReviewsTitle', info.secReviewsTitle);
+    applyHtml('secContactTitle', info.secContactTitle);
+    applyText('secContactSubtitle', info.secContactSubtitle);
 
     // หมวด 4: ส่วนท้ายเว็บ & ลิขสิทธิ์
-    if (info.footerAbout) setText('siteFooterAbout', info.footerAbout);
-    if (info.footerCopyright) setText('siteFooterCopyright', info.footerCopyright);
+    applyText('siteFooterAbout', info.footerAbout);
+    applyText('siteFooterCopyright', info.footerCopyright);
 
     // LINE Links & Socials
-    let lineLink = info.lineUrl || 'https://line.me/ti/p/~sunny_anavin';
-    let lineId = info.lineId || 'sunny_anavin';
+    let lineLink = cleanStr(info.lineUrl);
+    let lineId = cleanStr(info.lineId);
     if (lineId === '@sunny_anavin' || lineId === '@sunny') lineId = 'sunny_anavin';
     if (lineLink.includes('@sunny_anavin') || lineLink.includes('/R/ti/p/@')) {
       lineLink = 'https://line.me/ti/p/~sunny_anavin';
     }
-    window.RM_LINE_URL = lineLink;
-    window.RM_LINE_ID = lineId;
+    window.RM_LINE_URL = lineLink || 'https://line.me/ti/p/~sunny_anavin';
+    window.RM_LINE_ID = lineId || 'sunny_anavin';
 
     const bannerLink = document.getElementById('siteLineBannerLink');
-    if (bannerLink) bannerLink.href = lineLink;
-
     const bannerText = document.getElementById('siteLineIdText');
-    if (bannerText) bannerText.textContent = `LINE ID: ${lineId}`;
+    if (bannerLink) {
+      if (!lineId && !lineLink) {
+        toggleEl(bannerLink, false);
+      } else {
+        toggleEl(bannerLink, true);
+        if (lineLink) bannerLink.href = lineLink;
+        if (bannerText) bannerText.textContent = lineId ? `LINE ID: ${lineId}` : 'LINE Official';
+      }
+    }
 
     const footerLink = document.getElementById('siteFooterLineLink');
     if (footerLink) {
-      footerLink.href = lineLink;
-      footerLink.textContent = lineId;
+      if (!lineId && !lineLink) {
+        toggleEl(footerLink.closest('div'), false);
+      } else {
+        toggleEl(footerLink.closest('div'), true);
+        if (lineLink) footerLink.href = lineLink;
+        footerLink.textContent = lineId || 'แอดไลน์';
+      }
     }
 
     const floatLink = document.getElementById('siteFloatLineLink');
-    if (floatLink) floatLink.href = lineLink;
+    if (floatLink && lineLink) floatLink.href = lineLink;
   } catch (e) {}
 }
 

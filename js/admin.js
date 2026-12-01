@@ -3254,58 +3254,59 @@ function initSiteContentCMS() {
     form.addEventListener('submit', (e) => {
       e.preventDefault();
 
-      const getVal = (id, def = '') => {
+      const getVal = (id, fallback = '') => {
         const el = document.getElementById(id);
-        return el ? el.value.trim() : def;
+        // คงค่าว่าง "" ไว้ตามที่ผู้ใช้ลบจริง ไม่ยัดค่า default กลับมาทับ
+        return el ? el.value.trim() : fallback;
       };
 
       const info = {
         // หมวด 1
-        brandName: getVal('editBrandName', 'RMHOME'),
-        brandSub: getVal('editBrandSub', 'สร้างบ้านระยอง • คุณภาพพรีเมียม'),
-        promoPill: getVal('editPromoPill', 'PROMOTION 2026'),
-        phone: getVal('editPhone', '091-299-8797'),
-        promoText: getVal('editPromoText', 'จองสร้างบ้านวันนี้ ฟรี! ออกแบบ 3D + ค่าขออนุญาตก่อสร้าง'),
-        hours: getVal('editHours', 'จันทร์ - เสาร์ (09:00 - 18:00 น.)'),
-        lineId: getVal('editLineId', 'sunny_anavin'),
-        lineUrl: getVal('editLineUrl', 'https://line.me/ti/p/~sunny_anavin'),
-        navModelsLabel: getVal('editNavModelsLabel', 'บ้านอบอุ่นที่เรามอบให้คุณ'),
-        address: getVal('editAddress', '41/5 หมู่ 4 หมู่บ้านหนองตะแบก ต.ตาขัน อ.บ้านค่าย จ.ระยอง 21120'),
+        brandName: getVal('editBrandName'),
+        brandSub: getVal('editBrandSub'),
+        promoPill: getVal('editPromoPill'),
+        phone: getVal('editPhone'),
+        promoText: getVal('editPromoText'),
+        hours: getVal('editHours'),
+        lineId: getVal('editLineId'),
+        lineUrl: getVal('editLineUrl'),
+        navModelsLabel: getVal('editNavModelsLabel'),
+        address: getVal('editAddress'),
 
         // หมวด 2
-        heroBadge: getVal('editHeroBadge', DEFAULT_SITE_INFO.heroBadge),
-        heroTitle: getVal('editHeroTitle', DEFAULT_SITE_INFO.heroTitle),
-        heroSubtitle: getVal('editHeroSubtitle', DEFAULT_SITE_INFO.heroSubtitle),
-        heroBtn1Text: getVal('editHeroBtn1Text', DEFAULT_SITE_INFO.heroBtn1Text),
-        heroBtn2Text: getVal('editHeroBtn2Text', DEFAULT_SITE_INFO.heroBtn2Text),
-        stat1Num: getVal('editStat1Num', DEFAULT_SITE_INFO.stat1Num),
-        stat1Label: getVal('editStat1Label', DEFAULT_SITE_INFO.stat1Label),
-        stat2Num: getVal('editStat2Num', DEFAULT_SITE_INFO.stat2Num),
-        stat2Label: getVal('editStat2Label', DEFAULT_SITE_INFO.stat2Label),
-        stat3Num: getVal('editStat3Num', DEFAULT_SITE_INFO.stat3Num),
-        stat3Label: getVal('editStat3Label', DEFAULT_SITE_INFO.stat3Label),
-        stat4Num: getVal('editStat4Num', DEFAULT_SITE_INFO.stat4Num),
-        stat4Label: getVal('editStat4Label', DEFAULT_SITE_INFO.stat4Label),
+        heroBadge: getVal('editHeroBadge'),
+        heroTitle: getVal('editHeroTitle'),
+        heroSubtitle: getVal('editHeroSubtitle'),
+        heroBtn1Text: getVal('editHeroBtn1Text'),
+        heroBtn2Text: getVal('editHeroBtn2Text'),
+        stat1Num: getVal('editStat1Num'),
+        stat1Label: getVal('editStat1Label'),
+        stat2Num: getVal('editStat2Num'),
+        stat2Label: getVal('editStat2Label'),
+        stat3Num: getVal('editStat3Num'),
+        stat3Label: getVal('editStat3Label'),
+        stat4Num: getVal('editStat4Num'),
+        stat4Label: getVal('editStat4Label'),
 
         // หมวด 3
-        secModelsTitle: getVal('editSecModelsTitle', DEFAULT_SITE_INFO.secModelsTitle),
-        secModelsSubtitle: getVal('editSecModelsSubtitle', DEFAULT_SITE_INFO.secModelsSubtitle),
-        secCalcTitle: getVal('editSecCalcTitle', DEFAULT_SITE_INFO.secCalcTitle),
-        secCalcSubtitle: getVal('editSecCalcSubtitle', DEFAULT_SITE_INFO.secCalcSubtitle),
-        secServicesTitle: getVal('editSecServicesTitle', DEFAULT_SITE_INFO.secServicesTitle),
-        secServicesSubtitle: getVal('editSecServicesSubtitle', DEFAULT_SITE_INFO.secServicesSubtitle),
-        secStandardsTitle: getVal('editSecStandardsTitle', DEFAULT_SITE_INFO.secStandardsTitle),
-        secStandardsSubtitle: getVal('editSecStandardsSubtitle', DEFAULT_SITE_INFO.secStandardsSubtitle),
-        secWorkflowTitle: getVal('editSecWorkflowTitle', DEFAULT_SITE_INFO.secWorkflowTitle),
-        secWorkflowSubtitle: getVal('editSecWorkflowSubtitle', DEFAULT_SITE_INFO.secWorkflowSubtitle),
-        secAreasTitle: getVal('editSecAreasTitle', DEFAULT_SITE_INFO.secAreasTitle),
-        secReviewsTitle: getVal('editSecReviewsTitle', DEFAULT_SITE_INFO.secReviewsTitle),
-        secContactTitle: getVal('editSecContactTitle', DEFAULT_SITE_INFO.secContactTitle),
-        secContactSubtitle: getVal('editSecContactSubtitle', DEFAULT_SITE_INFO.secContactSubtitle),
+        secModelsTitle: getVal('editSecModelsTitle'),
+        secModelsSubtitle: getVal('editSecModelsSubtitle'),
+        secCalcTitle: getVal('editSecCalcTitle'),
+        secCalcSubtitle: getVal('editSecCalcSubtitle'),
+        secServicesTitle: getVal('editSecServicesTitle'),
+        secServicesSubtitle: getVal('editSecServicesSubtitle'),
+        secStandardsTitle: getVal('editSecStandardsTitle'),
+        secStandardsSubtitle: getVal('editSecStandardsSubtitle'),
+        secWorkflowTitle: getVal('editSecWorkflowTitle'),
+        secWorkflowSubtitle: getVal('editSecWorkflowSubtitle'),
+        secAreasTitle: getVal('editSecAreasTitle'),
+        secReviewsTitle: getVal('editSecReviewsTitle'),
+        secContactTitle: getVal('editSecContactTitle'),
+        secContactSubtitle: getVal('editSecContactSubtitle'),
 
         // หมวด 4
-        footerAbout: getVal('editFooterAbout', DEFAULT_SITE_INFO.footerAbout),
-        footerCopyright: getVal('editFooterCopyright', DEFAULT_SITE_INFO.footerCopyright)
+        footerAbout: getVal('editFooterAbout'),
+        footerCopyright: getVal('editFooterCopyright')
       };
 
       saveSiteInfo(info);
@@ -3329,16 +3330,16 @@ function loadSiteContentForm() {
     if (el) el.value = (val !== undefined && val !== null) ? val : '';
   };
 
-  // หมวด 1
-  setVal('editBrandName', info.brandName || 'RMHOME');
-  setVal('editBrandSub', info.brandSub || 'สร้างบ้านระยอง • คุณภาพพรีเมียม');
+  // หมวด 1 (ใช้ค่าจาก info ตรงๆ เพื่อคงช่องว่าง "" ที่ผู้ใช้ลบไว้ ไม่เติมกลับ)
+  setVal('editBrandName', info.brandName);
+  setVal('editBrandSub', info.brandSub);
   setVal('editPromoPill', info.promoPill);
   setVal('editPhone', info.phone);
   setVal('editPromoText', info.promoText);
   setVal('editHours', info.hours);
 
-  let currentLineId = info.lineId || 'sunny_anavin';
-  let currentLineUrl = info.lineUrl || 'https://line.me/ti/p/~sunny_anavin';
+  let currentLineId = info.lineId !== undefined ? info.lineId : 'sunny_anavin';
+  let currentLineUrl = info.lineUrl !== undefined ? info.lineUrl : 'https://line.me/ti/p/~sunny_anavin';
   if (currentLineId === '@sunny_anavin') currentLineId = 'sunny_anavin';
   if (currentLineUrl.includes('@sunny_anavin')) currentLineUrl = 'https://line.me/ti/p/~sunny_anavin';
   setVal('editLineId', currentLineId);
@@ -3350,36 +3351,36 @@ function loadSiteContentForm() {
   setVal('editHeroBadge', info.heroBadge);
   setVal('editHeroTitle', info.heroTitle);
   setVal('editHeroSubtitle', info.heroSubtitle);
-  setVal('editHeroBtn1Text', info.heroBtn1Text || DEFAULT_SITE_INFO.heroBtn1Text);
-  setVal('editHeroBtn2Text', info.heroBtn2Text || DEFAULT_SITE_INFO.heroBtn2Text);
-  setVal('editStat1Num', info.stat1Num || DEFAULT_SITE_INFO.stat1Num);
-  setVal('editStat1Label', info.stat1Label || DEFAULT_SITE_INFO.stat1Label);
-  setVal('editStat2Num', info.stat2Num || DEFAULT_SITE_INFO.stat2Num);
-  setVal('editStat2Label', info.stat2Label || DEFAULT_SITE_INFO.stat2Label);
-  setVal('editStat3Num', info.stat3Num || DEFAULT_SITE_INFO.stat3Num);
-  setVal('editStat3Label', info.stat3Label || DEFAULT_SITE_INFO.stat3Label);
-  setVal('editStat4Num', info.stat4Num || DEFAULT_SITE_INFO.stat4Num);
-  setVal('editStat4Label', info.stat4Label || DEFAULT_SITE_INFO.stat4Label);
+  setVal('editHeroBtn1Text', info.heroBtn1Text);
+  setVal('editHeroBtn2Text', info.heroBtn2Text);
+  setVal('editStat1Num', info.stat1Num);
+  setVal('editStat1Label', info.stat1Label);
+  setVal('editStat2Num', info.stat2Num);
+  setVal('editStat2Label', info.stat2Label);
+  setVal('editStat3Num', info.stat3Num);
+  setVal('editStat3Label', info.stat3Label);
+  setVal('editStat4Num', info.stat4Num);
+  setVal('editStat4Label', info.stat4Label);
 
   // หมวด 3
-  setVal('editSecModelsTitle', info.secModelsTitle || DEFAULT_SITE_INFO.secModelsTitle);
-  setVal('editSecModelsSubtitle', info.secModelsSubtitle || DEFAULT_SITE_INFO.secModelsSubtitle);
-  setVal('editSecCalcTitle', info.secCalcTitle || DEFAULT_SITE_INFO.secCalcTitle);
-  setVal('editSecCalcSubtitle', info.secCalcSubtitle || DEFAULT_SITE_INFO.secCalcSubtitle);
-  setVal('editSecServicesTitle', info.secServicesTitle || DEFAULT_SITE_INFO.secServicesTitle);
-  setVal('editSecServicesSubtitle', info.secServicesSubtitle || DEFAULT_SITE_INFO.secServicesSubtitle);
-  setVal('editSecStandardsTitle', info.secStandardsTitle || DEFAULT_SITE_INFO.secStandardsTitle);
-  setVal('editSecStandardsSubtitle', info.secStandardsSubtitle || DEFAULT_SITE_INFO.secStandardsSubtitle);
-  setVal('editSecWorkflowTitle', info.secWorkflowTitle || DEFAULT_SITE_INFO.secWorkflowTitle);
-  setVal('editSecWorkflowSubtitle', info.secWorkflowSubtitle || DEFAULT_SITE_INFO.secWorkflowSubtitle);
-  setVal('editSecAreasTitle', info.secAreasTitle || DEFAULT_SITE_INFO.secAreasTitle);
-  setVal('editSecReviewsTitle', info.secReviewsTitle || DEFAULT_SITE_INFO.secReviewsTitle);
-  setVal('editSecContactTitle', info.secContactTitle || DEFAULT_SITE_INFO.secContactTitle);
-  setVal('editSecContactSubtitle', info.secContactSubtitle || DEFAULT_SITE_INFO.secContactSubtitle);
+  setVal('editSecModelsTitle', info.secModelsTitle);
+  setVal('editSecModelsSubtitle', info.secModelsSubtitle);
+  setVal('editSecCalcTitle', info.secCalcTitle);
+  setVal('editSecCalcSubtitle', info.secCalcSubtitle);
+  setVal('editSecServicesTitle', info.secServicesTitle);
+  setVal('editSecServicesSubtitle', info.secServicesSubtitle);
+  setVal('editSecStandardsTitle', info.secStandardsTitle);
+  setVal('editSecStandardsSubtitle', info.secStandardsSubtitle);
+  setVal('editSecWorkflowTitle', info.secWorkflowTitle);
+  setVal('editSecWorkflowSubtitle', info.secWorkflowSubtitle);
+  setVal('editSecAreasTitle', info.secAreasTitle);
+  setVal('editSecReviewsTitle', info.secReviewsTitle);
+  setVal('editSecContactTitle', info.secContactTitle);
+  setVal('editSecContactSubtitle', info.secContactSubtitle);
 
   // หมวด 4
-  setVal('editFooterAbout', info.footerAbout || DEFAULT_SITE_INFO.footerAbout);
-  setVal('editFooterCopyright', info.footerCopyright || DEFAULT_SITE_INFO.footerCopyright);
+  setVal('editFooterAbout', info.footerAbout);
+  setVal('editFooterCopyright', info.footerCopyright);
 }
 
 /* ==========================================================================
