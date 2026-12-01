@@ -81,7 +81,7 @@
   <link rel="apple-touch-icon" href="assets/images/rm-logo.jpg">
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="css/style.css?v=20261201xmas">
+  <link rel="stylesheet" href="css/style.css?v=20261201xmas2">
 </head>
 
 <body>
@@ -571,47 +571,78 @@
         <!-- Form Side -->
         <div class="calc-form-side">
           <div class="calc-form-header-festive">
-            <!-- Hanging Christmas String Lights & Ornaments -->
-            <div class="calc-xmas-garland" aria-hidden="true">
-              <svg viewBox="0 0 360 54" class="calc-xmas-garland-svg" preserveAspectRatio="xMidYMid meet">
-                <!-- Curved String Wire -->
-                <path d="M10,8 Q90,26 180,14 Q270,26 350,8" fill="none" stroke="rgba(212,175,55,0.65)" stroke-width="1.6" stroke-linecap="round" />
-                <!-- Hanging Pine/Berry Sprigs -->
-                <path d="M180,14 L180,26" stroke="#d4af37" stroke-width="1.2" />
-                <polygon points="180,22 183.2,29 190.5,29.5 184.8,34 186.5,41 180,37 173.5,41 175.2,34 169.5,29.5 176.8,29" fill="#ffd700" class="xmas-star-glow" />
-                <!-- Twinkling Bulbs & Mini Baubles -->
-                <g class="xmas-bulb xmas-bulb-1">
-                  <line x1="42" y1="15" x2="42" y2="23" stroke="rgba(212,175,55,0.7)" stroke-width="1.1" />
-                  <circle cx="42" cy="27" r="4.5" fill="#e63946" />
-                </g>
-                <g class="xmas-bulb xmas-bulb-2">
-                  <line x1="88" y1="20" x2="88" y2="30" stroke="rgba(212,175,55,0.7)" stroke-width="1.1" />
-                  <circle cx="88" cy="35" r="5.5" fill="#ffd700" />
-                  <circle cx="86.5" cy="33.5" r="1.4" fill="#fffbe6" />
-                </g>
-                <g class="xmas-bulb xmas-bulb-3">
-                  <line x1="135" y1="18" x2="135" y2="27" stroke="rgba(212,175,55,0.7)" stroke-width="1.1" />
-                  <circle cx="135" cy="31" r="4.5" fill="#2a9d6f" />
-                </g>
-                <g class="xmas-bulb xmas-bulb-3">
-                  <line x1="225" y1="18" x2="225" y2="27" stroke="rgba(212,175,55,0.7)" stroke-width="1.1" />
-                  <circle cx="225" cy="31" r="4.5" fill="#2a9d6f" />
-                </g>
-                <g class="xmas-bulb xmas-bulb-2">
-                  <line x1="272" y1="20" x2="272" y2="30" stroke="rgba(212,175,55,0.7)" stroke-width="1.1" />
-                  <circle cx="272" cy="35" r="5.5" fill="#ffd700" />
-                  <circle cx="270.5" cy="33.5" r="1.4" fill="#fffbe6" />
-                </g>
-                <g class="xmas-bulb xmas-bulb-1">
-                  <line x1="318" y1="15" x2="318" y2="23" stroke="rgba(212,175,55,0.7)" stroke-width="1.1" />
-                  <circle cx="318" cy="27" r="4.5" fill="#e63946" />
-                </g>
-              </svg>
-            </div>
             <h3 class="calc-festive-title">
-              <span class="title-xmas-charm charm-left" aria-hidden="true">🎄</span>
-              <span>กำหนดความต้องการสร้างบ้านของคุณ</span>
-              <span class="title-xmas-charm charm-right" aria-hidden="true">🔔</span>
+              <span class="calc-title-text-wrap">
+                <!-- Luxury Gold Filigree & Bauble Ornaments Draped Directly on Text -->
+                <svg class="title-drape-svg" viewBox="0 0 420 64" preserveAspectRatio="none" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="luxGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#fff4cc" />
+                      <stop offset="45%" stop-color="#d4af37" />
+                      <stop offset="100%" stop-color="#9e7614" />
+                    </linearGradient>
+                    <radialGradient id="luxRubyOrb" cx="35%" cy="30%" r="70%">
+                      <stop offset="0%" stop-color="#ff8a96" />
+                      <stop offset="45%" stop-color="#b81428" />
+                      <stop offset="100%" stop-color="#520611" />
+                    </radialGradient>
+                    <radialGradient id="luxGoldOrb" cx="35%" cy="30%" r="70%">
+                      <stop offset="0%" stop-color="#fff8d6" />
+                      <stop offset="50%" stop-color="#d4af37" />
+                      <stop offset="100%" stop-color="#7c5b0b" />
+                    </radialGradient>
+                  </defs>
+
+                  <!-- Fine Gold Chains Draped Along Text Top -->
+                  <path d="M12,18 Q95,28 190,14 Q295,28 408,16" fill="none" stroke="url(#luxGoldGrad)" stroke-width="1.15" opacity="0.9" />
+                  <path d="M18,20 Q110,12 205,22 Q310,10 404,19" fill="none" stroke="url(#luxGoldGrad)" stroke-width="0.7" opacity="0.55" stroke-dasharray="2 2.5" />
+
+                  <!-- Left Draped Holly & Ruby Bauble Hanging Beside First Letter -->
+                  <g class="drape-swing-left">
+                    <path d="M14,18 C8,14 3,17 6,22 C10,20 12,19 14,18 Z" fill="#1b5e43" stroke="url(#luxGoldGrad)" stroke-width="0.7" />
+                    <path d="M14,18 C17,12 23,13 21,19 C18,18 16,18 14,18 Z" fill="#217251" stroke="url(#luxGoldGrad)" stroke-width="0.7" />
+                    <line x1="12" y1="19" x2="12" y2="33" stroke="url(#luxGoldGrad)" stroke-width="1" />
+                    <rect x="9.5" y="32" width="5" height="2.6" rx="1" fill="url(#luxGoldGrad)" />
+                    <circle cx="12" cy="40.5" r="6.2" fill="url(#luxRubyOrb)" stroke="url(#luxGoldGrad)" stroke-width="0.65" />
+                    <ellipse cx="10" cy="38.2" rx="1.6" ry="2.2" fill="rgba(255,255,255,0.45)" transform="rotate(-20 10 38.2)" />
+                  </g>
+
+                  <!-- Center-Left Mini Gold Drop -->
+                  <g class="drape-swing-mid">
+                    <line x1="128" y1="20" x2="128" y2="28" stroke="url(#luxGoldGrad)" stroke-width="0.9" />
+                    <path d="M128,28 L130.8,33 L128,37.5 L125.2,33 Z" fill="url(#luxGoldGrad)" />
+                  </g>
+
+                  <!-- Center Luxury Champagne 4-Point Sparkle -->
+                  <g class="drape-sparkle-1">
+                    <path d="M210,7 L211.7,12.3 L217,14 L211.7,15.7 L210,21 L208.3,15.7 L203,14 L208.3,12.3 Z" fill="#fff3c4" />
+                  </g>
+
+                  <!-- Center-Right Mini Ruby Berry & Tear Drop -->
+                  <g class="drape-swing-mid2">
+                    <line x1="292" y1="19" x2="292" y2="27" stroke="url(#luxGoldGrad)" stroke-width="0.9" />
+                    <circle cx="292" cy="30.5" r="3.4" fill="url(#luxRubyOrb)" stroke="url(#luxGoldGrad)" stroke-width="0.6" />
+                  </g>
+
+                  <!-- Right Draped Gold Ribbon Bow & Champagne Bauble -->
+                  <g class="drape-swing-right">
+                    <!-- Delicate Bow -->
+                    <path d="M406,16 C399,11 395,16 401,19 Z" fill="none" stroke="url(#luxGoldGrad)" stroke-width="1.2" />
+                    <path d="M406,16 C413,11 417,16 411,19 Z" fill="none" stroke="url(#luxGoldGrad)" stroke-width="1.2" />
+                    <circle cx="406" cy="17" r="1.8" fill="#fff3c4" />
+                    <line x1="406" y1="18.5" x2="406" y2="34" stroke="url(#luxGoldGrad)" stroke-width="1" />
+                    <rect x="403.5" y="33" width="5" height="2.6" rx="1" fill="url(#luxGoldGrad)" />
+                    <circle cx="406" cy="41.5" r="6.2" fill="url(#luxGoldOrb)" stroke="rgba(255,255,255,0.45)" stroke-width="0.5" />
+                    <ellipse cx="404" cy="39.2" rx="1.6" ry="2.2" fill="rgba(255,255,255,0.6)" transform="rotate(-20 404 39.2)" />
+                  </g>
+
+                  <!-- Subtle Secondary Sparkle -->
+                  <g class="drape-sparkle-2">
+                    <path d="M352,12 L353,15 L356,16 L353,17 L352,20 L351,17 L348,16 L351,15 Z" fill="#f7d97e" />
+                  </g>
+                </svg>
+                <span class="calc-title-label">กำหนดความต้องการสร้างบ้านของคุณ</span>
+              </span>
             </h3>
             <p class="calc-festive-sub">ปรับเลื่อนขนาดพื้นที่และเลือกออปชันพิเศษเพื่อดูราคาแบบเรียลไทม์</p>
           </div>
