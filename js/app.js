@@ -1131,7 +1131,7 @@ function initHouseModal() {
    --------------------------------------------------------- */
 function initCalculator() {
   const areaSlider = document.getElementById('calcAreaSlider');
-  const areaDisplay = document.getElementById('calcAreaDisplay');
+  const areaInput = document.getElementById('calcAreaInput');
   const totalPriceDisplay = document.getElementById('calcTotalPrice');
   const bookEstimateBtn = document.getElementById('btnBookEstimate');
 
@@ -1256,12 +1256,20 @@ function initCalculator() {
     });
   }
 
+  function getCurrentArea() {
+    if (areaInput) {
+      const typed = parseInt(areaInput.value, 10);
+      if (Number.isFinite(typed) && typed >= 1) return typed;
+    }
+    return areaSlider ? (parseInt(areaSlider.value, 10) || 200) : 200;
+  }
+
   // Slider change with festive sparkle fireworks (ลูกอม & โบว์)
-  if (areaSlider && areaDisplay) {
+  if (areaSlider) {
     let lastSparkleTime = 0;
 
     areaSlider.addEventListener('input', (e) => {
-      areaDisplay.textContent = `${e.target.value} ตร.ม.`;
+      if (areaInput) areaInput.value = e.target.value;
       updateCalculation();
 
       const now = Date.now();
@@ -1276,9 +1284,30 @@ function initCalculator() {
     });
   }
 
+  // Manual area input sync
+  if (areaInput) {
+    areaInput.addEventListener('input', () => {
+      const val = parseInt(areaInput.value, 10);
+      if (Number.isFinite(val) && val >= 1) {
+        if (areaSlider) {
+          areaSlider.value = String(Math.min(500, Math.max(50, val)));
+        }
+        updateCalculation();
+      }
+    });
+
+    areaInput.addEventListener('blur', () => {
+      const val = parseInt(areaInput.value, 10);
+      if (!Number.isFinite(val) || val < 1) {
+        areaInput.value = areaSlider ? areaSlider.value : '200';
+        updateCalculation();
+      }
+    });
+  }
+
   function updateCalculation() {
-    if (!areaSlider || !totalPriceDisplay) return;
-    const area = parseInt(areaSlider.value, 10) || 200;
+    if (!totalPriceDisplay) return;
+    const area = getCurrentArea();
     let basePrice = area * calcSettings.baseRate;
 
     [1, 2].forEach(groupNum => {
@@ -1300,7 +1329,7 @@ function initCalculator() {
   // Pre-fill contact form on clicking estimate
   if (bookEstimateBtn) {
     bookEstimateBtn.addEventListener('click', () => {
-      const area = areaSlider ? areaSlider.value : 200;
+      const area = getCurrentArea();
       const budgetText = totalPriceDisplay ? totalPriceDisplay.textContent : '';
       const contactSection = document.getElementById('contact');
       const budgetInput = document.getElementById('formBudget');

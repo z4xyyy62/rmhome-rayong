@@ -81,7 +81,7 @@
   <link rel="apple-touch-icon" href="assets/images/rm-logo.jpg">
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="css/style.css?v=20261201calc2">
+  <link rel="stylesheet" href="css/style.css?v=20261201area">
 </head>
 
 <body>
@@ -647,18 +647,21 @@
             <p class="calc-festive-sub">ปรับเลื่อนขนาดพื้นที่และเลือกออปชันพิเศษเพื่อดูราคาแบบเรียลไทม์</p>
           </div>
 
-          <!-- Area Slider -->
+          <!-- Area Slider + Manual Input -->
           <div class="calc-group">
             <div class="calc-label-row">
-              <label for="calcAreaSlider" class="calc-label">พื้นที่ใช้สอยทั้งหมด (ตารางเมตร):</label>
-              <span class="calc-dynamic-val" id="calcAreaDisplay">200 ตร.ม.</span>
+              <label for="calcAreaInput" class="calc-label">พื้นที่ใช้สอยทั้งหมด (ตารางเมตร):</label>
+              <div class="calc-area-input-wrap">
+                <input type="number" id="calcAreaInput" class="calc-area-input" min="1" max="5000" step="1" value="200" aria-label="กรอกพื้นที่ใช้สอย (ตารางเมตร)">
+                <span class="calc-area-unit">ตร.ม.</span>
+              </div>
             </div>
-            <input type="range" min="100" max="600" step="10" value="200" class="custom-slider" id="calcAreaSlider">
+            <input type="range" min="50" max="500" step="1" value="200" class="custom-slider" id="calcAreaSlider">
             <div
               style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--text-dim); margin-top:0.4rem;">
-              <span>100 ตร.ม. (กะทัดรัด)</span>
-              <span>350 ตร.ม. (ขนาดกลาง)</span>
-              <span>600 ตร.ม. (คฤหาสน์หรู)</span>
+              <span>50 ตร.ม. (กะทัดรัด)</span>
+              <span>275 ตร.ม. (ขนาดกลาง)</span>
+              <span>500 ตร.ม. (คฤหาสน์หรู)</span>
             </div>
           </div>
 
@@ -1624,8 +1627,8 @@
   </div>
 
   <!-- Javascript -->
-  <script src="js/cloud-sync.js?v=20261201calc2"></script>
-  <script src="js/app.js?v=20261201calc2"></script>
+  <script src="js/cloud-sync.js?v=20261201area"></script>
+  <script src="js/app.js?v=20261201area"></script>
 </body>
 
 </html>

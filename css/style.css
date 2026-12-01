@@ -1394,6 +1394,41 @@ button, input, select, textarea {
   font-size: 1.15rem;
 }
 
+.calc-area-input-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: rgba(20, 4, 8, 0.72);
+  border: 1.5px solid rgba(212, 175, 55, 0.55);
+  border-radius: 10px;
+  padding: 0.25rem 0.65rem 0.25rem 0.45rem;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28), inset 0 0 8px rgba(212, 175, 55, 0.08);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.calc-area-input-wrap:focus-within {
+  border-color: #ffd700;
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.22);
+}
+
+.calc-area-input {
+  width: 72px;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--color-gold-300);
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 1.1rem;
+  text-align: right;
+}
+
+.calc-area-unit {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--color-gold-400);
+}
+
 .custom-slider {
   width: 100%;
   -webkit-appearance: none;
@@ -4699,6 +4734,17 @@ textarea.form-control {
     margin-bottom: 0.35rem !important;
   }
   .calc-label {
+    font-size: 0.72rem !important;
+  }
+  .calc-area-input-wrap {
+    padding: 0.15rem 0.45rem 0.15rem 0.3rem !important;
+    border-radius: 7px !important;
+  }
+  .calc-area-input {
+    width: 54px !important;
+    font-size: 0.88rem !important;
+  }
+  .calc-area-unit {
     font-size: 0.72rem !important;
   }
   .calc-dynamic-val {
