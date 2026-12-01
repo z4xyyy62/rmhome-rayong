@@ -66,6 +66,8 @@
         }
       } catch (err) {
         console.warn('[CloudSync] Fetch failed, using local cache:', err);
+      } finally {
+        _initialFetchDone = true;
       }
       return null;
     },
@@ -194,7 +196,21 @@
     }
   };
 
-  // Auto-sync Interceptor: เมื่อมีการเซฟ rm_ ใดๆ จะส่งสัญญาณข้ามแท็บและส่งขึ้น Cloud อัตโนมัติทันที
+  // ตรวจว่าเป็นหน้าแดชบอร์ด Admin หรือไม่ (หน้าบ้าน index.html ห้ามเขียนทับข้อมูล CMS บน Cloud)
+  function isAdminContext() {
+    try {
+      return /admin\.html/i.test(window.location.pathname) || !!document.getElementById('adminLoginScreen');
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // คีย์ที่หน้าเว็บผู้เยี่ยมชมอนุญาตให้บันทึกขึ้น Cloud ได้ (เฉพาะตอนลูกค้ากรอกฟอร์ม/รีวิว)
+  const VISITOR_WRITABLE_KEYS = new Set(['rm_leads', 'rm_reviews', 'rm_last_sync_timestamp']);
+
+  let _initialFetchDone = false;
+
+  // Auto-sync Interceptor: เมื่อมีการเซฟ rm_ ใดๆ จะส่งสัญญาณข้ามแท็บและส่งขึ้น Cloud เฉพาะการแก้ไขจริง
   const originalSetItem = localStorage.setItem.bind(localStorage);
   localStorage.setItem = function (key, value) {
     try {
@@ -213,6 +229,10 @@
     ) {
       broadcastUpdate(key);
       if (CloudSync.isConnected() && key !== 'rm_last_sync_timestamp') {
+        const canWriteCloud = isAdminContext() || VISITOR_WRITABLE_KEYS.has(key);
+        if (!canWriteCloud) return;
+        // ในหน้า Admin: รอให้ดึงข้อมูลจาก Cloud รอบแรกเสร็จก่อน เพื่อป้องกันไม่ให้เผลอทับของเดิมบน Cloud
+        if (isAdminContext() && !_initialFetchDone && key !== 'rm_leads') return;
         try {
           const parsed = JSON.parse(value);
           CloudSync.saveItem(key, parsed);

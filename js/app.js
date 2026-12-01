@@ -362,37 +362,22 @@ function normalizeCategoryName(cat) {
 function getStoredPortfolioForWeb() {
   try {
     const raw = localStorage.getItem('rm_portfolio_items');
-    if (!raw) {
-      localStorage.setItem('rm_portfolio_items', JSON.stringify(DEFAULT_PORTFOLIO_HOUSES));
+    // อ่านอย่างเดียว ห้ามเขียน DEFAULT_PORTFOLIO_HOUSES ลง localStorage/Cloud ทับข้อมูลลูกค้า
+    if (raw === null) {
       return DEFAULT_PORTFOLIO_HOUSES;
     }
-    let parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed) || parsed.length === 0) {
-      localStorage.setItem('rm_portfolio_items', JSON.stringify(DEFAULT_PORTFOLIO_HOUSES));
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) {
       return DEFAULT_PORTFOLIO_HOUSES;
     }
-    let updated = false;
-    parsed = parsed.map(item => {
+    return parsed.map(item => {
       const newSlug = getCategorySlug(item.categorySlug || item.category);
       const newCat = normalizeCategoryName(item.category || item.categorySlug);
       if (item.categorySlug !== newSlug || item.category !== newCat) {
-        updated = true;
         return { ...item, categorySlug: newSlug, category: newCat };
       }
       return item;
     });
-
-    // If contem is not present in stored items, unshift the default contem house so all 4 styles are represented
-    const hasContem = parsed.some(item => getCategorySlug(item.categorySlug || item.category) === 'contem');
-    if (!hasContem && DEFAULT_PORTFOLIO_HOUSES[0]) {
-      parsed.unshift(DEFAULT_PORTFOLIO_HOUSES[0]);
-      updated = true;
-    }
-
-    if (updated) {
-      try { localStorage.setItem('rm_portfolio_items', JSON.stringify(parsed)); } catch (e) {}
-    }
-    return parsed;
   } catch (e) {
     return DEFAULT_PORTFOLIO_HOUSES;
   }
@@ -2394,49 +2379,48 @@ function createReviewCardNode(rev) {
 }
 
 function getStoredReviewsForWeb() {
-  let reviews = [];
   try {
     const raw = localStorage.getItem('rm_reviews');
-    if (raw) reviews = JSON.parse(raw);
+    if (raw !== null) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    }
   } catch (e) {}
 
-  if (!reviews || reviews.length === 0) {
-    reviews = [
-      {
-        id: 'rev_01',
-        name: 'คุณก้อย',
-        role: 'เจ้าของบ้าน Modern Tropical',
-        image: 'assets/images/quality-engineer.jpg',
-        text: 'ลูกค้าประทับใจในความเป็นมืออาชีพของทีม RM HOME ทั้งเรื่องความสะอาด ความเรียบร้อยของหน้างาน ทีมช่างสุภาพ และการแก้ไขปัญหาที่รวดเร็ว ทำให้มั่นใจและไว้วางใจในการดูแลบ้านทุกขั้นตอน',
-        rating: 5
-      },
-      {
-        id: 'rev_02',
-        name: 'คุณธีรศักดิ์ วิจิตรจินดา',
-        role: 'บ้านเดี่ยว 2 ชั้น • อ.เมืองระยอง',
-        image: 'assets/images/luxury-interior.jpg',
-        text: 'ประทับใจทีมงาน RMHome มากครับ ทำงานมืออาชีพจริงๆ สัญญาชัดเจน งวดงานตรงไปตรงมา ตอนแรกกลัวเรื่องผู้รับเหมาทิ้งงานมาก แต่ที่นี่มีวิศวกรส่งรูปให้ดูทุกวัน บ้านเสร็จเร็วกว่ากำหนด 2 สัปดาห์ แนะนำเลยครับ',
-        rating: 5
-      },
-      {
-        id: 'rev_03',
-        name: 'พญ. นภัสวรรณ รัตนศิลป์',
-        role: 'พูลวิลล่าตากอากาศ • อ.บ้านฉาง ระยอง',
-        image: 'assets/images/house-tropical.jpg',
-        text: 'จ้าง RMHome สร้างบ้านพูลวิลล่าสไตล์โมเดิร์นที่บ้านฉาง สวยตรงปกเหมือนรูป 3D ทุกประการเลยค่ะ สเปกวัสดุใช้ของ SCG แท้ทุกชิ้น ทีมงานสุภาพ เก็บงานเนี้ยบมาก บริการเรื่องยื่นกู้ธนาคารผ่านฉลุยเลยค่ะ',
-        rating: 5
-      },
-      {
-        id: 'rev_04',
-        name: 'คุณวรัญญู เอกอนันต์',
-        role: 'แบบบ้านนอร์ดิก • อ.นิคมพัฒนา ระยอง',
-        image: 'assets/images/house-nordic.jpg',
-        text: 'ผมเป็นวิศวกรโรงงานในมาบตาพุด ค่อนข้างละเอียดเรื่องโครงสร้าง พอได้เห็นขั้นตอนการตอกเสาเข็มและการผูกเหล็กของ RMHome แล้วยอมรับเลยว่าได้มาตรฐานจริง คุมงบได้ไม่มีบานปลายแม้แต่บาทเดียวครับ',
-        rating: 5
-      }
-    ];
-  }
-  return reviews;
+  return [
+    {
+      id: 'rev_01',
+      name: 'คุณก้อย',
+      role: 'เจ้าของบ้าน Modern Tropical',
+      image: 'assets/images/quality-engineer.jpg',
+      text: 'ลูกค้าประทับใจในความเป็นมืออาชีพของทีม RM HOME ทั้งเรื่องความสะอาด ความเรียบร้อยของหน้างาน ทีมช่างสุภาพ และการแก้ไขปัญหาที่รวดเร็ว ทำให้มั่นใจและไว้วางใจในการดูแลบ้านทุกขั้นตอน',
+      rating: 5
+    },
+    {
+      id: 'rev_02',
+      name: 'คุณธีรศักดิ์ วิจิตรจินดา',
+      role: 'บ้านเดี่ยว 2 ชั้น • อ.เมืองระยอง',
+      image: 'assets/images/luxury-interior.jpg',
+      text: 'ประทับใจทีมงาน RMHome มากครับ ทำงานมืออาชีพจริงๆ สัญญาชัดเจน งวดงานตรงไปตรงมา ตอนแรกกลัวเรื่องผู้รับเหมาทิ้งงานมาก แต่ที่นี่มีวิศวกรส่งรูปให้ดูทุกวัน บ้านเสร็จเร็วกว่ากำหนด 2 สัปดาห์ แนะนำเลยครับ',
+      rating: 5
+    },
+    {
+      id: 'rev_03',
+      name: 'พญ. นภัสวรรณ รัตนศิลป์',
+      role: 'พูลวิลล่าตากอากาศ • อ.บ้านฉาง ระยอง',
+      image: 'assets/images/house-tropical.jpg',
+      text: 'จ้าง RMHome สร้างบ้านพูลวิลล่าสไตล์โมเดิร์นที่บ้านฉาง สวยตรงปกเหมือนรูป 3D ทุกประการเลยค่ะ สเปกวัสดุใช้ของ SCG แท้ทุกชิ้น ทีมงานสุภาพ เก็บงานเนี้ยบมาก บริการเรื่องยื่นกู้ธนาคารผ่านฉลุยเลยค่ะ',
+      rating: 5
+    },
+    {
+      id: 'rev_04',
+      name: 'คุณวรัญญู เอกอนันต์',
+      role: 'แบบบ้านนอร์ดิก • อ.นิคมพัฒนา ระยอง',
+      image: 'assets/images/house-nordic.jpg',
+      text: 'ผมเป็นวิศวกรโรงงานในมาบตาพุด ค่อนข้างละเอียดเรื่องโครงสร้าง พอได้เห็นขั้นตอนการตอกเสาเข็มและการผูกเหล็กของ RMHome แล้วยอมรับเลยว่าได้มาตรฐานจริง คุมงบได้ไม่มีบานปลายแม้แต่บาทเดียวครับ',
+      rating: 5
+    }
+  ];
 }
 
 function openAllReviewsModal() {
@@ -2844,13 +2828,12 @@ function extractTikTokVideoId(url) {
 function getStoredTikTokClipsForWeb() {
   try {
     const raw = localStorage.getItem('rm_tiktok_clips');
-    if (!raw) {
-      localStorage.setItem('rm_tiktok_clips', JSON.stringify(DEFAULT_TIKTOK_CLIPS));
+    // อ่านอย่างเดียว ห้ามเขียนค่าตัวอย่างลง localStorage/Cloud ทับข้อมูลลูกค้า
+    if (raw === null) {
       return DEFAULT_TIKTOK_CLIPS;
     }
     const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed) || parsed.length === 0) {
-      localStorage.setItem('rm_tiktok_clips', JSON.stringify(DEFAULT_TIKTOK_CLIPS));
+    if (!Array.isArray(parsed)) {
       return DEFAULT_TIKTOK_CLIPS;
     }
     return parsed;

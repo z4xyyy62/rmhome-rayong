@@ -74,10 +74,9 @@ function purgeLegacyDummyData() {
   try {
     const isCleaned = localStorage.getItem('rm_deploy_clean_v2');
     if (!isCleaned) {
-      // First clean run: reset leads and demo counters cleanly
-      localStorage.removeItem('rm_leads');
-      localStorage.setItem('rm_page_views', '0');
-      localStorage.setItem('rm_sessions', '0');
+      // ตั้งค่าเริ่มต้นตัวนับเฉพาะเครื่องใหม่ (ห้ามลบ rm_leads เพื่อป้องกันข้อมูลลูกค้าหายข้ามเครื่อง)
+      if (!localStorage.getItem('rm_page_views')) localStorage.setItem('rm_page_views', '0');
+      if (!localStorage.getItem('rm_sessions')) localStorage.setItem('rm_sessions', '0');
       localStorage.setItem('rm_deploy_clean_v2', 'true');
     } else {
       // Remove any leftover test items with QA/dummy names or dummy phone numbers
@@ -1163,42 +1162,27 @@ function getStoredPortfolio() {
   try {
     const raw = localStorage.getItem('rm_portfolio_items');
     if (raw === null) {
-      _cachedPortfolioItems = [...DEFAULT_PORTFOLIO_HOUSES];
-      try { localStorage.setItem('rm_portfolio_items', JSON.stringify(DEFAULT_PORTFOLIO_HOUSES)); } catch (e) {}
-      return _cachedPortfolioItems;
+      // อ่านอย่างเดียว ห้ามเขียนรูป AI เริ่มต้นลง localStorage/Cloud ทับข้อมูลลูกค้า
+      return [...DEFAULT_PORTFOLIO_HOUSES];
     }
     let parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) {
       _cachedPortfolioItems = [];
       return _cachedPortfolioItems;
     }
-    let updated = false;
     parsed = parsed.map(item => {
       const newSlug = getCategorySlug(item.categorySlug || item.category);
       const newCat = normalizeCategoryName(item.category || item.categorySlug);
       if (item.categorySlug !== newSlug || item.category !== newCat) {
-        updated = true;
         return { ...item, categorySlug: newSlug, category: newCat };
       }
       return item;
     });
 
-    // Ensure Contem house is present
-    const hasContem = parsed.some(item => getCategorySlug(item.categorySlug || item.category) === 'contem');
-    if (!hasContem && DEFAULT_PORTFOLIO_HOUSES[0]) {
-      parsed.unshift(DEFAULT_PORTFOLIO_HOUSES[0]);
-      updated = true;
-    }
-
-    if (updated) {
-      try { localStorage.setItem('rm_portfolio_items', JSON.stringify(parsed)); } catch (e) {}
-    }
-
     _cachedPortfolioItems = parsed;
     return parsed;
   } catch (e) {
-    _cachedPortfolioItems = [...DEFAULT_PORTFOLIO_HOUSES];
-    return _cachedPortfolioItems;
+    return [...DEFAULT_PORTFOLIO_HOUSES];
   }
 }
 
@@ -2195,8 +2179,7 @@ function getStoredReviews() {
   try {
     const raw = localStorage.getItem('rm_reviews');
     if (raw === null) {
-      localStorage.setItem('rm_reviews', JSON.stringify(DEFAULT_REVIEWS));
-      return DEFAULT_REVIEWS;
+      return [...DEFAULT_REVIEWS];
     }
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
@@ -2476,18 +2459,14 @@ const DEFAULT_SERVICES = [
 function getStoredServices() {
   try {
     const raw = localStorage.getItem('rm_services');
-    if (!raw) {
-      localStorage.setItem('rm_services', JSON.stringify(DEFAULT_SERVICES));
-      return DEFAULT_SERVICES;
+    if (raw === null) {
+      return [...DEFAULT_SERVICES];
     }
     const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed) || parsed.length === 0) {
-      localStorage.setItem('rm_services', JSON.stringify(DEFAULT_SERVICES));
-      return DEFAULT_SERVICES;
-    }
+    if (!Array.isArray(parsed)) return [...DEFAULT_SERVICES];
     return parsed;
   } catch (e) {
-    return DEFAULT_SERVICES;
+    return [...DEFAULT_SERVICES];
   }
 }
 
@@ -2645,18 +2624,14 @@ const DEFAULT_STANDARDS = [
 function getStoredStandards() {
   try {
     const raw = localStorage.getItem('rm_standards');
-    if (!raw) {
-      localStorage.setItem('rm_standards', JSON.stringify(DEFAULT_STANDARDS));
-      return DEFAULT_STANDARDS;
+    if (raw === null) {
+      return [...DEFAULT_STANDARDS];
     }
     const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed) || parsed.length === 0) {
-      localStorage.setItem('rm_standards', JSON.stringify(DEFAULT_STANDARDS));
-      return DEFAULT_STANDARDS;
-    }
+    if (!Array.isArray(parsed)) return [...DEFAULT_STANDARDS];
     return parsed;
   } catch (e) {
-    return DEFAULT_STANDARDS;
+    return [...DEFAULT_STANDARDS];
   }
 }
 
@@ -2827,18 +2802,16 @@ function getStoredTikTokClips() {
   try {
     const raw = localStorage.getItem('rm_tiktok_clips');
     if (raw === null) {
-      localStorage.setItem('rm_tiktok_clips', JSON.stringify(DEFAULT_TIKTOK_CLIPS));
-      return DEFAULT_TIKTOK_CLIPS;
+      return [...DEFAULT_TIKTOK_CLIPS];
     }
     let parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
     return parsed.map(c => {
-      if (c.author === '@RMHomeRayong') c.author = '@rm.home.design.co';
-      if (c.url && c.url.includes('rmhomerayong')) c.url = c.url.replace('rmhomerayong', 'rm.home.design.co');
+      if (c.author === '@RMHomeRayong') return { ...c, author: '@rm.home.design.co' };
       return c;
     });
   } catch (e) {
-    return DEFAULT_TIKTOK_CLIPS;
+    return [...DEFAULT_TIKTOK_CLIPS];
   }
 }
 
@@ -2847,9 +2820,6 @@ function saveTikTokClips(clips) {
     localStorage.setItem('rm_tiktok_clips', JSON.stringify(clips));
     notifyContentUpdated('tiktok');
     window.dispatchEvent(new CustomEvent('tiktokUpdated', { detail: { clips } }));
-    if (window.CloudSync && typeof window.CloudSync.syncAll === 'function') {
-      window.CloudSync.syncAll();
-    }
   } catch (e) {
     console.error('Failed to save tiktok clips:', e);
   }
@@ -3106,18 +3076,14 @@ const DEFAULT_WORKFLOW = [
 function getStoredWorkflow() {
   try {
     const raw = localStorage.getItem('rm_workflow');
-    if (!raw) {
-      localStorage.setItem('rm_workflow', JSON.stringify(DEFAULT_WORKFLOW));
-      return DEFAULT_WORKFLOW;
+    if (raw === null) {
+      return [...DEFAULT_WORKFLOW];
     }
     const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed) || parsed.length === 0) {
-      localStorage.setItem('rm_workflow', JSON.stringify(DEFAULT_WORKFLOW));
-      return DEFAULT_WORKFLOW;
-    }
+    if (!Array.isArray(parsed)) return [...DEFAULT_WORKFLOW];
     return parsed;
   } catch (e) {
-    return DEFAULT_WORKFLOW;
+    return [...DEFAULT_WORKFLOW];
   }
 }
 
@@ -3265,12 +3231,11 @@ function getStoredSiteInfo() {
   try {
     const raw = localStorage.getItem('rm_site_info');
     if (!raw) {
-      localStorage.setItem('rm_site_info', JSON.stringify(DEFAULT_SITE_INFO));
-      return DEFAULT_SITE_INFO;
+      return { ...DEFAULT_SITE_INFO };
     }
     return { ...DEFAULT_SITE_INFO, ...JSON.parse(raw) };
   } catch (e) {
-    return DEFAULT_SITE_INFO;
+    return { ...DEFAULT_SITE_INFO };
   }
 }
 
@@ -3278,9 +3243,6 @@ function saveSiteInfo(info) {
   try {
     localStorage.setItem('rm_site_info', JSON.stringify(info));
     notifyContentUpdated('site_info');
-    if (window.CloudSync && typeof window.CloudSync.syncAll === 'function') {
-      window.CloudSync.syncAll();
-    }
   } catch (e) {
     console.error('Failed to save site info:', e);
   }
@@ -3436,12 +3398,11 @@ function getStoredCalculatorSettings() {
   try {
     const raw = localStorage.getItem('rm_calculator_settings');
     if (!raw) {
-      localStorage.setItem('rm_calculator_settings', JSON.stringify(DEFAULT_CALC_SETTINGS));
-      return DEFAULT_CALC_SETTINGS;
+      return { ...DEFAULT_CALC_SETTINGS };
     }
     return { ...DEFAULT_CALC_SETTINGS, ...JSON.parse(raw) };
   } catch (e) {
-    return DEFAULT_CALC_SETTINGS;
+    return { ...DEFAULT_CALC_SETTINGS };
   }
 }
 
@@ -3517,12 +3478,11 @@ function getStoredServiceAreas() {
   try {
     const raw = localStorage.getItem('rm_service_areas');
     if (!raw) {
-      localStorage.setItem('rm_service_areas', JSON.stringify(DEFAULT_SERVICE_AREAS));
-      return DEFAULT_SERVICE_AREAS;
+      return { ...DEFAULT_SERVICE_AREAS };
     }
     return { ...DEFAULT_SERVICE_AREAS, ...JSON.parse(raw) };
   } catch (e) {
-    return DEFAULT_SERVICE_AREAS;
+    return { ...DEFAULT_SERVICE_AREAS };
   }
 }
 
