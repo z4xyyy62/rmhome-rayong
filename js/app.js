@@ -1132,44 +1132,68 @@ function initHouseModal() {
 function initCalculator() {
   const areaSlider = document.getElementById('calcAreaSlider');
   const areaDisplay = document.getElementById('calcAreaDisplay');
-  const addonsGroup = document.getElementById('calcAddonsGroup');
-  const addonsContainer = document.getElementById('calcAddonsContainer');
   const totalPriceDisplay = document.getElementById('calcTotalPrice');
   const bookEstimateBtn = document.getElementById('btnBookEstimate');
 
   const MAX_ADDONS = 6;
-  const DEFAULT_ADDONS = [
-    { id: 'addon_1', label: 'สระว่ายน้ำส่วนตัวระบบเกลือ (+4.5 แสน)', price: 450000, type: 'fixed' },
-    { id: 'addon_2', label: 'Smart Home + Solar Roof (+2.2 แสน)', price: 220000, type: 'fixed' },
-    { id: 'addon_3', label: 'งาน Built-in ตกแต่งภายใน (+3,500 บ./ตร.ม.)', price: 3500, type: 'per_sqm' }
+  const DEFAULT_GROUP1 = [
+    { id: 'g1_1', label: 'บ้านหลังคาปั้นหยา 1-2 ชั้น', price: 0, type: 'fixed' },
+    { id: 'g1_2', label: 'บ้านหลังคาทรงจั่ว 1-2 ชั้น', price: 0, type: 'fixed' },
+    { id: 'g1_3', label: 'บ้านหลังคาซ่อนกล่อง 1-2 ชั้น', price: 0, type: 'fixed' },
+    { id: 'g1_4', label: 'บ้านชั้นครึ่ง', price: 0, type: 'fixed' }
+  ];
+  const DEFAULT_GROUP2 = [
+    { id: 'g2_1', label: 'Modern', price: 0, type: 'fixed' },
+    { id: 'g2_2', label: 'Minimal', price: 0, type: 'fixed' }
   ];
 
   let calcSettings = {
     baseRate: 18500,
-    addons: DEFAULT_ADDONS
+    group1Title: 'ลักษณะบ้าน:',
+    group1Addons: DEFAULT_GROUP1,
+    group2Title: 'สไตล์บ้าน:',
+    group2Addons: DEFAULT_GROUP2
   };
+
+  function cleanAddonList(list, prefix) {
+    if (!Array.isArray(list)) return [];
+    return list.slice(0, MAX_ADDONS).map((a, idx) => ({
+      id: a.id || `${prefix}_${idx + 1}`,
+      label: String(a.label || '').trim(),
+      price: Math.max(0, parseInt(a.price, 10) || 0),
+      type: a.type === 'per_sqm' ? 'per_sqm' : 'fixed'
+    })).filter(a => a.label.length > 0);
+  }
 
   function normalizeCalcSettings(parsed) {
     if (!parsed || typeof parsed !== 'object') {
-      return { baseRate: 18500, addons: DEFAULT_ADDONS };
+      return {
+        baseRate: 18500,
+        group1Title: 'ลักษณะบ้าน:',
+        group1Addons: DEFAULT_GROUP1,
+        group2Title: 'สไตล์บ้าน:',
+        group2Addons: DEFAULT_GROUP2
+      };
     }
     const baseRate = parseInt(parsed.baseRate ?? parsed.premium ?? parsed.standard, 10) || 18500;
-    let addons;
-    if (Array.isArray(parsed.addons)) {
-      addons = parsed.addons.slice(0, MAX_ADDONS).map((a, idx) => ({
-        id: a.id || `addon_${idx + 1}`,
-        label: String(a.label || '').trim(),
-        price: Math.max(0, parseInt(a.price, 10) || 0),
-        type: a.type === 'per_sqm' ? 'per_sqm' : 'fixed'
-      })).filter(a => a.label.length > 0);
-    } else {
-      addons = [
-        { id: 'addon_1', label: 'สระว่ายน้ำส่วนตัวระบบเกลือ (+4.5 แสน)', price: parseInt(parsed.pool, 10) || 450000, type: 'fixed' },
-        { id: 'addon_2', label: 'Smart Home + Solar Roof (+2.2 แสน)', price: parseInt(parsed.smart, 10) || 220000, type: 'fixed' },
-        { id: 'addon_3', label: 'งาน Built-in ตกแต่งภายใน (+3,500 บ./ตร.ม.)', price: parseInt(parsed.interior, 10) || 3500, type: 'per_sqm' }
-      ];
+    if (Array.isArray(parsed.group1Addons) || Array.isArray(parsed.group2Addons)) {
+      return {
+        baseRate,
+        group1Title: parsed.group1Title !== undefined ? String(parsed.group1Title).trim() : 'ลักษณะบ้าน:',
+        group1Addons: cleanAddonList(parsed.group1Addons || [], 'g1'),
+        group2Title: parsed.group2Title !== undefined ? String(parsed.group2Title).trim() : 'สไตล์บ้าน:',
+        group2Addons: cleanAddonList(parsed.group2Addons || [], 'g2')
+      };
     }
-    return { baseRate, addons };
+    // รองรับข้อมูลแบบ 1 กลุ่มเดิม
+    const legacy = Array.isArray(parsed.addons) ? cleanAddonList(parsed.addons, 'g1') : DEFAULT_GROUP1;
+    return {
+      baseRate,
+      group1Title: 'ลักษณะบ้าน:',
+      group1Addons: legacy,
+      group2Title: 'สไตล์บ้าน:',
+      group2Addons: []
+    };
   }
 
   function loadCalcRatesFromStorage() {
@@ -1179,33 +1203,46 @@ function initCalculator() {
     } catch (e) {
       calcSettings = normalizeCalcSettings(null);
     }
-    renderCalcAddons();
+    renderCalcGroup(1, calcSettings.group1Title, calcSettings.group1Addons);
+    renderCalcGroup(2, calcSettings.group2Title, calcSettings.group2Addons);
   }
 
-  function renderCalcAddons() {
-    if (!addonsContainer) return;
+  function renderCalcGroup(groupNum, title, addons) {
+    const groupWrap = document.getElementById(`calcGroup${groupNum}`);
+    const titleEl = document.getElementById(`calcGroup${groupNum}Title`);
+    const container = document.getElementById(`calcGroup${groupNum}Container`);
+    if (!container) return;
 
-    // เก็บสถานะที่ลูกค้ากำลังติ๊กอยู่ก่อน re-render
     const checkedIds = new Set();
-    addonsContainer.querySelectorAll('input.calc-addon-cb:checked').forEach(cb => {
+    container.querySelectorAll('input.calc-addon-cb:checked').forEach(cb => {
       const aid = cb.getAttribute('data-addon-id');
       if (aid) checkedIds.add(aid);
     });
 
-    const addons = (calcSettings.addons || []).slice(0, MAX_ADDONS);
-    if (addonsGroup) {
-      addonsGroup.style.display = addons.length === 0 ? 'none' : '';
+    const list = (addons || []).slice(0, MAX_ADDONS);
+    if (groupWrap) {
+      groupWrap.style.display = list.length === 0 ? 'none' : '';
+    }
+    if (titleEl) {
+      if (title) {
+        titleEl.textContent = title;
+        titleEl.style.display = '';
+      } else {
+        titleEl.textContent = '';
+        titleEl.style.display = 'none';
+      }
     }
 
-    addonsContainer.innerHTML = '';
-    addons.forEach((addon, idx) => {
+    container.innerHTML = '';
+    list.forEach((addon, idx) => {
       const label = document.createElement('label');
       label.className = 'toggle-item';
 
       const cb = document.createElement('input');
       cb.type = 'checkbox';
       cb.className = 'calc-addon-cb';
-      cb.setAttribute('data-addon-id', addon.id || `addon_${idx + 1}`);
+      cb.setAttribute('data-group', String(groupNum));
+      cb.setAttribute('data-addon-id', addon.id || `g${groupNum}_${idx + 1}`);
       cb.setAttribute('data-addon-idx', String(idx));
       if (checkedIds.has(addon.id)) cb.checked = true;
       cb.addEventListener('change', updateCalculation);
@@ -1215,7 +1252,7 @@ function initCalculator() {
 
       label.appendChild(cb);
       label.appendChild(span);
-      addonsContainer.appendChild(label);
+      container.appendChild(label);
     });
   }
 
@@ -1227,7 +1264,6 @@ function initCalculator() {
       areaDisplay.textContent = `${e.target.value} ตร.ม.`;
       updateCalculation();
 
-      // Trigger sparkle fireworks (ลูกอม & โบว์)
       const now = Date.now();
       if (now - lastSparkleTime > 55) {
         triggerSliderSparkles(areaSlider);
@@ -1245,21 +1281,18 @@ function initCalculator() {
     const area = parseInt(areaSlider.value, 10) || 200;
     let basePrice = area * calcSettings.baseRate;
 
-    // Add selected dynamic options (max 6)
-    if (addonsContainer) {
-      addonsContainer.querySelectorAll('input.calc-addon-cb:checked').forEach(cb => {
+    [1, 2].forEach(groupNum => {
+      const container = document.getElementById(`calcGroup${groupNum}Container`);
+      const list = groupNum === 1 ? calcSettings.group1Addons : calcSettings.group2Addons;
+      if (!container || !list) return;
+      container.querySelectorAll('input.calc-addon-cb:checked').forEach(cb => {
         const idx = parseInt(cb.getAttribute('data-addon-idx'), 10);
-        const addon = calcSettings.addons[idx];
+        const addon = list[idx];
         if (!addon) return;
-        if (addon.type === 'per_sqm') {
-          basePrice += area * (addon.price || 0);
-        } else {
-          basePrice += (addon.price || 0);
-        }
+        basePrice += addon.type === 'per_sqm' ? area * (addon.price || 0) : (addon.price || 0);
       });
-    }
+    });
 
-    // Format millions or thousands in Thai Baht
     const millions = (basePrice / 1000000).toFixed(2);
     totalPriceDisplay.textContent = `฿ ${millions} ล้านบาท`;
   }
@@ -1273,26 +1306,28 @@ function initCalculator() {
       const budgetInput = document.getElementById('formBudget');
       const msgInput = document.getElementById('formMessage');
 
-      const selectedLabels = [];
-      if (addonsContainer) {
-        addonsContainer.querySelectorAll('input.calc-addon-cb:checked').forEach(cb => {
+      const summaryParts = [];
+      [1, 2].forEach(groupNum => {
+        const container = document.getElementById(`calcGroup${groupNum}Container`);
+        const list = groupNum === 1 ? calcSettings.group1Addons : calcSettings.group2Addons;
+        const gTitle = (groupNum === 1 ? calcSettings.group1Title : calcSettings.group2Title).replace(/:$/, '') || `กลุ่มที่ ${groupNum}`;
+        if (!container || !list) return;
+        const chosen = [];
+        container.querySelectorAll('input.calc-addon-cb:checked').forEach(cb => {
           const idx = parseInt(cb.getAttribute('data-addon-idx'), 10);
-          const addon = calcSettings.addons[idx];
-          if (addon && addon.label) selectedLabels.push(addon.label);
+          const addon = list[idx];
+          if (addon && addon.label) chosen.push(addon.label);
         });
-      }
-      const addonsSummary = selectedLabels.length > 0 ? ` (ออปชันเพิ่มเติม: ${selectedLabels.join(', ')})` : '';
+        if (chosen.length > 0) summaryParts.push(`${gTitle}: ${chosen.join(', ')}`);
+      });
+      const addonsSummary = summaryParts.length > 0 ? ` (${summaryParts.join(' | ')})` : '';
 
-      if (budgetInput) {
-        budgetInput.value = budgetText;
-      }
+      if (budgetInput) budgetInput.value = budgetText;
       if (msgInput) {
         msgInput.value = `สนใจสร้างบ้านขนาดพื้นที่ประมาณ ${area} ตร.ม.${addonsSummary} งบประมาณประเมิน ${budgetText} ขอรับรายละเอียดและปรึกษาวิศวกร`;
       }
 
-      if (contactSection) {
-        contactSection.scrollIntoView({ behavior: 'smooth' });
-      }
+      if (contactSection) contactSection.scrollIntoView({ behavior: 'smooth' });
     });
   }
 

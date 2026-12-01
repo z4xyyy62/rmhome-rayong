@@ -1190,26 +1190,61 @@
             </div>
           </div>
 
+          <!-- กลุ่มที่ 1 -->
           <div class="cms-section-group" style="margin-bottom:1.5rem; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:1.25rem;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
               <div>
                 <h4 style="font-size:0.95rem; font-weight:700; color:#0e3d29; margin:0;">
-                  ☑️ ออปชันพิเศษเพิ่มเติม (Add-ons) — ปรับเพิ่ม/ลดช่องติ๊กได้ (สูงสุด 6 ข้อ)
+                  🏠 กลุ่มตัวเลือกที่ 1 (เช่น ลักษณะบ้าน) — เพิ่ม/ลดได้ (สูงสุด 6 ข้อ)
                 </h4>
                 <p style="font-size:0.78rem; color:#64748b; margin:4px 0 0 0;">
-                  จำนวนข้อที่ตั้งไว้ตรงนี้จะแสดงเป็นช่องติ๊กบนหน้าเว็บตามจริง (เช่น ตั้งไว้ 2 ข้อ จะโชว์แค่ 2 ติ๊ก)
+                  ตั้งชื่อหัวข้อกลุ่มและปรับจำนวนตัวเลือกได้เอง (ถ้าลบหมดกลุ่มนี้จะซ่อนอัตโนมัติ)
                 </p>
               </div>
               <div style="display:flex; align-items:center; gap:0.6rem;">
-                <span class="badge-trend green" id="calcAddonsCountBadge">3 / 6 ข้อ</span>
-                <button type="button" id="btnAddCalcAddon" class="btn-action-outline" style="background:#0e3d29; color:#fff; border-color:#d4af37; font-weight:600;">
-                  + เพิ่มหัวข้อติ๊ก
+                <span class="badge-trend green" id="calcGroup1CountBadge">0 / 6 ข้อ</span>
+                <button type="button" id="btnAddCalcGroup1" class="btn-action-outline" style="background:#0e3d29; color:#fff; border-color:#d4af37; font-weight:600;">
+                  + เพิ่มตัวเลือก (กลุ่ม 1)
                 </button>
               </div>
             </div>
 
-            <div id="adminCalcAddonsList" style="display:flex; flex-direction:column; gap:0.85rem;">
-              <!-- Dynamic Add-on rows injected by js/admin.js -->
+            <div class="form-group" style="max-width:420px; margin-bottom:1rem;">
+              <label class="form-label" for="calcGroup1Title">ชื่อหัวข้อกลุ่มที่ 1</label>
+              <input type="text" id="calcGroup1Title" class="form-control" value="ลักษณะบ้าน:" placeholder="เช่น ลักษณะบ้าน:">
+            </div>
+
+            <div id="adminCalcGroup1List" style="display:flex; flex-direction:column; gap:0.85rem;">
+              <!-- Dynamic Add-on rows for group 1 -->
+            </div>
+          </div>
+
+          <!-- กลุ่มที่ 2 -->
+          <div class="cms-section-group" style="margin-bottom:1.5rem; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:1.25rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+              <div>
+                <h4 style="font-size:0.95rem; font-weight:700; color:#0e3d29; margin:0;">
+                  ✨ กลุ่มตัวเลือกที่ 2 (เช่น สไตล์บ้าน / ออปชันเสริม) — เพิ่ม/ลดได้ (สูงสุด 6 ข้อ)
+                </h4>
+                <p style="font-size:0.78rem; color:#64748b; margin:4px 0 0 0;">
+                  แยกเป็นหมวดที่ 2 ให้ดูเป็นระเบียบไม่ปนกับกลุ่มที่ 1 (ถ้าลบหมดกลุ่มนี้จะซ่อนอัตโนมัติ)
+                </p>
+              </div>
+              <div style="display:flex; align-items:center; gap:0.6rem;">
+                <span class="badge-trend green" id="calcGroup2CountBadge">0 / 6 ข้อ</span>
+                <button type="button" id="btnAddCalcGroup2" class="btn-action-outline" style="background:#0e3d29; color:#fff; border-color:#d4af37; font-weight:600;">
+                  + เพิ่มตัวเลือก (กลุ่ม 2)
+                </button>
+              </div>
+            </div>
+
+            <div class="form-group" style="max-width:420px; margin-bottom:1rem;">
+              <label class="form-label" for="calcGroup2Title">ชื่อหัวข้อกลุ่มที่ 2</label>
+              <input type="text" id="calcGroup2Title" class="form-control" value="สไตล์บ้าน:" placeholder="เช่น สไตล์บ้าน: หรือ ออปชันเพิ่มเติม:">
+            </div>
+
+            <div id="adminCalcGroup2List" style="display:flex; flex-direction:column; gap:0.85rem;">
+              <!-- Dynamic Add-on rows for group 2 -->
             </div>
           </div>
 
@@ -1698,8 +1733,8 @@
     </div>
   </div>
 
-  <script src="js/cloud-sync.js?v=20261201empty"></script>
-  <script src="js/admin.js?v=20261201empty"></script>
+  <script src="js/cloud-sync.js?v=20261201calc2"></script>
+  <script src="js/admin.js?v=20261201calc2"></script>
 </body>
 </html>
 

@@ -3390,35 +3390,64 @@ const MAX_CALC_ADDONS = 6;
 
 const DEFAULT_CALC_SETTINGS = {
   baseRate: 18500,
-  addons: [
-    { id: 'addon_1', label: 'สระว่ายน้ำส่วนตัวระบบเกลือ (+4.5 แสน)', price: 450000, type: 'fixed' },
-    { id: 'addon_2', label: 'Smart Home + Solar Roof (+2.2 แสน)', price: 220000, type: 'fixed' },
-    { id: 'addon_3', label: 'งาน Built-in ตกแต่งภายใน (+3,500 บ./ตร.ม.)', price: 3500, type: 'per_sqm' }
+  group1Title: 'ลักษณะบ้าน:',
+  group1Addons: [
+    { id: 'g1_1', label: 'บ้านหลังคาปั้นหยา 1-2 ชั้น', price: 0, type: 'fixed' },
+    { id: 'g1_2', label: 'บ้านหลังคาทรงจั่ว 1-2 ชั้น', price: 0, type: 'fixed' },
+    { id: 'g1_3', label: 'บ้านหลังคาซ่อนกล่อง 1-2 ชั้น', price: 0, type: 'fixed' },
+    { id: 'g1_4', label: 'บ้านชั้นครึ่ง', price: 0, type: 'fixed' }
+  ],
+  group2Title: 'สไตล์บ้าน:',
+  group2Addons: [
+    { id: 'g2_1', label: 'Modern', price: 0, type: 'fixed' },
+    { id: 'g2_2', label: 'Minimal', price: 0, type: 'fixed' }
   ]
 };
 
+function sanitizeAddonList(list, prefix) {
+  if (!Array.isArray(list)) return [];
+  return list.slice(0, MAX_CALC_ADDONS).map((a, idx) => ({
+    id: a.id || `${prefix}_${idx + 1}`,
+    label: String(a.label || '').trim(),
+    price: Math.max(0, parseInt(a.price, 10) || 0),
+    type: a.type === 'per_sqm' ? 'per_sqm' : 'fixed'
+  }));
+}
+
 function normalizeCalcSettings(parsed) {
   if (!parsed || typeof parsed !== 'object') {
-    return { baseRate: DEFAULT_CALC_SETTINGS.baseRate, addons: DEFAULT_CALC_SETTINGS.addons.map(a => ({ ...a })) };
+    return {
+      baseRate: DEFAULT_CALC_SETTINGS.baseRate,
+      group1Title: DEFAULT_CALC_SETTINGS.group1Title,
+      group1Addons: DEFAULT_CALC_SETTINGS.group1Addons.map(a => ({ ...a })),
+      group2Title: DEFAULT_CALC_SETTINGS.group2Title,
+      group2Addons: DEFAULT_CALC_SETTINGS.group2Addons.map(a => ({ ...a }))
+    };
   }
   const baseRate = parseInt(parsed.baseRate ?? parsed.premium ?? parsed.standard, 10) || 18500;
-  let addons;
-  if (Array.isArray(parsed.addons)) {
-    addons = parsed.addons.slice(0, MAX_CALC_ADDONS).map((a, idx) => ({
-      id: a.id || `addon_${idx + 1}`,
-      label: String(a.label || '').trim(),
-      price: Math.max(0, parseInt(a.price, 10) || 0),
-      type: a.type === 'per_sqm' ? 'per_sqm' : 'fixed'
-    }));
-  } else {
-    // รองรับข้อมูลรูปแบบเดิมจาก Cloud ก่อนอัปเดต
-    addons = [
-      { id: 'addon_1', label: 'สระว่ายน้ำส่วนตัวระบบเกลือ (+4.5 แสน)', price: parseInt(parsed.pool, 10) || 450000, type: 'fixed' },
-      { id: 'addon_2', label: 'Smart Home + Solar Roof (+2.2 แสน)', price: parseInt(parsed.smart, 10) || 220000, type: 'fixed' },
-      { id: 'addon_3', label: 'งาน Built-in ตกแต่งภายใน (+3,500 บ./ตร.ม.)', price: parseInt(parsed.interior, 10) || 3500, type: 'per_sqm' }
-    ];
+
+  if (Array.isArray(parsed.group1Addons) || Array.isArray(parsed.group2Addons)) {
+    return {
+      baseRate,
+      group1Title: parsed.group1Title !== undefined ? String(parsed.group1Title).trim() : DEFAULT_CALC_SETTINGS.group1Title,
+      group1Addons: sanitizeAddonList(parsed.group1Addons || [], 'g1'),
+      group2Title: parsed.group2Title !== undefined ? String(parsed.group2Title).trim() : DEFAULT_CALC_SETTINGS.group2Title,
+      group2Addons: sanitizeAddonList(parsed.group2Addons || [], 'g2')
+    };
   }
-  return { baseRate, addons };
+
+  // รองรับข้อมูลรูปแบบเดิม (addons เดี่ยว) ให้ย้ายมาอยู่ในกลุ่ม 1 เพื่อไม่ให้ข้อมูลที่ตั้งไว้หาย
+  const legacyAddons = Array.isArray(parsed.addons)
+    ? sanitizeAddonList(parsed.addons, 'g1')
+    : DEFAULT_CALC_SETTINGS.group1Addons.map(a => ({ ...a }));
+
+  return {
+    baseRate,
+    group1Title: DEFAULT_CALC_SETTINGS.group1Title,
+    group1Addons: legacyAddons,
+    group2Title: DEFAULT_CALC_SETTINGS.group2Title,
+    group2Addons: []
+  };
 }
 
 function getStoredCalculatorSettings() {
@@ -3443,59 +3472,60 @@ function saveCalculatorSettings(settings) {
   }
 }
 
-let _editingCalcAddons = [];
+const _editingCalcGroups = { 1: [], 2: [] };
 
-function collectCalcAddonsFromDom() {
-  const listEl = document.getElementById('adminCalcAddonsList');
-  if (!listEl) return _editingCalcAddons;
+function collectCalcAddonsFromDom(groupNum) {
+  const listEl = document.getElementById(`adminCalcGroup${groupNum}List`);
+  if (!listEl) return _editingCalcGroups[groupNum] || [];
   const rows = listEl.querySelectorAll('.calc-addon-admin-row');
   const collected = [];
   rows.forEach((row, idx) => {
     const label = (row.querySelector('.calc-addon-label-input')?.value || '').trim();
     const type = row.querySelector('.calc-addon-type-select')?.value === 'per_sqm' ? 'per_sqm' : 'fixed';
     const price = Math.max(0, parseInt(row.querySelector('.calc-addon-price-input')?.value, 10) || 0);
-    const id = row.getAttribute('data-addon-id') || `addon_${Date.now()}_${idx}`;
+    const id = row.getAttribute('data-addon-id') || `g${groupNum}_${Date.now()}_${idx}`;
     collected.push({ id, label, price, type });
   });
   return collected.slice(0, MAX_CALC_ADDONS);
 }
 
-function renderAdminCalcAddonsList() {
-  const listEl = document.getElementById('adminCalcAddonsList');
-  const countBadge = document.getElementById('calcAddonsCountBadge');
-  const addBtn = document.getElementById('btnAddCalcAddon');
+function renderAdminCalcGroupList(groupNum) {
+  const listEl = document.getElementById(`adminCalcGroup${groupNum}List`);
+  const countBadge = document.getElementById(`calcGroup${groupNum}CountBadge`);
+  const addBtn = document.getElementById(`btnAddCalcGroup${groupNum}`);
   if (!listEl) return;
 
-  const count = _editingCalcAddons.length;
+  const items = _editingCalcGroups[groupNum] || [];
+  const count = items.length;
   if (countBadge) countBadge.textContent = `${count} / ${MAX_CALC_ADDONS} ข้อ`;
   if (addBtn) {
     addBtn.disabled = count >= MAX_CALC_ADDONS;
     addBtn.style.opacity = count >= MAX_CALC_ADDONS ? '0.5' : '1';
     addBtn.style.cursor = count >= MAX_CALC_ADDONS ? 'not-allowed' : 'pointer';
-    addBtn.textContent = count >= MAX_CALC_ADDONS ? `✓ ครบสูงสุด ${MAX_CALC_ADDONS} ข้อแล้ว` : '+ เพิ่มหัวข้อติ๊ก';
+    addBtn.textContent = count >= MAX_CALC_ADDONS ? `✓ ครบสูงสุด ${MAX_CALC_ADDONS} ข้อแล้ว` : `+ เพิ่มตัวเลือก (กลุ่ม ${groupNum})`;
   }
 
   listEl.innerHTML = '';
 
   if (count === 0) {
     listEl.innerHTML = `
-      <div style="text-align:center; padding:1.5rem; background:#fff; border:1.5px dashed #cbd5e1; border-radius:10px; color:#64748b; font-size:0.86rem;">
-        ยังไม่มีหัวข้อ Add-on (หน้าเว็บจะไม่แสดงช่องติ๊กเพิ่มเติม) — กด <strong>"+ เพิ่มหัวข้อติ๊ก"</strong> ด้านบนเพื่อเพิ่มได้สูงสุด ${MAX_CALC_ADDONS} ข้อ
+      <div style="text-align:center; padding:1.25rem; background:#fff; border:1.5px dashed #cbd5e1; border-radius:10px; color:#64748b; font-size:0.84rem;">
+        ยังไม่มีตัวเลือกในกลุ่มที่ ${groupNum} (หน้าเว็บจะซ่อนกลุ่มนี้อัตโนมัติ) — กด <strong>"+ เพิ่มตัวเลือก (กลุ่ม ${groupNum})"</strong> ด้านบนได้สูงสุด ${MAX_CALC_ADDONS} ข้อ
       </div>
     `;
     return;
   }
 
-  _editingCalcAddons.forEach((addon, idx) => {
+  items.forEach((addon, idx) => {
     const row = document.createElement('div');
     row.className = 'calc-addon-admin-row';
-    row.setAttribute('data-addon-id', addon.id || `addon_${idx + 1}`);
+    row.setAttribute('data-addon-id', addon.id || `g${groupNum}_${idx + 1}`);
     row.style.cssText = 'background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:1rem; display:grid; grid-template-columns:minmax(220px, 2fr) minmax(160px, 1fr) minmax(130px, 1fr) auto; gap:0.75rem; align-items:end;';
 
     row.innerHTML = `
       <div class="form-group" style="margin:0;">
-        <label class="form-label" style="font-size:0.78rem;">ข้อที่ ${idx + 1}: ชื่อตัวเลือก (แสดงข้างช่องติ๊ก) *</label>
-        <input type="text" class="form-control calc-addon-label-input" value="${escapeHtml(addon.label)}" placeholder="เช่น สระว่ายน้ำส่วนตัว (+4.5 แสน)" required>
+        <label class="form-label" style="font-size:0.78rem;">ข้อที่ ${idx + 1}: ชื่อตัวเลือก *</label>
+        <input type="text" class="form-control calc-addon-label-input" value="${escapeHtml(addon.label)}" placeholder="เช่น บ้านหลังคาปั้นหยา หรือ Modern" required>
       </div>
       <div class="form-group" style="margin:0;">
         <label class="form-label" style="font-size:0.78rem;">รูปแบบการคิดราคา</label>
@@ -3506,7 +3536,7 @@ function renderAdminCalcAddonsList() {
       </div>
       <div class="form-group" style="margin:0;">
         <label class="form-label" style="font-size:0.78rem;">ราคาเพิ่ม (บาท)</label>
-        <input type="number" class="form-control calc-addon-price-input" min="0" value="${addon.price || 0}" placeholder="450000">
+        <input type="number" class="form-control calc-addon-price-input" min="0" value="${addon.price || 0}" placeholder="0">
       </div>
       <div>
         <button type="button" class="btn-del-calc-addon" data-idx="${idx}" style="background:#fee2e2; border:1px solid #fecaca; color:#dc2626; padding:0.55rem 0.85rem; border-radius:8px; font-size:0.82rem; font-weight:600; cursor:pointer; white-space:nowrap;">
@@ -3518,9 +3548,9 @@ function renderAdminCalcAddonsList() {
     const delBtn = row.querySelector('.btn-del-calc-addon');
     if (delBtn) {
       delBtn.onclick = () => {
-        _editingCalcAddons = collectCalcAddonsFromDom();
-        _editingCalcAddons.splice(idx, 1);
-        renderAdminCalcAddonsList();
+        _editingCalcGroups[groupNum] = collectCalcAddonsFromDom(groupNum);
+        _editingCalcGroups[groupNum].splice(idx, 1);
+        renderAdminCalcGroupList(groupNum);
       };
     }
 
@@ -3530,48 +3560,52 @@ function renderAdminCalcAddonsList() {
 
 function initCalculatorCMS() {
   const form = document.getElementById('calculatorSettingsForm');
-  const addBtn = document.getElementById('btnAddCalcAddon');
 
-  if (addBtn) {
-    addBtn.addEventListener('click', () => {
-      _editingCalcAddons = collectCalcAddonsFromDom();
-      if (_editingCalcAddons.length >= MAX_CALC_ADDONS) {
-        alert(`เพิ่มออปชัน Add-on ได้สูงสุดไม่เกิน ${MAX_CALC_ADDONS} ข้อครับ`);
-        return;
-      }
-      _editingCalcAddons.push({
-        id: 'addon_' + Date.now(),
-        label: '',
-        price: 0,
-        type: 'fixed'
+  [1, 2].forEach(groupNum => {
+    const addBtn = document.getElementById(`btnAddCalcGroup${groupNum}`);
+    if (addBtn) {
+      addBtn.addEventListener('click', () => {
+        _editingCalcGroups[groupNum] = collectCalcAddonsFromDom(groupNum);
+        if (_editingCalcGroups[groupNum].length >= MAX_CALC_ADDONS) {
+          alert(`กลุ่มที่ ${groupNum} เพิ่มตัวเลือกได้สูงสุดไม่เกิน ${MAX_CALC_ADDONS} ข้อครับ`);
+          return;
+        }
+        _editingCalcGroups[groupNum].push({
+          id: `g${groupNum}_${Date.now()}`,
+          label: '',
+          price: 0,
+          type: 'fixed'
+        });
+        renderAdminCalcGroupList(groupNum);
+        const listEl = document.getElementById(`adminCalcGroup${groupNum}List`);
+        const inputs = listEl ? listEl.querySelectorAll('.calc-addon-label-input') : [];
+        if (inputs.length > 0) inputs[inputs.length - 1].focus();
       });
-      renderAdminCalcAddonsList();
-      const listEl = document.getElementById('adminCalcAddonsList');
-      const inputs = listEl ? listEl.querySelectorAll('.calc-addon-label-input') : [];
-      if (inputs.length > 0) inputs[inputs.length - 1].focus();
-    });
-  }
+    }
+  });
 
   if (form) {
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const baseRate = parseInt(document.getElementById('calcBaseRate')?.value, 10) || 18500;
-      const addons = collectCalcAddonsFromDom();
+      const group1Title = (document.getElementById('calcGroup1Title')?.value || '').trim();
+      const group2Title = (document.getElementById('calcGroup2Title')?.value || '').trim();
+      const group1Addons = collectCalcAddonsFromDom(1);
+      const group2Addons = collectCalcAddonsFromDom(2);
 
-      const hasEmptyLabel = addons.some(a => !a.label);
-      if (hasEmptyLabel) {
-        alert('⚠️ กรุณากรอกชื่อตัวเลือกของ Add-on ให้ครบทุกช่อง (หรือกดปุ่ม 🗑️ ลบ ช่องที่ไม่ใช้)');
+      if (group1Addons.some(a => !a.label) || group2Addons.some(a => !a.label)) {
+        alert('⚠️ กรุณากรอกชื่อตัวเลือกให้ครบทุกช่อง (หรือกดปุ่ม 🗑️ ลบ ช่องที่ไม่ใช้)');
         return;
       }
 
-      saveCalculatorSettings({ baseRate, addons });
+      saveCalculatorSettings({ baseRate, group1Title, group1Addons, group2Title, group2Addons });
 
       const feedback = document.getElementById('calcSettingsSaveFeedback');
       if (feedback) {
         feedback.style.display = 'inline';
         setTimeout(() => { feedback.style.display = 'none'; }, 2500);
       }
-      alert(`✅ บันทึกการตั้งค่าคำนวณงบเรียบร้อยแล้ว! (แสดงผล ${addons.length} ตัวเลือกบนหน้าเว็บแบบเรียลไทม์)`);
+      alert(`✅ บันทึกการตั้งค่าคำนวณงบเรียบร้อยแล้ว!\n(กลุ่มที่ 1: ${group1Addons.length} ข้อ • กลุ่มที่ 2: ${group2Addons.length} ข้อ)`);
     });
   }
 
@@ -3582,8 +3616,15 @@ function loadCalculatorSettingsForm() {
   const s = getStoredCalculatorSettings();
   const baseEl = document.getElementById('calcBaseRate');
   if (baseEl) baseEl.value = s.baseRate;
-  _editingCalcAddons = Array.isArray(s.addons) ? s.addons.map(a => ({ ...a })) : [];
-  renderAdminCalcAddonsList();
+  const g1TitleEl = document.getElementById('calcGroup1Title');
+  if (g1TitleEl) g1TitleEl.value = s.group1Title;
+  const g2TitleEl = document.getElementById('calcGroup2Title');
+  if (g2TitleEl) g2TitleEl.value = s.group2Title;
+
+  _editingCalcGroups[1] = Array.isArray(s.group1Addons) ? s.group1Addons.map(a => ({ ...a })) : [];
+  _editingCalcGroups[2] = Array.isArray(s.group2Addons) ? s.group2Addons.map(a => ({ ...a })) : [];
+  renderAdminCalcGroupList(1);
+  renderAdminCalcGroupList(2);
 }
 
 /* ==========================================================================

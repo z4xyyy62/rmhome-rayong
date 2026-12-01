@@ -81,7 +81,7 @@
   <link rel="apple-touch-icon" href="assets/images/rm-logo.jpg">
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="css/style.css?v=20261201xmas2">
+  <link rel="stylesheet" href="css/style.css?v=20261201calc2">
 </head>
 
 <body>
@@ -662,23 +662,28 @@
             </div>
           </div>
 
-          <!-- Add-ons Checkbox (Dynamic up to 6 items from Admin Dashboard) -->
-          <div class="calc-group" id="calcAddonsGroup">
+          <!-- Add-ons Group 1 (Dynamic up to 6 items from Admin Dashboard) -->
+          <div class="calc-group calc-addon-group-box" id="calcGroup1">
             <div class="calc-label-row">
-              <span class="calc-label">ออปชันพิเศษเพิ่มเติม (Add-ons):</span>
+              <span class="calc-label" id="calcGroup1Title">ลักษณะบ้าน:</span>
             </div>
-            <div class="options-toggle-row" id="calcAddonsContainer">
+            <div class="options-toggle-row" id="calcGroup1Container">
               <label class="toggle-item">
-                <input type="checkbox" class="calc-addon-cb" data-addon-idx="0">
-                <span>สระว่ายน้ำส่วนตัวระบบเกลือ (+4.5 แสน)</span>
+                <input type="checkbox" class="calc-addon-cb" data-group="1" data-addon-idx="0">
+                <span>บ้านหลังคาปั้นหยา 1-2 ชั้น</span>
               </label>
+            </div>
+          </div>
+
+          <!-- Add-ons Group 2 (Dynamic up to 6 items from Admin Dashboard) -->
+          <div class="calc-group calc-addon-group-box" id="calcGroup2">
+            <div class="calc-label-row">
+              <span class="calc-label" id="calcGroup2Title">สไตล์บ้าน:</span>
+            </div>
+            <div class="options-toggle-row" id="calcGroup2Container">
               <label class="toggle-item">
-                <input type="checkbox" class="calc-addon-cb" data-addon-idx="1">
-                <span>Smart Home + Solar Roof (+2.2 แสน)</span>
-              </label>
-              <label class="toggle-item">
-                <input type="checkbox" class="calc-addon-cb" data-addon-idx="2">
-                <span>งาน Built-in ตกแต่งภายใน (+3,500 บ./ตร.ม.)</span>
+                <input type="checkbox" class="calc-addon-cb" data-group="2" data-addon-idx="0">
+                <span>Modern</span>
               </label>
             </div>
           </div>
@@ -1619,8 +1624,8 @@
   </div>
 
   <!-- Javascript -->
-  <script src="js/cloud-sync.js?v=20261201empty"></script>
-  <script src="js/app.js?v=20261201empty"></script>
+  <script src="js/cloud-sync.js?v=20261201calc2"></script>
+  <script src="js/app.js?v=20261201calc2"></script>
 </body>
 
 </html>
