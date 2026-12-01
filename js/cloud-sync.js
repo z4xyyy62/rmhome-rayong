@@ -143,7 +143,6 @@
         'rm_site_info',
         'rm_calculator_settings',
         'rm_service_areas',
-        'rm_construction_projects',
         'rm_leads',
         'rm_line_webhook_url'
       ];

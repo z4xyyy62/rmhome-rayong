@@ -31,7 +31,6 @@ function refreshAllDashboardViews(skipActiveForms = false) {
     if (typeof renderAdminStandardsList === 'function') renderAdminStandardsList();
     if (typeof renderAdminTikTokList === 'function') renderAdminTikTokList();
     if (typeof renderAdminWorkflowList === 'function') renderAdminWorkflowList();
-    if (typeof renderSiteTrackerAdmin === 'function') renderSiteTrackerAdmin();
     if (typeof renderTabAdminUsersList === 'function') renderTabAdminUsersList();
 
     const activeEl = document.activeElement;
@@ -532,7 +531,6 @@ function initDashboard() {
   initAreasCMS();
   initTabAdminUsers();
   initTabLeads();
-  initSiteTrackerAdmin();
   initLineNotifyModal();
 }
 
@@ -1933,7 +1931,7 @@ function initTabNavigation() {
   // Check initial hash
   if (window.location.hash) {
     const rawHash = window.location.hash.replace('#', '');
-    const validTabs = ['overview', 'leads', 'portfolio', 'reviews', 'services', 'standards', 'tiktok', 'why-us', 'workflow', 'site-tracker', 'site-content', 'calculator', 'areas', 'users'];
+    const validTabs = ['overview', 'leads', 'portfolio', 'reviews', 'services', 'standards', 'tiktok', 'why-us', 'workflow', 'site-content', 'calculator', 'areas', 'users'];
     if (validTabs.includes(rawHash)) {
       switchAdminTab(rawHash);
     }
@@ -1954,7 +1952,6 @@ function switchAdminTab(tabName) {
   else if (tabName === 'standards') targetTabId = 'tabStandards';
   else if (tabName === 'tiktok' || tabName === 'why-us') targetTabId = 'tabTikTok';
   else if (tabName === 'workflow') targetTabId = 'tabWorkflow';
-  else if (tabName === 'site-tracker' || tabName === 'tracker') targetTabId = 'tabSiteTracker';
   else if (tabName === 'site-content') targetTabId = 'tabSiteContent';
   else if (tabName === 'calculator') targetTabId = 'tabCalculator';
   else if (tabName === 'areas') targetTabId = 'tabAreas';
@@ -1995,7 +1992,6 @@ function switchAdminTab(tabName) {
   else if (targetTabId === 'tabUsers') renderTabAdminUsersList();
   else if (targetTabId === 'tabLeads') renderLeadsTabList();
   else if (targetTabId === 'tabPortfolio') renderAdminPortfolioList();
-  else if (targetTabId === 'tabSiteTracker') renderSiteTrackerAdmin();
 }
 
 /* ==========================================================================
@@ -3255,8 +3251,6 @@ const DEFAULT_SITE_INFO = {
   secStandardsSubtitle: 'เพราะบ้านคือการลงทุนครั้งสำคัญในชีวิต RMHome ยึดมั่นในความซื่อสัตย์และมาตรฐานวิศวกรรมสูงสุด เราไม่ลดสเปกวัสดุ ตรวจสอบคุณภาพตามคู่มือ QC มากกว่า 120 รายการก่อนส่งมอบ',
   secWorkflowTitle: '6 ขั้นตอนสร้างบ้านง่ายๆ <span class="text-gold-gradient">กับ RMHome</span>',
   secWorkflowSubtitle: 'กระบวนการทำงานที่เป็นระบบ ตรวจสอบได้ทุกขั้นตอน เพื่อความสบายใจสูงสุดของเจ้าของบ้าน',
-  secTrackerTitle: '🔍 ตรวจเช็กความคืบหน้างานก่อสร้างบ้านของคุณ',
-  secTrackerSubtitle: 'สำหรับลูกค้าคนสำคัญของ RMHome กรุณากรอกหมายเลขสัญญา หรือเบอร์โทรศัพท์ เพื่อเข้าสู่ระบบตรวจสอบความคืบหน้า 5 งวดงานก่อสร้างของคุณแบบเรียลไทม์',
   secAreasTitle: 'พื้นที่ให้บริการรับสร้างบ้านในจังหวัดระยอง และภาคตะวันออก',
   secReviewsTitle: 'เสียงตอบรับจาก <span class="text-gold-gradient">ลูกค้าในระยอง</span>',
   secContactTitle: 'พร้อมสร้างบ้านในฝัน<br><span class="text-gold-gradient">ปรึกษาวิศวกร RMHome</span>',
@@ -3342,8 +3336,6 @@ function initSiteContentCMS() {
         secStandardsSubtitle: getVal('editSecStandardsSubtitle', DEFAULT_SITE_INFO.secStandardsSubtitle),
         secWorkflowTitle: getVal('editSecWorkflowTitle', DEFAULT_SITE_INFO.secWorkflowTitle),
         secWorkflowSubtitle: getVal('editSecWorkflowSubtitle', DEFAULT_SITE_INFO.secWorkflowSubtitle),
-        secTrackerTitle: getVal('editSecTrackerTitle', DEFAULT_SITE_INFO.secTrackerTitle),
-        secTrackerSubtitle: getVal('editSecTrackerSubtitle', DEFAULT_SITE_INFO.secTrackerSubtitle),
         secAreasTitle: getVal('editSecAreasTitle', DEFAULT_SITE_INFO.secAreasTitle),
         secReviewsTitle: getVal('editSecReviewsTitle', DEFAULT_SITE_INFO.secReviewsTitle),
         secContactTitle: getVal('editSecContactTitle', DEFAULT_SITE_INFO.secContactTitle),
@@ -3418,8 +3410,6 @@ function loadSiteContentForm() {
   setVal('editSecStandardsSubtitle', info.secStandardsSubtitle || DEFAULT_SITE_INFO.secStandardsSubtitle);
   setVal('editSecWorkflowTitle', info.secWorkflowTitle || DEFAULT_SITE_INFO.secWorkflowTitle);
   setVal('editSecWorkflowSubtitle', info.secWorkflowSubtitle || DEFAULT_SITE_INFO.secWorkflowSubtitle);
-  setVal('editSecTrackerTitle', info.secTrackerTitle || DEFAULT_SITE_INFO.secTrackerTitle);
-  setVal('editSecTrackerSubtitle', info.secTrackerSubtitle || DEFAULT_SITE_INFO.secTrackerSubtitle);
   setVal('editSecAreasTitle', info.secAreasTitle || DEFAULT_SITE_INFO.secAreasTitle);
   setVal('editSecReviewsTitle', info.secReviewsTitle || DEFAULT_SITE_INFO.secReviewsTitle);
   setVal('editSecContactTitle', info.secContactTitle || DEFAULT_SITE_INFO.secContactTitle);
@@ -3705,545 +3695,6 @@ function renderTabAdminUsersList() {
   });
 }
 
-
-/* ==========================================================================
-   Site Tracker CMS (Admin Dashboard)
-   ========================================================================== */
-const DEFAULT_CONSTRUCTION_PROJECTS = [
-  {
-    id: 'proj_01',
-    contractNo: 'RM-2026-001',
-    customerName: 'คุณวิศรุต และครอบครัว',
-    phone: '081-999-8888',
-    modelName: 'The Grand Nordic Villa (2 ชั้น)',
-    location: 'ต.เนินพระ อ.เมืองระยอง จ.ระยอง',
-    engineerName: 'วศ. สิทธิชัย วัฒนา',
-    engineerLicense: 'ภย. 48291',
-    engineerPhone: '091-299-8797',
-    startDate: '10 ม.ค. 2026',
-    estimatedFinish: '20 พ.ค. 2026',
-    overallProgress: 65,
-    status: 'ongoing',
-    statusNote: 'ดำเนินงานเร็วกว่าแผน 5 วัน',
-    milestones: [
-      { step: 1, title: 'งวดที่ 1: ตอกเสาเข็ม ฐานราก และคานคอดิน', progress: 100, status: 'done', date: 'เสร็จสิ้น 25 ม.ค. 2026' },
-      { step: 2, title: 'งวดที่ 2: โครงสร้างเสา-คาน และพื้นชั้น 1-2', progress: 100, status: 'done', date: 'เสร็จสิ้น 20 ก.พ. 2026' },
-      { step: 3, title: 'งวดที่ 3: โครงสร้างหลังคา และก่อผนังมวลเบา', progress: 65, status: 'in_progress', date: 'กำลังดำเนินงาน (คาดเสร็จ 25 มี.ค. 2026)' },
-      { step: 4, title: 'งวดที่ 4: งานระบบไฟฟ้า ประปา ฝ้าเพดาน & ปูกระเบื้อง', progress: 0, status: 'pending', date: 'รอเริ่มดำเนินงาน' },
-      { step: 5, title: 'งวดที่ 5: งานสี สุขภัณฑ์ บิลต์อิน ตรวจรับ & ส่งมอบบ้าน', progress: 0, status: 'pending', date: 'รอเริ่มดำเนินงาน' }
-    ],
-    engineerLog: {
-      updateDate: '5 พ.ย. 2026',
-      note: 'ทำการเทคอนกรีตคานรับหลังคาและตรวจวัดระดับ Slump Test ได้มาตรฐาน 12.5 ซม. ขณะนี้ทีมช่างกำลังขึ้นโครงหลังคากัลวาไนซ์กันสนิม สภาพอากาศปลอดโปร่ง งานเดินหน้าได้ไวกว่ากำหนดการ 5 วัน'
-    }
-  },
-  {
-    id: 'proj_02',
-    contractNo: 'RM-2026-002',
-    customerName: 'คุณก้อย อภิญญา',
-    phone: '089-777-6655',
-    modelName: 'Modern Tropical Pool Villa (ชั้นเดียว)',
-    location: 'อ.บ้านฉาง จ.ระยอง',
-    engineerName: 'วศ. สิทธิชัย วัฒนา',
-    engineerLicense: 'ภย. 48291',
-    engineerPhone: '091-299-8797',
-    startDate: '1 ก.พ. 2026',
-    estimatedFinish: '30 มิ.ย. 2026',
-    overallProgress: 35,
-    status: 'ongoing',
-    statusNote: 'ตรงตามแผนงาน 100%',
-    milestones: [
-      { step: 1, title: 'งวดที่ 1: ตอกเสาเข็ม ฐานราก และคานคอดิน', progress: 100, status: 'done', date: 'เสร็จสิ้น 18 ก.พ. 2026' },
-      { step: 2, title: 'งวดที่ 2: โครงสร้างเสา-คาน และพื้นโครงสร้าง', progress: 75, status: 'in_progress', date: 'กำลังดำเนินงาน (เทพื้นคอนกรีต)' },
-      { step: 3, title: 'งวดที่ 3: โครงสร้างหลังคา และก่อผนัง', progress: 0, status: 'pending', date: 'รอเริ่มดำเนินงาน' },
-      { step: 4, title: 'งวดที่ 4: งานระบบไฟฟ้า ประปา & สระว่ายน้ำ', progress: 0, status: 'pending', date: 'รอเริ่มดำเนินงาน' },
-      { step: 5, title: 'งวดที่ 5: งานเก็บสี ทดสอบระบบสระ & ส่งมอบบ้าน', progress: 0, status: 'pending', date: 'รอเริ่มดำเนินงาน' }
-    ],
-    engineerLog: {
-      updateDate: '4 พ.ย. 2026',
-      note: 'เทพื้นคอนกรีตโครงสร้างเรียบร้อย กำลังบ่มน้ำคอนกรีตตามระยะเวลามาตรฐาน 7 วัน พร้อมเตรียมเข้าแบบเทเสาในลำดับถัดไป คุณภาพงานเรียบร้อยดีมาก'
-    }
-  }
-];
-
-function getStoredConstructionProjectsAdmin() {
-  try {
-    const raw = localStorage.getItem('rm_construction_projects');
-    if (raw !== null) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) {
-        return parsed.filter(p => {
-          if (!p) return false;
-          const cNo = (p.contractNo || '').trim();
-          const cName = (p.customerName || '').trim();
-          return cNo.length > 0 || cName.length > 0;
-        });
-      }
-    }
-    localStorage.setItem('rm_construction_projects', JSON.stringify(DEFAULT_CONSTRUCTION_PROJECTS));
-    return DEFAULT_CONSTRUCTION_PROJECTS;
-  } catch (e) {
-    return [];
-  }
-}
-
-function saveConstructionProjectsAdmin(projects) {
-  try {
-    const cleanProjects = (projects || []).filter(p => {
-      if (!p) return false;
-      const cNo = (p.contractNo || '').trim();
-      const cName = (p.customerName || '').trim();
-      return cNo.length > 0 || cName.length > 0;
-    });
-    localStorage.setItem('rm_construction_projects', JSON.stringify(cleanProjects));
-    if (window.CloudSync && typeof window.CloudSync.saveItem === 'function') {
-      window.CloudSync.saveItem('rm_construction_projects', cleanProjects).catch(e => console.warn(e));
-    }
-  } catch (e) {
-    console.error('Failed to save construction projects:', e);
-  }
-}
-
-function initSiteTrackerAdmin() {
-  const btnAdd = document.getElementById('btnAddNewProject');
-  if (btnAdd) {
-    btnAdd.addEventListener('click', () => {
-      openEditProjectModal(null);
-    });
-  }
-
-  const closeBtn = document.getElementById('modalCloseProjectBtn');
-  const cancelBtn = document.getElementById('btnCancelProjectEdit');
-  const modal = document.getElementById('editProjectModal');
-  if (closeBtn && modal) {
-    closeBtn.addEventListener('click', () => modal.classList.remove('open'));
-  }
-  if (cancelBtn && modal) {
-    cancelBtn.addEventListener('click', () => modal.classList.remove('open'));
-  }
-
-  const saveBtn = document.getElementById('btnSaveProjectEdit');
-  if (saveBtn) {
-    saveBtn.addEventListener('click', () => {
-      saveProjectForm();
-    });
-  }
-}
-
-function renderSiteTrackerAdmin() {
-  const container = document.getElementById('adminTrackerProjectContainer');
-  if (!container) return;
-
-  const projects = getStoredConstructionProjectsAdmin();
-  container.innerHTML = '';
-
-  if (projects.length === 0) {
-    container.innerHTML = `
-      <div style="text-align:center; padding:3rem 1.5rem; background:#f8fafc; border:2px dashed #cbd5e1; border-radius:12px; margin-top:1.25rem;">
-        <div style="font-size:2.5rem; margin-bottom:0.75rem;">🗑️</div>
-        <h4 style="font-size:1.1rem; font-weight:700; color:#0f172a; margin-bottom:0.35rem;">ลบข้อมูลโครงการออกหมดเรียบร้อยแล้ว</h4>
-        <p style="font-size:0.85rem; color:#64748b; margin-bottom:1.25rem; max-width:460px; margin-left:auto; margin-right:auto;">
-          ขณะนี้ไม่มีโครงการค้างอยู่ในระบบ (สถานะว่าง 100%) ท่านสามารถกดเพิ่มโครงการสร้างบ้านใหม่ หรือกดโหลดข้อมูลตัวอย่างกลับมาได้ทุกเมื่อ
-        </p>
-        <div style="display:flex; justify-content:center; gap:0.75rem; flex-wrap:wrap;">
-          <button type="button" class="btn-primary" id="btnEmptyAddProject" style="background:#0e3d29; color:#fff; border:1px solid #d4af37; padding:0.5rem 1.25rem; border-radius:8px; font-weight:600; cursor:pointer;">
-            + เพิ่มโครงการสร้างบ้านใหม่
-          </button>
-          <button type="button" class="btn-action-outline" id="btnRestoreDefaultProjects" style="font-size:0.82rem; padding:0.5rem 1rem;">
-            🔄 โหลดโครงการตัวอย่างกลับมา
-          </button>
-        </div>
-      </div>
-    `;
-    const emptyAddBtn = document.getElementById('btnEmptyAddProject');
-    if (emptyAddBtn) {
-      emptyAddBtn.addEventListener('click', () => openEditProjectModal(null));
-    }
-    const restoreBtn = document.getElementById('btnRestoreDefaultProjects');
-    if (restoreBtn) {
-      restoreBtn.addEventListener('click', () => {
-        saveConstructionProjectsAdmin(DEFAULT_CONSTRUCTION_PROJECTS);
-        renderSiteTrackerAdmin();
-      });
-    }
-    return;
-  }
-
-  projects.forEach((proj) => {
-    const card = document.createElement('div');
-    card.className = 'tracker-project-card';
-
-    const isOngoing = proj.status !== 'completed';
-    const statusBadge = isOngoing 
-      ? '<span style="background:#e8f5ee; color:#0e3d29; border:1px solid #a7f3d0; padding:0.25rem 0.65rem; border-radius:999px; font-size:0.75rem; font-weight:700;">🟢 กำลังก่อสร้าง</span>'
-      : '<span style="background:#fefce8; color:#b45309; border:1px solid #fef08a; padding:0.25rem 0.65rem; border-radius:999px; font-size:0.75rem; font-weight:700;">✅ ส่งมอบบ้านแล้ว</span>';
-
-    card.innerHTML = `
-      <div class="tracker-proj-header">
-        <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
-          <span class="tracker-proj-badge">📄 ${escapeHtml(proj.contractNo)}</span>
-          <h4 style="font-size:1.1rem; font-weight:700; color:#0f172a; margin:0;">${escapeHtml(proj.customerName)}</h4>
-          ${statusBadge}
-        </div>
-        <div style="display:flex; align-items:center; gap:0.5rem;">
-          <span style="font-size:0.85rem; color:#64748b; font-weight:600;">ความคืบหน้ารวม:</span>
-          <span style="font-size:1.25rem; font-weight:800; color:#0e3d29; background:#e8f5ee; padding:0.2rem 0.65rem; border-radius:8px; border:1px solid #a7f3d0;">
-            ${proj.overallProgress || 0}%
-          </span>
-        </div>
-      </div>
-
-      <div style="width:100%; height:10px; background:#e2e8f0; border-radius:999px; overflow:hidden; margin:0.85rem 0 1.15rem 0;">
-        <div style="width:${proj.overallProgress || 0}%; height:100%; background:linear-gradient(90deg, #10b981, #d4af37); border-radius:999px;"></div>
-      </div>
-
-      <div class="tracker-proj-meta">
-        <div><strong>🏡 แบบบ้าน:</strong> ${escapeHtml(proj.modelName)}</div>
-        <div><strong>📞 เบอร์โทร:</strong> ${escapeHtml(proj.phone)}</div>
-        <div><strong>📍 ทำเล:</strong> ${escapeHtml(proj.location)}</div>
-        <div><strong>👷 วิศวกร:</strong> ${escapeHtml(proj.engineerName || 'วศ. สิทธิชัย')}</div>
-      </div>
-
-      ${proj.statusNote ? `
-        <div style="background:#fefce8; border:1px solid #fef08a; padding:0.6rem 0.85rem; border-radius:8px; font-size:0.82rem; color:#854d0e; font-weight:600; margin-bottom:0.75rem;">
-          ✨ สถานะย่อ: ${escapeHtml(proj.statusNote)}
-        </div>
-      ` : ''}
-
-      ${proj.engineerLog && proj.engineerLog.note ? `
-        <div style="background:#f8fafc; border:1px solid #e2e8f0; padding:0.75rem 0.95rem; border-radius:8px; font-size:0.82rem; color:#475569; margin-bottom:1rem;">
-          <strong>📝 บันทึกวิศวกร:</strong> ${escapeHtml(proj.engineerLog.note)}
-        </div>
-      ` : ''}
-
-      <div class="tracker-proj-actions">
-        <button class="btn-action-outline btn-edit-proj" data-id="${proj.id}" style="font-size:0.82rem; padding:0.45rem 1rem; font-weight:600;">
-          ✏️ แก้ไข & อัปเดตงวดงาน
-        </button>
-        <button class="btn-action-outline btn-delete-proj" data-id="${proj.id}" style="color:#dc2626; border-color:#fecaca; background:#fff; font-size:0.82rem; padding:0.45rem 1rem; font-weight:600;">
-          🗑️ ลบโครงการ
-        </button>
-      </div>
-    `;
-
-    const editBtn = card.querySelector('.btn-edit-proj');
-    if (editBtn) {
-      editBtn.addEventListener('click', () => {
-        openEditProjectModal(proj.id);
-      });
-    }
-
-    const delBtn = card.querySelector('.btn-delete-proj');
-    if (delBtn) {
-      delBtn.addEventListener('click', () => {
-        if (confirm(`คุณต้องการลบโครงการของ ${proj.customerName} (สัญญา ${proj.contractNo}) ใช่หรือไม่?`)) {
-          let list = getStoredConstructionProjectsAdmin();
-          list = list.filter(p => p.id !== proj.id);
-          saveConstructionProjectsAdmin(list);
-          renderSiteTrackerAdmin();
-        }
-      });
-    }
-
-    container.appendChild(card);
-  });
-}
-
-const DEFAULT_MILESTONE_CONFIG = [
-  { step: 1, title: 'งวดที่ 1: ตอกเสาเข็ม ฐานราก และคานคอดิน', weight: 0.20 },
-  { step: 2, title: 'งวดที่ 2: โครงสร้างเสา-คาน และพื้นชั้น 1-2', weight: 0.25 },
-  { step: 3, title: 'งวดที่ 3: โครงสร้างหลังคา และก่อผนังมวลเบา', weight: 0.25 },
-  { step: 4, title: 'งวดที่ 4: งานระบบไฟฟ้า ประปา ฝ้าเพดาน & ปูกระเบื้อง', weight: 0.15 },
-  { step: 5, title: 'งวดที่ 5: งานสี สุขภัณฑ์ บิลต์อิน ตรวจรับ & ส่งมอบบ้าน', weight: 0.15 }
-];
-
-function openEditProjectModal(projectId) {
-  const modal = document.getElementById('editProjectModal');
-  if (!modal) return;
-
-  const projects = getStoredConstructionProjectsAdmin();
-  const proj = projects.find(p => p.id === projectId);
-
-  const titleEl = document.getElementById('modalProjectTitle');
-  const idEl = document.getElementById('projEditId');
-  const contractEl = document.getElementById('projEditContractNo');
-  const nameEl = document.getElementById('projEditCustomerName');
-  const phoneEl = document.getElementById('projEditPhone');
-  const modelEl = document.getElementById('projEditModelName');
-  const locEl = document.getElementById('projEditLocation');
-  const statusEl = document.getElementById('projEditStatus');
-  const engEl = document.getElementById('projEditEngineerName');
-  const progEl = document.getElementById('projEditProgress');
-  const badgeEl = document.getElementById('projProgressLiveBadge');
-  const noteEl = document.getElementById('projEditStatusNote');
-  const logEl = document.getElementById('projEditEngineerNote');
-  const milestonesContainer = document.getElementById('modalMilestonesContainer');
-
-  function updateLiveBadge(val) {
-    const num = Math.min(100, Math.max(0, parseInt(val || '0', 10)));
-    if (badgeEl) badgeEl.textContent = `${num}%`;
-    if (progEl && progEl.value !== String(num)) progEl.value = num;
-  }
-
-  let currentMilestones = [];
-
-  if (proj) {
-    if (titleEl) titleEl.textContent = `✏️ แก้ไขโครงการ: ${proj.contractNo}`;
-    if (idEl) idEl.value = proj.id;
-    if (contractEl) contractEl.value = proj.contractNo || '';
-    if (nameEl) nameEl.value = proj.customerName || '';
-    if (phoneEl) phoneEl.value = proj.phone || '';
-    if (modelEl) modelEl.value = proj.modelName || '';
-    if (locEl) locEl.value = proj.location || '';
-    if (statusEl) statusEl.value = proj.status || 'ongoing';
-    if (engEl) engEl.value = proj.engineerName || 'วศ. สิทธิชัย วัฒนา';
-    if (progEl) progEl.value = proj.overallProgress || 0;
-    updateLiveBadge(proj.overallProgress || 0);
-    if (noteEl) noteEl.value = proj.statusNote || '';
-    if (logEl) logEl.value = proj.engineerLog ? proj.engineerLog.note : '';
-    currentMilestones = proj.milestones || [];
-  } else {
-    if (titleEl) titleEl.textContent = '➕ เพิ่มโครงการสร้างบ้านใหม่';
-    if (idEl) idEl.value = '';
-    if (contractEl) contractEl.value = 'RM-2026-00' + (projects.length + 1);
-    if (nameEl) nameEl.value = '';
-    if (phoneEl) phoneEl.value = '';
-    if (modelEl) modelEl.value = 'The Grand Nordic Villa (2 ชั้น)';
-    if (locEl) locEl.value = 'อ.เมืองระยอง จ.ระยอง';
-    if (statusEl) statusEl.value = 'ongoing';
-    if (engEl) engEl.value = 'วศ. สิทธิชัย วัฒนา';
-    if (progEl) progEl.value = 10;
-    updateLiveBadge(10);
-    if (noteEl) noteEl.value = 'เริ่มดำเนินการตอกเสาเข็ม';
-    if (logEl) logEl.value = 'ทำการส่งทีมงานเข้าปรับสภาพหน้าดินและทดสอบดินเรียบร้อย';
-    currentMilestones = [
-      { step: 1, title: 'งวดที่ 1: ตอกเสาเข็ม ฐานราก และคานคอดิน', progress: 50, status: 'in_progress', date: 'เริ่มดำเนินการ' },
-      { step: 2, title: 'งวดที่ 2: โครงสร้างเสา-คาน และพื้นชั้น 1-2', progress: 0, status: 'pending', date: '-' },
-      { step: 3, title: 'งวดที่ 3: โครงสร้างหลังคา และก่อผนังมวลเบา', progress: 0, status: 'pending', date: '-' },
-      { step: 4, title: 'งวดที่ 4: งานระบบไฟฟ้า ประปา ฝ้าเพดาน & ปูกระเบื้อง', progress: 0, status: 'pending', date: '-' },
-      { step: 5, title: 'งวดที่ 5: งานสี สุขภัณฑ์ บิลต์อิน ตรวจรับ & ส่งมอบบ้าน', progress: 0, status: 'pending', date: '-' }
-    ];
-  }
-
-  // Render 5 Milestones
-  if (milestonesContainer) {
-    milestonesContainer.innerHTML = '';
-    DEFAULT_MILESTONE_CONFIG.forEach(cfg => {
-      const existingM = currentMilestones.find(m => m.step === cfg.step) || {
-        step: cfg.step,
-        title: cfg.title,
-        status: 'pending',
-        progress: 0,
-        date: '-'
-      };
-
-      const row = document.createElement('div');
-      row.className = 'milestone-admin-row';
-      row.setAttribute('data-step', cfg.step);
-
-      row.innerHTML = `
-        <div class="m-header-col">
-          <div class="m-title-row">
-            <span class="m-step-pill">งวด ${cfg.step}</span>
-            <span class="m-title-text">${escapeHtml(existingM.title || cfg.title)}</span>
-          </div>
-          <input type="text" class="m-date-input" placeholder="วันที่/หมายเหตุ เช่น เสร็จสิ้น 25 ม.ค. 2026" value="${escapeHtml(existingM.date || '')}">
-        </div>
-        <div class="m-controls-row">
-          <select class="m-status-select" aria-label="สถานะงวดที่ ${cfg.step}">
-            <option value="done" ${existingM.status === 'done' ? 'selected' : ''}>✅ เสร็จสิ้น (100%)</option>
-            <option value="in_progress" ${existingM.status === 'in_progress' ? 'selected' : ''}>⚙️ กำลังทำ</option>
-            <option value="pending" ${existingM.status === 'pending' ? 'selected' : ''}>⏳ รอเริ่ม (0%)</option>
-          </select>
-          <div class="m-progress-wrap">
-            <input type="number" min="0" max="100" class="m-progress-input" value="${existingM.progress || 0}" aria-label="เปอร์เซ็นต์งวดที่ ${cfg.step}">
-            <span class="m-progress-unit">%</span>
-          </div>
-        </div>
-      `;
-
-      const statusSel = row.querySelector('.m-status-select');
-      const progInp = row.querySelector('.m-progress-input');
-
-      statusSel.addEventListener('change', () => {
-        if (statusSel.value === 'done') {
-          progInp.value = 100;
-        } else if (statusSel.value === 'pending') {
-          progInp.value = 0;
-        } else if (statusSel.value === 'in_progress') {
-          if (parseInt(progInp.value || '0', 10) === 0 || parseInt(progInp.value || '0', 10) === 100) {
-            progInp.value = 50;
-          }
-        }
-      });
-
-      progInp.addEventListener('input', () => {
-        const val = Math.min(100, Math.max(0, parseInt(progInp.value || '0', 10)));
-        if (val === 100) {
-          statusSel.value = 'done';
-        } else if (val === 0) {
-          statusSel.value = 'pending';
-        } else {
-          statusSel.value = 'in_progress';
-        }
-      });
-
-      milestonesContainer.appendChild(row);
-    });
-  }
-
-  // Auto-calc button listener
-  const btnAutoCalc = document.getElementById('btnAutoCalcMilestones');
-  if (btnAutoCalc) {
-    btnAutoCalc.onclick = () => {
-      let total = 0;
-      DEFAULT_MILESTONE_CONFIG.forEach(cfg => {
-        const row = milestonesContainer.querySelector(`.milestone-admin-row[data-step="${cfg.step}"]`);
-        if (row) {
-          const p = Math.min(100, Math.max(0, parseInt(row.querySelector('.m-progress-input').value || '0', 10)));
-          total += (p * cfg.weight);
-        }
-      });
-      const roundedTotal = Math.round(total);
-      if (progEl) progEl.value = roundedTotal;
-      updateLiveBadge(roundedTotal);
-    };
-  }
-
-  // Direct manual inputs & stepper buttons
-  if (progEl) {
-    progEl.oninput = () => {
-      updateLiveBadge(progEl.value);
-    };
-  }
-
-  document.querySelectorAll('.btn-step-pct').forEach(btn => {
-    btn.onclick = () => {
-      const delta = parseInt(btn.getAttribute('data-delta') || '0', 10);
-      const cur = parseInt(progEl.value || '0', 10);
-      const next = Math.min(100, Math.max(0, cur + delta));
-      if (progEl) progEl.value = next;
-      updateLiveBadge(next);
-    };
-  });
-
-  document.querySelectorAll('.btn-set-pct').forEach(btn => {
-    btn.onclick = () => {
-      const pct = parseInt(btn.getAttribute('data-pct') || '0', 10);
-      if (progEl) progEl.value = pct;
-      updateLiveBadge(pct);
-    };
-  });
-
-  modal.classList.add('open');
-}
-
-function saveProjectForm() {
-  const modal = document.getElementById('editProjectModal');
-  const idEl = document.getElementById('projEditId');
-  const contractEl = document.getElementById('projEditContractNo');
-  const nameEl = document.getElementById('projEditCustomerName');
-  const phoneEl = document.getElementById('projEditPhone');
-  const modelEl = document.getElementById('projEditModelName');
-  const locEl = document.getElementById('projEditLocation');
-  const statusEl = document.getElementById('projEditStatus');
-  const engEl = document.getElementById('projEditEngineerName');
-  const progEl = document.getElementById('projEditProgress');
-  const noteEl = document.getElementById('projEditStatusNote');
-  const logEl = document.getElementById('projEditEngineerNote');
-  const milestonesContainer = document.getElementById('modalMilestonesContainer');
-
-  const contractVal = (contractEl.value || '').trim();
-  const nameVal = (nameEl.value || '').trim();
-  const phoneVal = (phoneEl.value || '').trim();
-
-  if (!contractVal || !nameVal || !phoneVal) {
-    alert('กรุณากรอก เลขที่สัญญา, ชื่อลูกค้า และเบอร์โทรศัพท์ให้ครบถ้วน');
-    return;
-  }
-
-  const projects = getStoredConstructionProjectsAdmin();
-  const projId = idEl.value;
-  const progressVal = Math.min(100, Math.max(0, parseInt(progEl.value || '0', 10)));
-
-  // Collect updated 5 milestones
-  const updatedMilestones = [];
-  DEFAULT_MILESTONE_CONFIG.forEach(cfg => {
-    const row = milestonesContainer ? milestonesContainer.querySelector(`.milestone-admin-row[data-step="${cfg.step}"]`) : null;
-    if (row) {
-      const st = row.querySelector('.m-status-select').value;
-      const pr = Math.min(100, Math.max(0, parseInt(row.querySelector('.m-progress-input').value || '0', 10)));
-      const dt = row.querySelector('.m-date-input').value.trim();
-      updatedMilestones.push({
-        step: cfg.step,
-        title: cfg.title,
-        status: st,
-        progress: pr,
-        date: dt || '-'
-      });
-    } else {
-      updatedMilestones.push({
-        step: cfg.step,
-        title: cfg.title,
-        status: progressVal >= (cfg.step * 20) ? 'done' : 'pending',
-        progress: progressVal >= (cfg.step * 20) ? 100 : 0,
-        date: '-'
-      });
-    }
-  });
-
-  if (projId) {
-    // Update existing
-    const existing = projects.find(p => p.id === projId);
-    if (existing) {
-      existing.contractNo = contractEl.value.trim();
-      existing.customerName = nameEl.value.trim();
-      existing.phone = phoneEl.value.trim();
-      existing.modelName = modelEl.value.trim();
-      existing.location = locEl.value.trim();
-      existing.status = statusEl.value;
-      existing.engineerName = engEl.value.trim();
-      existing.overallProgress = progressVal; // Manual or auto-calculated %
-      existing.statusNote = noteEl.value.trim();
-      existing.milestones = updatedMilestones; // 5 detailed milestones
-      if (!existing.engineerLog) existing.engineerLog = {};
-      existing.engineerLog.note = logEl.value.trim();
-      existing.engineerLog.updateDate = new Date().toLocaleDateString('th-TH');
-    }
-  } else {
-    // Add new project
-    const newProj = {
-      id: 'proj_' + Date.now(),
-      contractNo: contractEl.value.trim(),
-      customerName: nameEl.value.trim(),
-      phone: phoneEl.value.trim(),
-      modelName: modelEl.value.trim(),
-      location: locEl.value.trim(),
-      status: statusEl.value,
-      engineerName: engEl.value.trim(),
-      engineerLicense: 'ภย. 48291',
-      engineerPhone: '091-299-8797',
-      startDate: new Date().toLocaleDateString('th-TH'),
-      estimatedFinish: 'ภายใน 5 เดือน',
-      overallProgress: progressVal, // Manual or auto-calculated %
-      statusNote: noteEl.value.trim() || 'งานเริ่มดำเนินตามแผน',
-      milestones: updatedMilestones, // 5 detailed milestones
-      photos: [
-        { url: 'assets/images/quality-engineer.jpg', title: 'วิศวกรเข้าควบคุมและตรวจสอบหน้างาน', date: new Date().toLocaleDateString('th-TH') }
-      ],
-      engineerLog: {
-        updateDate: new Date().toLocaleDateString('th-TH'),
-        note: logEl.value.trim() || 'วิศวกรเข้าตรวจสอบหน้างานตามมาตรฐานวิศวกรรมสากล'
-      }
-    };
-    projects.unshift(newProj);
-  }
-
-  saveConstructionProjectsAdmin(projects);
-  modal.classList.remove('open');
-  renderSiteTrackerAdmin();
-  alert('✅ บันทึกข้อมูลโครงการก่อสร้างเรียบร้อยแล้ว! ลูกค้าสามารถนำรหัสสัญญาหรือเบอร์โทรไปตรวจเช็กความคืบหน้าที่หน้าเว็บได้ทันที');
-}
 
 /* ==========================================================================
    LINE Notification & Google Apps Script Webhook Manager

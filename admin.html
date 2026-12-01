@@ -99,10 +99,6 @@
         <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
         <span>ขั้นตอนงานสร้าง (Workflow)</span>
       </a>
-      <a href="#site-tracker" class="nav-item" data-tab="site-tracker" title="ติดตามความคืบหน้างานก่อสร้าง (Site Tracker)">
-        <span style="font-size:16px; margin-right:4px;">🏗️</span>
-        <span>ติดตามงานสร้าง (Tracker)</span>
-      </a>
       <a href="#site-content" class="nav-item" data-tab="site-content" title="แก้ไขข้อความหน้าเว็บหลัก โปรโมชั่น และเบอร์โทร">
         <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
         <span>ข้อความหลัก & โปรโมชั่น</span>
@@ -936,31 +932,6 @@
     </div>
 
     <!-- =========================================================
-         TAB 8.5: ติดตามความคืบหน้างานก่อสร้าง (Site Tracker CMS Tab)
-         ========================================================= -->
-    <div class="admin-tab-pane" id="tabSiteTracker">
-      <div class="cms-editor-card">
-        <div class="cms-editor-header">
-          <div>
-            <h3>🏗️ จัดการระบบติดตามความคืบหน้างานก่อสร้าง (Live Site Tracker CMS)</h3>
-            <p style="font-size:0.82rem; color:#64748b; margin-top:3px;">
-              อัปเดตงวดงานก่อสร้าง % ความคืบหน้ารวม และบันทึกของวิศวกร ลูกค้าสามารถนำรหัสสัญญาหรือเบอร์โทรไปตรวจเช็กที่หน้าเว็บได้ทันที
-            </p>
-          </div>
-          <div style="display:flex; gap:0.5rem; align-items:center;">
-            <button type="button" class="btn-primary" id="btnAddNewProject" style="background:linear-gradient(135deg, #0e3d29, #062417); color:#fff; border:1px solid #d4af37; padding:0.45rem 1rem; border-radius:8px; font-size:0.82rem; font-weight:600; cursor:pointer;">
-              + เพิ่มโครงการสร้างบ้านใหม่
-            </button>
-          </div>
-        </div>
-
-        <div class="tracker-project-grid" id="adminTrackerProjectContainer">
-          <!-- Dynamic projects injected by js/admin.js -->
-        </div>
-      </div>
-    </div>
-
-    <!-- =========================================================
          TAB 9: จัดการข้อความทุกหน้าของเว็บ (Site Content CMS Tab)
          ========================================================= -->
     <div class="admin-tab-pane" id="tabSiteContent">
@@ -1140,16 +1111,6 @@
               <div class="form-group">
                 <label class="form-label" for="editSecWorkflowSubtitle">คำบรรยาย: ขั้นตอนงานสร้าง</label>
                 <input type="text" id="editSecWorkflowSubtitle" class="form-control" placeholder="กระบวนการทำงานที่เป็นระบบ ตรวจสอบได้ทุกขั้นตอน">
-              </div>
-
-              <!-- Tracker -->
-              <div class="form-group">
-                <label class="form-label" for="editSecTrackerTitle">หัวข้อ: ติดตามงานสร้าง (Site Tracker)</label>
-                <input type="text" id="editSecTrackerTitle" class="form-control" placeholder="ตรวจเช็กความคืบหน้างานก่อสร้างบ้านของคุณ">
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="editSecTrackerSubtitle">คำบรรยาย: ติดตามงานสร้าง</label>
-                <input type="text" id="editSecTrackerSubtitle" class="form-control" placeholder="กรุณากรอกหมายเลขสัญญา หรือเบอร์โทรศัพท์ เพื่อเข้าดูรายงานความคืบหน้า">
               </div>
 
               <!-- Areas -->
@@ -1652,120 +1613,6 @@
           <button type="button" class="btn-action-outline" id="btnCancelEditHouse">ยกเลิก</button>
           <button type="submit" class="btn-green-submit" id="btnSaveEditHouse" style="font-weight:700;">
             💾 บันทึกการแก้ไข (อัปเดตหน้าเว็บ &amp; Cloud ทันที)
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Construction Project Edit Modal -->
-  <div class="modal-admin-overlay" id="editProjectModal">
-    <div class="modal-admin-box xlarge modal-project-box">
-      <div class="modal-admin-header">
-        <div>
-          <h3 id="modalProjectTitle" style="font-size:1.25rem; font-weight:700; color:#0e3d29;">แก้ไขโครงการก่อสร้าง</h3>
-          <p style="font-size:0.83rem; color:#64748b; margin-top:2px;">จัดการความคืบหน้า 5 งวดงาน และรายละเอียดโครงการ</p>
-        </div>
-        <button class="modal-admin-close" id="modalCloseProjectBtn" aria-label="ปิด">&times;</button>
-      </div>
-
-      <form id="projectEditForm" onsubmit="return false;" class="project-edit-form">
-        <input type="hidden" id="projEditId">
-        
-        <div class="form-grid-2col project-form-row">
-          <div class="form-group">
-            <label class="form-label" for="projEditContractNo">เลขที่สัญญา (Contract No.) *</label>
-            <input type="text" id="projEditContractNo" class="form-control" required placeholder="เช่น RM-2026-003">
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="projEditCustomerName">ชื่อลูกค้า / เจ้าของบ้าน *</label>
-            <input type="text" id="projEditCustomerName" class="form-control" required placeholder="เช่น คุณธีรศักดิ์ และครอบครัว">
-          </div>
-        </div>
-
-        <div class="form-grid-2col project-form-row">
-          <div class="form-group">
-            <label class="form-label" for="projEditPhone">เบอร์โทรศัพท์เจ้าของบ้าน *</label>
-            <input type="tel" id="projEditPhone" class="form-control" required placeholder="08x-xxx-xxxx">
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="projEditModelName">แบบบ้านที่สร้าง *</label>
-            <input type="text" id="projEditModelName" class="form-control" required placeholder="เช่น The Grand Nordic Villa">
-          </div>
-        </div>
-
-        <div class="form-grid-2col project-form-row">
-          <div class="form-group">
-            <label class="form-label" for="projEditLocation">สถานที่ก่อสร้าง</label>
-            <input type="text" id="projEditLocation" class="form-control" placeholder="เช่น อ.เมืองระยอง จ.ระยอง">
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="projEditStatus">สถานะโครงการ</label>
-            <select id="projEditStatus" class="form-control">
-              <option value="ongoing">🟢 กำลังดำเนินการก่อสร้าง</option>
-              <option value="completed">✅ ส่งมอบบ้านแล้ว</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="form-grid-2col project-form-row">
-          <div class="form-group">
-            <label class="form-label" for="projEditEngineerName">วิศวกรผู้ควบคุมงาน</label>
-            <input type="text" id="projEditEngineerName" class="form-control" placeholder="วศ. สิทธิชัย วัฒนา">
-          </div>
-          <div class="form-group">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem;">
-              <label class="form-label" for="projEditProgress" style="margin-bottom:0;">ความคืบหน้ารวม (% 0-100) *</label>
-              <span id="projProgressLiveBadge" class="live-progress-badge">65%</span>
-            </div>
-            <div class="pct-input-stepper-wrap">
-              <input type="number" id="projEditProgress" min="0" max="100" required class="form-control pct-main-input" placeholder="65">
-              <div class="pct-presets-wrap">
-                <button type="button" class="btn-step-pct" data-delta="-5" title="ลด 5%">-5%</button>
-                <button type="button" class="btn-step-pct" data-delta="+5" title="เพิ่ม 5%">+5%</button>
-                <button type="button" class="btn-set-pct" data-pct="30" title="ตั้งเป็น 30%">30%</button>
-                <button type="button" class="btn-set-pct" data-pct="50" title="ตั้งเป็น 50%">50%</button>
-                <button type="button" class="btn-set-pct pct-done-btn" data-pct="100" title="เสร็จสมบูรณ์ 100%">100%</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 5 Milestones Editor Box -->
-        <div class="milestones-manager-box">
-          <div class="milestones-manager-header">
-            <div>
-              <span class="milestones-manager-title">
-                📋 จัดการ 5 งวดงานก่อสร้าง (ปรับสถานะ & คำนวณอัตโนมัติ)
-              </span>
-              <span class="milestones-manager-sub">
-                ปรับสถานะแต่ละงวด หรือกดคำนวณ % หรือพิมพ์เปอร์เซ็นต์เองด้านบนได้อิสระ
-              </span>
-            </div>
-            <button type="button" id="btnAutoCalcMilestones" class="btn-auto-calc">
-              ⚡ คำนวณ % รวมจากงวดงาน
-            </button>
-          </div>
-
-          <div id="modalMilestonesContainer" class="milestones-container-list">
-            <!-- Rendered dynamically by js/admin.js -->
-          </div>
-        </div>
-
-        <div class="form-group full-width">
-          <label class="form-label" for="projEditStatusNote">ข้อความสถานะย่อ (Status Note)</label>
-          <input type="text" id="projEditStatusNote" class="form-control" placeholder="เช่น ดำเนินการเร็วกว่าแผนงาน 5 วัน">
-        </div>
-
-        <div class="form-group full-width">
-          <label class="form-label" for="projEditEngineerNote">บันทึกจากวิศวกรผู้ควบคุม (Engineer Daily Log)</label>
-          <textarea id="projEditEngineerNote" class="form-control" rows="3" placeholder="ระบุความคืบหน้าหน้างานล่าสุด..."></textarea>
-        </div>
-
-        <div class="modal-form-actions">
-          <button type="button" class="btn-action-outline btn-modal-cancel" id="btnCancelProjectEdit">ยกเลิก</button>
-          <button type="button" class="btn-green-submit btn-modal-save" id="btnSaveProjectEdit">
-            💾 บันทึกข้อมูลโครงการ
           </button>
         </div>
       </form>
