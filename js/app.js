@@ -3057,47 +3057,14 @@ function renderTikTokFeed() {
 }
 
 /* ---------------------------------------------------------
-   3-Pillar Company Highlights Section (ส่งมอบบ้าน • รับประกันลูกค้า • บริการทางบริษัท)
+   House Handover Photos Section (ส่งมอบบ้านลูกค้าจริง + ป๊อบอัพสไลด์เลื่อนซ้าย)
    --------------------------------------------------------- */
 const DEFAULT_COMPANY_HIGHLIGHTS = [
-  {
-    id: 'hl_01',
-    category: 'handover',
-    categoryLabel: 'ส่งมอบบ้าน',
-    title: 'ส่งมอบบ้านคุณภาพ ตรงตามแบบ 100%',
-    desc: 'ตรวจรับละเอียดทุกขั้นตอนโดยวิศวกรวิชาชีพ พร้อมส่งมอบกุญแจและเอกสารครบชุดให้ครอบครัวคุณอย่างอบอุ่น',
-    image: 'assets/images/house-mansion.jpg',
-    meta: 'ส่งมอบผลงานจริง • ระยอง & EEC'
-  },
-  {
-    id: 'hl_02',
-    category: 'warranty',
-    categoryLabel: 'รับประกันลูกค้า',
-    title: 'รับประกันโครงสร้างยาวนาน 20 ปี',
-    desc: 'อุ่นใจทุกการอยู่อาศัย ด้วยมาตรฐานวิศวกรรม กว. ดูแลหลังส่งมอบและเข้าตรวจเช็กแก้ไขอย่างรวดเร็ว',
-    image: 'assets/images/quality-engineer.jpg',
-    meta: 'รับประกันโครงสร้าง 20 ปี'
-  },
-  {
-    id: 'hl_03',
-    category: 'service',
-    categoryLabel: 'บริการทางบริษัท',
-    title: 'บริการครบวงจร ฟรีสำรวจ ยื่นกู้ ขออนุญาต',
-    desc: 'ดูแลตั้งแต่สำรวจที่ดิน ออกแบบ 3D ทำ BOQ จนถึงขออนุญาตก่อสร้างและยื่นสินเชื่อธนาคารครบจบในที่เดียว',
-    image: 'assets/images/luxury-interior.jpg',
-    meta: 'ดูแลครบ จบในที่เดียว'
-  }
+  { id: 'hl_01', category: 'handover', image: 'assets/images/house-mansion.jpg' },
+  { id: 'hl_02', category: 'handover', image: 'assets/images/house-nordic.jpg' },
+  { id: 'hl_03', category: 'handover', image: 'assets/images/house-tropical.jpg' },
+  { id: 'hl_04', category: 'handover', image: 'assets/images/luxury-interior.jpg' }
 ];
-
-let activeHighlightCategory = 'all';
-
-function getHighlightCatLabel(cat, customLabel) {
-  if (customLabel && String(customLabel).trim()) return String(customLabel).trim();
-  if (cat === 'handover') return 'ส่งมอบบ้าน';
-  if (cat === 'warranty') return 'รับประกันลูกค้า';
-  if (cat === 'service') return 'บริการทางบริษัท';
-  return '';
-}
 
 function getStoredHighlightsForWeb() {
   try {
@@ -3107,7 +3074,7 @@ function getStoredHighlightsForWeb() {
     }
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed;
+    return parsed.filter(item => item && (!item.category || item.category === 'handover') && String(item.image || '').trim());
   } catch (e) {
     return DEFAULT_COMPANY_HIGHLIGHTS.map(h => ({ ...h }));
   }
@@ -3115,34 +3082,11 @@ function getStoredHighlightsForWeb() {
 
 function createHighlightCardNode(item) {
   const card = document.createElement('article');
-  card.className = 'highlight-card';
-  const catLabel = getHighlightCatLabel(item.category, item.categoryLabel);
-  const title = (item.title !== undefined && item.title !== null) ? String(item.title).trim() : '';
-  const desc = (item.desc !== undefined && item.desc !== null) ? String(item.desc).trim() : '';
-  const meta = (item.meta !== undefined && item.meta !== null) ? String(item.meta).trim() : '';
-  const imgSrc = (item.image !== undefined && item.image !== null) ? String(item.image).trim() : '';
+  card.className = 'highlight-photo-card';
+  const imgSrc = String(item.image || '').trim();
 
-  card.innerHTML = `
-    <div class="highlight-card-header">
-      <div class="highlight-card-cat">${escapeHtml(catLabel || 'RMHome')}</div>
-      ${catLabel ? `<span class="highlight-card-pill">${escapeHtml(catLabel)}</span>` : ''}
-    </div>
-    ${imgSrc ? `
-      <div class="highlight-card-media">
-        <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(title || catLabel || 'RMHome')}" loading="lazy" onerror="this.style.display='none'">
-      </div>
-    ` : ''}
-    <div class="highlight-card-body">
-      ${title ? `<h4 class="highlight-card-title">${escapeHtml(title)}</h4>` : ''}
-      ${desc ? `<p class="highlight-card-desc">${escapeHtml(desc)}</p>` : ''}
-      <div class="highlight-card-footer">
-        <span class="highlight-card-meta">${escapeHtml(meta)}</span>
-        <span class="highlight-card-more">ดูรูป &amp; รายละเอียด ➔</span>
-      </div>
-    </div>
-  `;
-
-  card.addEventListener('click', () => openHighlightDetailModal(item));
+  card.innerHTML = `<img src="${escapeHtml(imgSrc)}" alt="ส่งมอบบ้าน RMHome" loading="lazy" onerror="this.style.display='none'">`;
+  card.addEventListener('click', () => openAllHighlightsModal());
   return card;
 }
 
@@ -3151,23 +3095,12 @@ function openHighlightDetailModal(item) {
   const content = document.getElementById('highlightDetailModalContent');
   if (!modal || !content || !item) return;
 
-  const catLabel = getHighlightCatLabel(item.category, item.categoryLabel);
-  const title = (item.title !== undefined && item.title !== null) ? String(item.title).trim() : '';
-  const desc = (item.desc !== undefined && item.desc !== null) ? String(item.desc).trim() : '';
-  const meta = (item.meta !== undefined && item.meta !== null) ? String(item.meta).trim() : '';
-  const imgSrc = (item.image !== undefined && item.image !== null) ? String(item.image).trim() : '';
-
-  content.innerHTML = `
-    ${catLabel ? `<div style="margin-bottom:0.75rem;"><span class="gold-badge">${escapeHtml(catLabel)}</span></div>` : ''}
-    ${imgSrc ? `
-      <div style="width:100%; max-height:420px; border-radius:12px; overflow:hidden; margin-bottom:1.25rem; border:1px solid rgba(212,175,55,0.3); background:#0d0709;">
-        <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(title || catLabel)}" style="width:100%; max-height:420px; object-fit:contain; display:block; margin:0 auto;">
-      </div>
-    ` : ''}
-    ${title ? `<h3 style="font-size:1.35rem; font-weight:700; color:#ffffff; margin-bottom:0.65rem; line-height:1.35;">${escapeHtml(title)}</h3>` : ''}
-    ${desc ? `<p style="font-size:0.96rem; color:var(--text-muted); line-height:1.7; white-space:pre-line; margin-bottom:0.85rem;">${escapeHtml(desc)}</p>` : ''}
-    ${meta ? `<div style="font-size:0.84rem; color:var(--gold-text); font-weight:600; padding-top:0.75rem; border-top:1px solid rgba(255,255,255,0.1);">${escapeHtml(meta)}</div>` : ''}
-  `;
+  const imgSrc = String(item.image || '').trim();
+  content.innerHTML = imgSrc
+    ? `<div style="width:100%; max-height:78vh; border-radius:12px; overflow:hidden; background:#0d0709;">
+         <img src="${escapeHtml(imgSrc)}" alt="ส่งมอบบ้าน RMHome" style="width:100%; max-height:78vh; object-fit:contain; display:block; margin:0 auto;">
+       </div>`
+    : '';
 
   modal.classList.add('open');
   document.body.style.overflow = 'hidden';
@@ -3175,23 +3108,50 @@ function openHighlightDetailModal(item) {
 
 function openAllHighlightsModal() {
   const modal = document.getElementById('allHighlightsModal');
-  const grid = document.getElementById('allHighlightsModalGrid');
+  const track = document.getElementById('allHighlightsModalGrid');
   const countText = document.getElementById('allHighlightsModalCountText');
-  if (!modal || !grid) return;
+  const toggleSlideBtn = document.getElementById('btnToggleHandoverSlide');
+  if (!modal || !track) return;
 
-  const all = getStoredHighlightsForWeb();
-  const filtered = activeHighlightCategory === 'all'
-    ? all
-    : all.filter(item => item.category === activeHighlightCategory);
-
+  const items = getStoredHighlightsForWeb();
   if (countText) {
-    countText.textContent = `(ทั้งหมด ${filtered.length} รายการ)`;
+    countText.textContent = `(ทั้งหมด ${items.length} รูป)`;
   }
 
-  grid.innerHTML = '';
-  filtered.forEach(item => {
-    grid.appendChild(createHighlightCardNode(item));
-  });
+  track.innerHTML = '';
+  track.classList.remove('is-paused', 'is-static');
+
+  if (items.length === 0) {
+    track.classList.add('is-static');
+  } else {
+    const renderItems = items.length >= 2 ? [...items, ...items] : items;
+    if (items.length < 2) {
+      track.classList.add('is-static');
+    } else {
+      const durationSec = Math.max(14, items.length * 4.5);
+      track.style.setProperty('--handover-duration', `${durationSec}s`);
+    }
+
+    renderItems.forEach(item => {
+      const slideItem = document.createElement('div');
+      slideItem.className = 'handover-slide-photo-item';
+      slideItem.innerHTML = `<img src="${escapeHtml(String(item.image || '').trim())}" alt="ส่งมอบบ้าน RMHome" loading="lazy">`;
+      slideItem.addEventListener('click', () => openHighlightDetailModal(item));
+      track.appendChild(slideItem);
+    });
+  }
+
+  if (toggleSlideBtn) {
+    toggleSlideBtn.style.display = items.length >= 2 ? '' : 'none';
+    toggleSlideBtn.textContent = '⏸ หยุดเลื่อนชั่วคราว';
+    if (!toggleSlideBtn._boundToggle) {
+      toggleSlideBtn._boundToggle = true;
+      toggleSlideBtn.addEventListener('click', () => {
+        const paused = track.classList.toggle('is-paused');
+        toggleSlideBtn.textContent = paused ? '▶ เลื่อนต่ออัตโนมัติ' : '⏸ หยุดเลื่อนชั่วคราว';
+      });
+    }
+  }
 
   modal.classList.add('open');
   document.body.style.overflow = 'hidden';
@@ -3201,20 +3161,15 @@ function renderHighlightsFeed() {
   const container = document.getElementById('highlightsGridContainer');
   if (!container) return;
 
-  const all = getStoredHighlightsForWeb();
-  const filtered = activeHighlightCategory === 'all'
-    ? all
-    : all.filter(item => item.category === activeHighlightCategory);
-
+  const items = getStoredHighlightsForWeb();
   const badgeWrap = document.getElementById('highlightsCountBadgeWrap');
   const moreCountText = document.getElementById('highlightsMoreCountText');
   const toggleBtn = document.getElementById('btnToggleAllHighlights');
 
-  if (filtered.length > 3) {
+  if (items.length > 0) {
     if (badgeWrap) badgeWrap.style.display = 'block';
-    const remaining = filtered.length - 3;
     if (moreCountText) {
-      moreCountText.textContent = `📸 มีอีก ${remaining} รายการ (คลิกเพื่อดูทั้งหมด ${filtered.length} รายการ ➔)`;
+      moreCountText.textContent = `📸 เปิดดูสไลด์รูปส่งมอบบ้านทั้งหมด (${items.length} รูป) ➔`;
     }
   } else {
     if (badgeWrap) badgeWrap.style.display = 'none';
@@ -3226,24 +3181,14 @@ function renderHighlightsFeed() {
   }
 
   container.innerHTML = '';
-  if (filtered.length === 0) return;
+  if (items.length === 0) return;
 
-  filtered.slice(0, 3).forEach(item => {
+  items.slice(0, 3).forEach(item => {
     container.appendChild(createHighlightCardNode(item));
   });
 }
 
 function initHighlightsSection() {
-  const filterBtns = document.querySelectorAll('#highlightsFilterBar .filter-btn');
-  filterBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      filterBtns.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      activeHighlightCategory = btn.getAttribute('data-hl-cat') || 'all';
-      renderHighlightsFeed();
-    });
-  });
-
   window.addEventListener('highlightsUpdated', () => renderHighlightsFeed());
   renderHighlightsFeed();
 }

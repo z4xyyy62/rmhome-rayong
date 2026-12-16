@@ -3454,16 +3454,12 @@ textarea.form-control {
 }
 
 /* ==========================================================================
-   3-Pillar Company Highlights Section (ส่งมอบบ้าน • รับประกันลูกค้า • บริการทางบริษัท)
+   House Handover Photos Section (ส่งมอบบ้านลูกค้าจริง + ป๊อบอัพสไลด์เลื่อนซ้าย)
    ========================================================================== */
 .highlights-section {
   padding: 3.5rem 0;
   position: relative;
   background: var(--bg-festive-red);
-}
-
-.highlights-filter-bar {
-  margin-bottom: 1.75rem;
 }
 
 .highlights-grid {
@@ -3472,63 +3468,25 @@ textarea.form-control {
   gap: 1.25rem;
 }
 
-.highlight-card {
+.highlight-photo-card {
   background: var(--bg-festive-red-card);
-  border: 1px solid rgba(212, 175, 55, 0.28);
+  border: 1px solid rgba(212, 175, 55, 0.3);
   border-radius: 14px;
   overflow: hidden;
-  display: flex;
-  flex-direction: column;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
   transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
   cursor: pointer;
+  position: relative;
+  aspect-ratio: 4 / 3;
 }
 
-.highlight-card:hover {
+.highlight-photo-card:hover {
   transform: translateY(-4px);
   border-color: var(--gold-matte);
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.48);
 }
 
-.highlight-card-header {
-  padding: 0.65rem 1rem;
-  background: rgba(24, 8, 12, 0.85);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.5rem;
-  border-bottom: 1px solid rgba(212, 175, 55, 0.16);
-}
-
-.highlight-card-cat {
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--gold-text);
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.highlight-card-pill {
-  font-size: 0.68rem;
-  padding: 0.18rem 0.6rem;
-  border-radius: 9999px;
-  background: rgba(212, 178, 92, 0.14);
-  color: var(--gold-text);
-  border: 1px solid rgba(229, 195, 88, 0.36);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.highlight-card-media {
-  width: 100%;
-  height: 250px;
-  background: #14080b;
-  overflow: hidden;
-  position: relative;
-}
-
-.highlight-card-media img {
+.highlight-photo-card img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -3536,59 +3494,78 @@ textarea.form-control {
   transition: transform 0.35s ease;
 }
 
-.highlight-card:hover .highlight-card-media img {
+.highlight-photo-card:hover img {
   transform: scale(1.04);
 }
 
-.highlight-card-body {
-  padding: 1rem 1.1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-  flex: 1;
-}
-
-.highlight-card-title {
-  font-size: 1.02rem;
-  font-weight: 700;
-  color: #ffffff;
-  line-height: 1.4;
-  margin: 0;
-}
-
-.highlight-card-desc {
-  font-size: 0.86rem;
-  color: var(--text-muted);
-  line-height: 1.55;
-  margin: 0;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
+/* Popup Horizontal Continuous Left-Sliding Photo Strip */
+.handover-popup-marquee-wrap {
+  width: 100%;
   overflow: hidden;
+  padding: 0.75rem 0;
+  position: relative;
+  border-radius: 12px;
+  background: rgba(12, 6, 8, 0.55);
+  border: 1px solid rgba(212, 175, 55, 0.22);
 }
 
-.highlight-card-footer {
-  margin-top: auto;
-  padding-top: 0.6rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+.handover-popup-marquee-track {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 0.5rem;
-  font-size: 0.78rem;
+  gap: 1rem;
+  width: max-content;
+  padding: 0 0.75rem;
+  animation: handoverSlideLeft var(--handover-duration, 24s) linear infinite;
 }
 
-.highlight-card-meta {
-  color: var(--text-dim);
-  white-space: nowrap;
+.handover-popup-marquee-wrap:hover .handover-popup-marquee-track,
+.handover-popup-marquee-track.is-paused {
+  animation-play-state: paused;
+}
+
+.handover-popup-marquee-track.is-static {
+  animation: none !important;
+  margin: 0 auto;
+}
+
+@keyframes handoverSlideLeft {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.handover-slide-photo-item {
+  flex: 0 0 auto;
+  width: 340px;
+  height: 255px;
+  border-radius: 12px;
   overflow: hidden;
-  text-overflow: ellipsis;
+  border: 1.5px solid rgba(212, 175, 55, 0.36);
+  background: #14080b;
+  cursor: pointer;
+  transition: transform 0.22s ease, border-color 0.22s ease;
 }
 
-.highlight-card-more {
-  color: var(--gold-text);
-  font-weight: 600;
-  white-space: nowrap;
+.handover-slide-photo-item:hover {
+  transform: scale(1.02);
+  border-color: var(--gold-matte);
+}
+
+.handover-slide-photo-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.handover-popup-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 1rem;
 }
 
 @media (max-width: 992px) {
@@ -3596,8 +3573,9 @@ textarea.form-control {
     grid-template-columns: repeat(3, 1fr) !important;
     gap: 0.75rem !important;
   }
-  .highlight-card-media {
-    height: 190px;
+  .handover-slide-photo-item {
+    width: 260px;
+    height: 195px;
   }
 }
 
@@ -3609,36 +3587,12 @@ textarea.form-control {
     grid-template-columns: repeat(3, 1fr) !important;
     gap: 0.45rem !important;
   }
-  .highlight-card-header {
-    padding: 0.35rem 0.45rem !important;
+  .highlight-photo-card {
+    border-radius: 8px !important;
   }
-  .highlight-card-cat {
-    font-size: 0.6rem !important;
-  }
-  .highlight-card-pill {
-    display: none !important;
-  }
-  .highlight-card-media {
-    height: 115px !important;
-  }
-  .highlight-card-body {
-    padding: 0.45rem 0.5rem !important;
-    gap: 0.25rem !important;
-  }
-  .highlight-card-title {
-    font-size: 0.68rem !important;
-    line-height: 1.3 !important;
-  }
-  .highlight-card-desc {
-    font-size: 0.6rem !important;
-    -webkit-line-clamp: 2 !important;
-  }
-  .highlight-card-footer {
-    padding-top: 0.3rem !important;
-    font-size: 0.56rem !important;
-  }
-  .highlight-card-meta {
-    display: none !important;
+  .handover-slide-photo-item {
+    width: 210px;
+    height: 160px;
   }
 }
 

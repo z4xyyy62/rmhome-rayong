@@ -86,7 +86,7 @@
   <link rel="apple-touch-icon" href="assets/images/rm-logo.jpg">
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="css/style.css?v=20261216v3">
+  <link rel="stylesheet" href="css/style.css?v=20261216v4">
 </head>
 
 <body>
@@ -905,29 +905,22 @@
     </div>
   </section>
 
-  <!-- Section: 3-Pillar Company Highlights (ส่งมอบบ้าน • รับประกันลูกค้า • บริการทางบริษัท) -->
+  <!-- Section: House Handover Photos (ส่งมอบบ้านลูกค้าจริง) -->
   <section class="highlights-section" id="highlights">
     <div class="container">
       <div class="section-tag">
-        <span class="gold-badge">RMHOME HIGHLIGHTS • 3 CORE PILLARS</span>
+        <span class="gold-badge">RMHOME HOUSE HANDOVER</span>
       </div>
-      <h2 class="section-title">ส่งมอบบ้าน รับประกันลูกค้า &amp; <span class="text-gold-gradient">บริการทางบริษัท</span></h2>
+      <h2 class="section-title">ส่งมอบบ้าน <span class="text-gold-gradient">ลูกค้าจริง</span></h2>
       <p class="section-subtitle">
-        ติดตามภาพจริงและรายละเอียดความใส่ใจทั้ง 3 ด้านจาก RMHome ตั้งแต่การส่งมอบบ้าน การดูแลรับประกันลูกค้า และบริการครบวงจร
+        ภาพบรรยากาศจริงการส่งมอบบ้านคุณภาพให้เจ้าของบ้านทุกโครงการในระยองและภาคตะวันออก (คลิกที่รูปเพื่อดูแบบสไลด์)
       </p>
-
-      <div class="filter-bar highlights-filter-bar" id="highlightsFilterBar">
-        <button type="button" class="filter-btn active" data-hl-cat="all">ทั้งหมด</button>
-        <button type="button" class="filter-btn" data-hl-cat="handover">ส่งมอบบ้าน</button>
-        <button type="button" class="filter-btn" data-hl-cat="warranty">รับประกันลูกค้า</button>
-        <button type="button" class="filter-btn" data-hl-cat="service">บริการทางบริษัท</button>
-      </div>
 
       <div id="highlightsCountBadgeWrap" class="reviews-badge-wrap" style="display:none; text-align:center; margin-bottom:1.35rem;">
         <button type="button" id="btnToggleAllHighlights" class="reviews-more-pill"
-          title="คลิกเพื่อดูรายการทั้งหมด">
+          title="คลิกเพื่อเปิดดูสไลด์รูปส่งมอบบ้านทั้งหมด">
           <span class="pill-sparkle">📸</span>
-          <span id="highlightsMoreCountText">มีอีก 1 รายการ (คลิกเพื่อดูทั้งหมด ➔)</span>
+          <span id="highlightsMoreCountText">ดูรูปส่งมอบบ้านทั้งหมดแบบสไลด์ (คลิกเปิดป๊อบอัพ ➔)</span>
         </button>
       </div>
 
@@ -1555,32 +1548,40 @@
     </div>
   </div>
 
-  <!-- All Highlights Modal (ป๊อบอัพแสดง ส่งมอบบ้าน / รับประกันลูกค้า / บริการทางบริษัท ทั้งหมดเมื่อเกิน 3 รายการ) -->
+  <!-- Handover Photos Popup Slider Modal (ป๊อบอัพสไลด์รูปส่งมอบบ้านเลื่อนติดกันไปซ้าย) -->
   <div class="modal-backdrop" id="allHighlightsModal">
     <div class="modal-container modal-gallery-view">
       <button class="modal-close-btn" id="closeAllHighlightsModalBtn" aria-label="ปิด">&times;</button>
       <div class="modal-gallery-header">
         <div class="section-tag" style="text-align:center; margin-bottom:0.4rem;">
-          <span class="gold-badge">RMHOME HIGHLIGHTS</span>
+          <span class="gold-badge">RMHOME HOUSE HANDOVER</span>
         </div>
         <h3 class="modal-gallery-title">
-          ส่งมอบบ้าน รับประกันลูกค้า &amp; บริการทางบริษัท <span class="text-gold-gradient" id="allHighlightsModalCountText">(RMHome ระยอง)</span>
+          ภาพส่งมอบบ้านลูกค้า <span class="text-gold-gradient" id="allHighlightsModalCountText">(RMHome ระยอง)</span>
         </h3>
         <p class="modal-gallery-subtitle">
-          รวมภาพจริงและข้อมูลรายละเอียดทั้งหมดจาก RMHome ระยอง
+          สไลด์ภาพส่งมอบบ้านจริงเลื่อนต่อเนื่องไปทางซ้าย (วางเมาส์เพื่อหยุดดู หรือคลิกที่รูปเพื่อขยายใหญ่)
         </p>
       </div>
-      <div class="modal-grid-scrollable">
-        <div class="highlights-grid modal-highlights-grid" id="allHighlightsModalGrid">
-          <!-- Dynamically rendered by app.js -->
+
+      <!-- Continuous Left-Sliding Photo Marquee Track inside Popup -->
+      <div class="handover-popup-marquee-wrap" id="handoverPopupMarqueeWrap">
+        <div class="handover-popup-marquee-track" id="allHighlightsModalGrid">
+          <!-- Dynamically rendered by js/app.js -->
         </div>
+      </div>
+
+      <div class="handover-popup-controls">
+        <button type="button" class="btn btn-outline-gold" id="btnToggleHandoverSlide" style="padding:0.45rem 1.1rem; font-size:0.84rem;">
+          ⏸ หยุดเลื่อนชั่วคราว
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- Single Highlight Detail Modal (ดูรูปขนาดใหญ่และรายละเอียดเต็ม) -->
+  <!-- Single Enlarged Photo Lightbox -->
   <div class="modal-backdrop" id="highlightDetailModal">
-    <div class="modal-container" style="max-width:760px;">
+    <div class="modal-container" style="max-width:860px; padding:1.25rem !important;">
       <button class="modal-close-btn" id="closeHighlightDetailModalBtn" aria-label="ปิด">&times;</button>
       <div id="highlightDetailModalContent"></div>
     </div>
@@ -1727,8 +1728,8 @@
   </div>
 
   <!-- Javascript -->
-  <script src="js/cloud-sync.js?v=20261216v3"></script>
-  <script src="js/app.js?v=20261216v3"></script>
+  <script src="js/cloud-sync.js?v=20261216v4"></script>
+  <script src="js/app.js?v=20261216v4"></script>
 </body>
 
 </html>

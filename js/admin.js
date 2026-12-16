@@ -3293,45 +3293,14 @@ function saveSingleWorkflow(card, wfId, isAutoSave = false) {
 }
 
 /* ==========================================================================
-   11.5 Company Highlights CMS (ส่งมอบบ้าน • รับประกันลูกค้า • บริการทางบริษัท)
+   11.5 House Handover Photos CMS (เพิ่ม/ลบเฉพาะรูปภาพส่งมอบบ้าน)
    ========================================================================== */
 const DEFAULT_COMPANY_HIGHLIGHTS = [
-  {
-    id: 'hl_01',
-    category: 'handover',
-    categoryLabel: 'ส่งมอบบ้าน',
-    title: 'ส่งมอบบ้านคุณภาพ ตรงตามแบบ 100%',
-    desc: 'ตรวจรับละเอียดทุกขั้นตอนโดยวิศวกรวิชาชีพ พร้อมส่งมอบกุญแจและเอกสารครบชุดให้ครอบครัวคุณอย่างอบอุ่น',
-    image: 'assets/images/house-mansion.jpg',
-    meta: 'ส่งมอบผลงานจริง • ระยอง & EEC'
-  },
-  {
-    id: 'hl_02',
-    category: 'warranty',
-    categoryLabel: 'รับประกันลูกค้า',
-    title: 'รับประกันโครงสร้างยาวนาน 20 ปี',
-    desc: 'อุ่นใจทุกการอยู่อาศัย ด้วยมาตรฐานวิศวกรรม กว. ดูแลหลังส่งมอบและเข้าตรวจเช็กแก้ไขอย่างรวดเร็ว',
-    image: 'assets/images/quality-engineer.jpg',
-    meta: 'รับประกันโครงสร้าง 20 ปี'
-  },
-  {
-    id: 'hl_03',
-    category: 'service',
-    categoryLabel: 'บริการทางบริษัท',
-    title: 'บริการครบวงจร ฟรีสำรวจ ยื่นกู้ ขออนุญาต',
-    desc: 'ดูแลตั้งแต่สำรวจที่ดิน ออกแบบ 3D ทำ BOQ จนถึงขออนุญาตก่อสร้างและยื่นสินเชื่อธนาคารครบจบในที่เดียว',
-    image: 'assets/images/luxury-interior.jpg',
-    meta: 'ดูแลครบ จบในที่เดียว'
-  }
+  { id: 'hl_01', category: 'handover', image: 'assets/images/house-mansion.jpg' },
+  { id: 'hl_02', category: 'handover', image: 'assets/images/house-nordic.jpg' },
+  { id: 'hl_03', category: 'handover', image: 'assets/images/house-tropical.jpg' },
+  { id: 'hl_04', category: 'handover', image: 'assets/images/luxury-interior.jpg' }
 ];
-
-function getAdminHighlightCatLabel(cat, customLabel) {
-  if (customLabel && String(customLabel).trim()) return String(customLabel).trim();
-  if (cat === 'handover') return 'ส่งมอบบ้าน';
-  if (cat === 'warranty') return 'รับประกันลูกค้า';
-  if (cat === 'service') return 'บริการทางบริษัท';
-  return '';
-}
 
 function getStoredHighlights() {
   try {
@@ -3341,7 +3310,7 @@ function getStoredHighlights() {
     }
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed;
+    return parsed.filter(item => item && (!item.category || item.category === 'handover') && String(item.image || '').trim());
   } catch (e) {
     return DEFAULT_COMPANY_HIGHLIGHTS.map(h => ({ ...h }));
   }
@@ -3362,70 +3331,60 @@ function initHighlightsCMS() {
   const btnUpload = document.getElementById('btnUploadNewHighlightImg');
   const fileInput = document.getElementById('newHighlightFileInput');
   const imgInput = document.getElementById('newHighlightImage');
-  const previewBox = document.getElementById('newHighlightPreviewBox');
-  const previewImg = document.getElementById('newHighlightPreviewImg');
 
   if (btnUpload && fileInput) {
     btnUpload.addEventListener('click', () => fileInput.click());
     fileInput.addEventListener('change', async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      btnUpload.textContent = '⏳...';
-      const dataUrl = await compressImageFile(file, 1000, 0.76);
-      if (imgInput) imgInput.value = dataUrl;
-      if (previewImg && previewBox) {
-        previewImg.src = dataUrl;
-        previewBox.style.display = 'block';
-      }
-      btnUpload.textContent = '↑ อัพโหลด';
-    });
-  }
+      const files = Array.from(e.target.files || []);
+      if (files.length === 0) return;
 
-  if (imgInput) {
-    imgInput.addEventListener('input', () => {
-      const val = imgInput.value.trim();
-      if (val && previewImg && previewBox) {
-        previewImg.src = val;
-        previewBox.style.display = 'block';
-      } else if (!val && previewBox) {
-        previewBox.style.display = 'none';
+      const origText = btnUpload.textContent;
+      btnUpload.disabled = true;
+      btnUpload.textContent = `⏳ กำลังอัปโหลด ${files.length} รูป...`;
+
+      const list = getStoredHighlights();
+      let addedCount = 0;
+      for (const file of files) {
+        const dataUrl = await compressImageFile(file, 1000, 0.76);
+        if (dataUrl) {
+          list.unshift({
+            id: 'hl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            category: 'handover',
+            image: dataUrl
+          });
+          addedCount++;
+        }
       }
+
+      if (addedCount > 0) {
+        saveHighlights(list);
+        renderAdminHighlightsList();
+      }
+      fileInput.value = '';
+      btnUpload.disabled = false;
+      btnUpload.textContent = origText;
     });
   }
 
   if (form) {
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      const category = document.getElementById('newHighlightCategory')?.value || 'handover';
-      const categoryLabel = (document.getElementById('newHighlightCategoryLabel')?.value || '').trim();
-      const title = (document.getElementById('newHighlightTitle')?.value || '').trim();
-      const desc = (document.getElementById('newHighlightDesc')?.value || '').trim();
-      const meta = (document.getElementById('newHighlightMeta')?.value || '').trim();
       const image = (imgInput ? imgInput.value : '').trim();
-
-      if (!title && !desc && !image) {
-        alert('กรุณาใส่รูปภาพ หัวข้อ หรือรายละเอียดอย่างน้อย 1 อย่างครับ');
+      if (!image) {
+        alert('กรุณาเลือกรูปภาพจากเครื่องหรือวางลิงก์รูปภาพก่อนครับ');
         return;
       }
 
-      const newItem = {
-        id: 'hl_' + Date.now(),
-        category,
-        categoryLabel,
-        title,
-        desc,
-        image,
-        meta
-      };
-
       const list = getStoredHighlights();
-      list.unshift(newItem);
+      list.unshift({
+        id: 'hl_' + Date.now(),
+        category: 'handover',
+        image
+      });
       saveHighlights(list);
 
       form.reset();
-      if (previewBox) previewBox.style.display = 'none';
       renderAdminHighlightsList();
-      alert(`✅ เพิ่มการ์ด "${title || getAdminHighlightCatLabel(category, categoryLabel)}" ขึ้นหน้าเว็บเรียบร้อยแล้ว!`);
     });
   }
 
@@ -3438,13 +3397,13 @@ function renderAdminHighlightsList() {
   const sidebarBadge = document.getElementById('sidebarHighlightsBadge');
   const items = getStoredHighlights();
 
-  if (badge) badge.textContent = `${items.length} รายการ`;
+  if (badge) badge.textContent = `${items.length} รูป`;
   if (sidebarBadge) sidebarBadge.textContent = String(items.length);
   if (!container) return;
 
   container.innerHTML = '';
   if (items.length === 0) {
-    container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:3rem 1.5rem; background:#f8fafc; border:2px dashed #cbd5e1; border-radius:12px; color:#64748b;">ยังไม่มีการ์ดข้อมูลในหมวดนี้ — คุณสามารถเพิ่มการ์ดใหม่จากแบบฟอร์มด้านบนได้ตลอดเวลา</div>`;
+    container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:3rem 1.5rem; background:#f8fafc; border:2px dashed #cbd5e1; border-radius:12px; color:#64748b;">ยังไม่มีรูปส่งมอบบ้านในระบบ — กดปุ่มอัปโหลดรูปด้านบนได้ทันที</div>`;
     return;
   }
 
@@ -3453,120 +3412,24 @@ function renderAdminHighlightsList() {
     card.className = 'portfolio-admin-card';
     card.style.cssText = 'border:1px solid #e2e8f0; border-radius:12px; overflow:hidden; background:#fff; display:flex; flex-direction:column; box-shadow:0 2px 6px rgba(0,0,0,0.04);';
 
-    const catLabel = getAdminHighlightCatLabel(item.category, item.categoryLabel);
-    const imgSrc = (item.image || '').trim();
+    const imgSrc = String(item.image || '').trim();
 
     card.innerHTML = `
-      <div style="background:#092518; color:#fff; padding:0.75rem 1rem; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(212,175,55,0.2);">
-        <div style="display:flex; align-items:center; gap:0.5rem;">
-          <span style="font-size:0.85rem; font-weight:700; color:#d4af37;">การ์ดที่ ${idx + 1}</span>
-          ${catLabel ? `<span style="background:rgba(212,175,55,0.16); color:#f1d77e; font-size:0.72rem; padding:0.15rem 0.5rem; border-radius:10px; border:1px solid rgba(212,175,55,0.35);">${escapeHtml(catLabel)}</span>` : ''}
-        </div>
-        <button type="button" class="btn-trash-item btn-del-hl" data-id="${item.id}" title="ลบการ์ดนี้" style="background:#ef4444; color:#fff; border:none; padding:0.25rem 0.6rem; border-radius:6px; cursor:pointer; font-size:0.78rem; font-weight:600;">
+      <div style="background:#092518; color:#fff; padding:0.65rem 0.9rem; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(212,175,55,0.2);">
+        <span style="font-size:0.85rem; font-weight:700; color:#d4af37;">รูปที่ ${idx + 1}</span>
+        <button type="button" class="btn-trash-item btn-del-hl" data-id="${item.id}" title="ลบรูปนี้" style="background:#ef4444; color:#fff; border:none; padding:0.25rem 0.65rem; border-radius:6px; cursor:pointer; font-size:0.78rem; font-weight:600;">
           🗑️ ลบ
         </button>
       </div>
-
-      <div style="padding:1rem; flex:1; display:flex; flex-direction:column; gap:0.75rem;">
-        <div style="width:100%; height:190px; background:#0f172a; border-radius:8px; overflow:hidden; position:relative; display:flex; align-items:center; justify-content:center;">
-          ${imgSrc
-            ? `<img src="${escapeHtml(imgSrc)}" class="edit-hl-preview-img" alt="Preview" style="width:100%; height:100%; object-fit:cover;">`
-            : `<span style="color:#94a3b8; font-size:0.82rem;">ยังไม่ได้ใส่รูปภาพ</span>`}
-        </div>
-
-        <div class="form-group" style="margin:0;">
-          <label class="form-label" style="font-size:0.78rem; margin-bottom:0.25rem;">รูปภาพ (URL หรืออัปโหลด)</label>
-          <div class="input-with-button">
-            <input type="text" class="form-control edit-hl-image" value="${escapeHtml(imgSrc)}" style="font-size:0.8rem;" placeholder="วางลิงก์รูป หรือกดอัปโหลด">
-            <button type="button" class="btn-upload-file btn-upload-hl-item" style="font-size:0.78rem; padding:0.4rem 0.7rem;">↑ อัพโหลด</button>
-            <input type="file" class="file-upload-hl-hidden" accept="image/*" style="display:none;">
-          </div>
-        </div>
-
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem;">
-          <div class="form-group" style="margin:0;">
-            <label class="form-label" style="font-size:0.78rem; margin-bottom:0.25rem;">หมวดหมู่</label>
-            <select class="form-control edit-hl-cat" style="font-size:0.82rem;">
-              <option value="handover" ${item.category === 'handover' ? 'selected' : ''}>ส่งมอบบ้าน</option>
-              <option value="warranty" ${item.category === 'warranty' ? 'selected' : ''}>รับประกันลูกค้า</option>
-              <option value="service" ${item.category === 'service' ? 'selected' : ''}>บริการทางบริษัท</option>
-            </select>
-          </div>
-          <div class="form-group" style="margin:0;">
-            <label class="form-label" style="font-size:0.78rem; margin-bottom:0.25rem;">ป้ายหัวข้อ (กำหนดเอง)</label>
-            <input type="text" class="form-control edit-hl-cat-label" value="${escapeHtml(item.categoryLabel || '')}" style="font-size:0.82rem;" placeholder="เว้นว่างใช้ชื่อหมวด">
-          </div>
-        </div>
-
-        <div class="form-group" style="margin:0;">
-          <label class="form-label" style="font-size:0.78rem; margin-bottom:0.25rem;">หัวข้อการ์ด</label>
-          <input type="text" class="form-control edit-hl-title" value="${escapeHtml(item.title || '')}" style="font-size:0.85rem;">
-        </div>
-
-        <div class="form-group" style="margin:0;">
-          <label class="form-label" style="font-size:0.78rem; margin-bottom:0.25rem;">รายละเอียด</label>
-          <textarea class="form-control edit-hl-desc" rows="2" style="font-size:0.82rem;">${escapeHtml(item.desc || '')}</textarea>
-        </div>
-
-        <div class="form-group" style="margin:0;">
-          <label class="form-label" style="font-size:0.78rem; margin-bottom:0.25rem;">หมายเหตุ / พื้นที่ / วันที่</label>
-          <input type="text" class="form-control edit-hl-meta" value="${escapeHtml(item.meta || '')}" style="font-size:0.82rem;">
-        </div>
-
-        <div style="display:flex; justify-content:flex-end; align-items:center; gap:0.5rem; margin-top:auto; padding-top:0.5rem; border-top:1px solid #f1f5f9;">
-          <span class="save-status-indicator hl-save-status" style="font-size:0.75rem; color:#10b981;"></span>
-          <button type="button" class="btn-save-inline btn-save-hl" data-id="${item.id}" style="background:#0e3d29; color:#fff; border:none; padding:0.35rem 0.85rem; border-radius:6px; font-size:0.8rem; cursor:pointer; font-weight:600;">
-            💾 บันทึกแก้ไข
-          </button>
-        </div>
+      <div style="width:100%; height:210px; background:#0f172a; overflow:hidden;">
+        <img src="${escapeHtml(imgSrc)}" alt="รูปส่งมอบบ้าน ${idx + 1}" style="width:100%; height:100%; object-fit:cover; display:block;">
       </div>
     `;
-
-    const btnUpload = card.querySelector('.btn-upload-hl-item');
-    const fileInput = card.querySelector('.file-upload-hl-hidden');
-    const imgInput = card.querySelector('.edit-hl-image');
-    const previewImgEl = card.querySelector('.edit-hl-preview-img');
-
-    if (btnUpload && fileInput) {
-      btnUpload.onclick = () => fileInput.click();
-      fileInput.onchange = async (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        btnUpload.textContent = '⏳...';
-        const dataUrl = await compressImageFile(file, 1000, 0.76);
-        if (imgInput) imgInput.value = dataUrl;
-        btnUpload.textContent = '↑ อัพโหลด';
-        saveSingleHighlight(card, item.id);
-        card.dataset.dirty = '0';
-        renderAdminHighlightsList();
-      };
-    }
-
-    if (imgInput && previewImgEl) {
-      imgInput.addEventListener('input', () => {
-        const v = imgInput.value.trim();
-        if (v) previewImgEl.src = v;
-      });
-    }
-
-    const btnSave = card.querySelector('.btn-save-hl');
-    if (btnSave) {
-      btnSave.onclick = () => {
-        saveSingleHighlight(card, item.id);
-        card.dataset.dirty = '0';
-      };
-    }
-
-    bindSafeCardPersistence(card, null, (isAuto) => {
-      saveSingleHighlight(card, item.id, isAuto);
-    });
 
     const btnDel = card.querySelector('.btn-del-hl');
     if (btnDel) {
       btnDel.onclick = () => {
-        if (confirm(`คุณต้องการลบการ์ด "${item.title || catLabel || `รายการที่ ${idx + 1}`}" ใช่หรือไม่?`)) {
-          card.dataset.deleting = '1';
-          card.dataset.dirty = '0';
+        if (confirm(`คุณต้องการลบรูปส่งมอบบ้านรูปที่ ${idx + 1} ใช่หรือไม่?`)) {
           const list = getStoredHighlights().filter(h => h.id !== item.id);
           saveHighlights(list);
           renderAdminHighlightsList();
@@ -3576,27 +3439,6 @@ function renderAdminHighlightsList() {
 
     container.appendChild(card);
   });
-}
-
-function saveSingleHighlight(card, itemId, isAutoSave = false) {
-  const list = getStoredHighlights();
-  const target = list.find(h => h.id === itemId);
-  if (!target) return;
-
-  target.category = card.querySelector('.edit-hl-cat')?.value || target.category || 'handover';
-  target.categoryLabel = (card.querySelector('.edit-hl-cat-label')?.value || '').trim();
-  target.title = (card.querySelector('.edit-hl-title')?.value || '').trim();
-  target.desc = (card.querySelector('.edit-hl-desc')?.value || '').trim();
-  target.meta = (card.querySelector('.edit-hl-meta')?.value || '').trim();
-  target.image = (card.querySelector('.edit-hl-image')?.value || '').trim();
-
-  saveHighlights(list);
-
-  const statusSpan = card.querySelector('.hl-save-status');
-  if (statusSpan) {
-    statusSpan.textContent = isAutoSave ? 'บันทึกแล้ว ✓' : 'บันทึกสำเร็จ ✅';
-    setTimeout(() => { statusSpan.textContent = ''; }, 2000);
-  }
 }
 
 /* ==========================================================================
