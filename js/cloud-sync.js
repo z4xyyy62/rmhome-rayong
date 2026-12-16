@@ -263,7 +263,7 @@
       if (!baseUrl) return false;
 
       const keys = [
-        'rm_hero_slides',
+        'rm_company_highlights',
         'rm_portfolio_items',
         'rm_reviews',
         'rm_services',

@@ -87,8 +87,8 @@ function refreshAllDashboardViews(skipActiveForms = false) {
     if (!isSectionBusy(skipActiveForms, '#adminWorkflowList') && typeof renderAdminWorkflowList === 'function') {
       renderAdminWorkflowList();
     }
-    if (!isSectionBusy(skipActiveForms, '#adminHeroSlidesList') && typeof renderAdminHeroSlidesList === 'function') {
-      renderAdminHeroSlidesList();
+    if (!isSectionBusy(skipActiveForms, '#adminHighlightsList') && typeof renderAdminHighlightsList === 'function') {
+      renderAdminHighlightsList();
     }
     if (typeof renderTabAdminUsersList === 'function') renderTabAdminUsersList();
 
@@ -579,7 +579,7 @@ function initDashboard() {
   initStandardsCMS();
   initTikTokCMS();
   initWorkflowCMS();
-  initHeroSlidesCMS();
+  initHighlightsCMS();
   initSiteContentCMS();
   initCalculatorCMS();
   initAreasCMS();
@@ -1991,7 +1991,7 @@ function switchAdminTab(tabName) {
   else if (tabName === 'standards') targetTabId = 'tabStandards';
   else if (tabName === 'tiktok' || tabName === 'why-us') targetTabId = 'tabTikTok';
   else if (tabName === 'workflow') targetTabId = 'tabWorkflow';
-  else if (tabName === 'hero-slides') targetTabId = 'tabHeroSlides';
+  else if (tabName === 'highlights') targetTabId = 'tabHighlights';
   else if (tabName === 'site-content') targetTabId = 'tabSiteContent';
   else if (tabName === 'calculator') targetTabId = 'tabCalculator';
   else if (tabName === 'areas') targetTabId = 'tabAreas';
@@ -2026,7 +2026,7 @@ function switchAdminTab(tabName) {
   else if (targetTabId === 'tabStandards') renderAdminStandardsList();
   else if (targetTabId === 'tabTikTok') renderAdminTikTokList();
   else if (targetTabId === 'tabWorkflow') renderAdminWorkflowList();
-  else if (targetTabId === 'tabHeroSlides') renderAdminHeroSlidesList();
+  else if (targetTabId === 'tabHighlights') renderAdminHighlightsList();
   else if (targetTabId === 'tabSiteContent') loadSiteContentForm();
   else if (targetTabId === 'tabCalculator') loadCalculatorSettingsForm();
   else if (targetTabId === 'tabAreas') loadAreasSettingsForm();
@@ -3293,86 +3293,91 @@ function saveSingleWorkflow(card, wfId, isAutoSave = false) {
 }
 
 /* ==========================================================================
-   11.5 Hero Banner Slides CMS (หน้าสไลด์: ส่งมอบบ้าน / รับประกันลูกค้า / บริการทางบริษัท)
+   11.5 Company Highlights CMS (ส่งมอบบ้าน • รับประกันลูกค้า • บริการทางบริษัท)
    ========================================================================== */
-const DEFAULT_HERO_SLIDES = [
+const DEFAULT_COMPANY_HIGHLIGHTS = [
   {
-    id: 'slide_01',
-    tag: 'ส่งมอบบ้าน',
+    id: 'hl_01',
+    category: 'handover',
+    categoryLabel: 'ส่งมอบบ้าน',
     title: 'ส่งมอบบ้านคุณภาพ ตรงตามแบบ 100%',
-    description: 'ตรวจรับละเอียดโดยวิศวกรวิชาชีพ พร้อมส่งมอบกุญแจและเอกสารครบชุดให้ครอบครัวคุณ',
-    buttonText: 'ชมผลงานส่งมอบจริง',
-    buttonUrl: '#models',
-    image: 'assets/images/hero-winter-villa.jpg',
-    displayMode: 'hero'
+    desc: 'ตรวจรับละเอียดทุกขั้นตอนโดยวิศวกรวิชาชีพ พร้อมส่งมอบกุญแจและเอกสารครบชุดให้ครอบครัวคุณอย่างอบอุ่น',
+    image: 'assets/images/house-mansion.jpg',
+    meta: 'ส่งมอบผลงานจริง • ระยอง & EEC'
   },
   {
-    id: 'slide_02',
-    tag: 'รับประกันลูกค้า',
+    id: 'hl_02',
+    category: 'warranty',
+    categoryLabel: 'รับประกันลูกค้า',
     title: 'รับประกันโครงสร้างยาวนาน 20 ปี',
-    description: 'อุ่นใจทุกการอยู่อาศัย ด้วยมาตรฐานวิศวกรรม กว. ดูแลหลังส่งมอบและแก้ไขเร่งด่วนทันใจ',
-    buttonText: 'ดูมาตรฐานวิศวกรรม ➔',
-    buttonUrl: '#standards',
+    desc: 'อุ่นใจทุกการอยู่อาศัย ด้วยมาตรฐานวิศวกรรม กว. ดูแลหลังส่งมอบและเข้าตรวจเช็กแก้ไขอย่างรวดเร็ว',
     image: 'assets/images/quality-engineer.jpg',
-    displayMode: 'banner_card'
+    meta: 'รับประกันโครงสร้าง 20 ปี'
   },
   {
-    id: 'slide_03',
-    tag: 'บริการทางบริษัท',
+    id: 'hl_03',
+    category: 'service',
+    categoryLabel: 'บริการทางบริษัท',
     title: 'บริการครบวงจร ฟรีสำรวจ ยื่นกู้ ขออนุญาต',
-    description: 'ดูแลตั้งแต่สำรวจที่ดิน ออกแบบ 3D จัดทำ BOQ จนถึงขออนุญาตก่อสร้างและสินเชื่อธนาคาร',
-    buttonText: 'ดูบริการทั้งหมด ➔',
-    buttonUrl: '#services',
-    image: 'assets/images/hero-promo.jpg',
-    displayMode: 'banner_card'
+    desc: 'ดูแลตั้งแต่สำรวจที่ดิน ออกแบบ 3D ทำ BOQ จนถึงขออนุญาตก่อสร้างและยื่นสินเชื่อธนาคารครบจบในที่เดียว',
+    image: 'assets/images/luxury-interior.jpg',
+    meta: 'ดูแลครบ จบในที่เดียว'
   }
 ];
 
-function getStoredHeroSlides() {
+function getAdminHighlightCatLabel(cat, customLabel) {
+  if (customLabel && String(customLabel).trim()) return String(customLabel).trim();
+  if (cat === 'handover') return 'ส่งมอบบ้าน';
+  if (cat === 'warranty') return 'รับประกันลูกค้า';
+  if (cat === 'service') return 'บริการทางบริษัท';
+  return '';
+}
+
+function getStoredHighlights() {
   try {
-    const raw = localStorage.getItem('rm_hero_slides');
+    const raw = localStorage.getItem('rm_company_highlights');
     if (raw === null) {
-      return DEFAULT_HERO_SLIDES.map(s => ({ ...s }));
+      return DEFAULT_COMPANY_HIGHLIGHTS.map(h => ({ ...h }));
     }
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
     return parsed;
   } catch (e) {
-    return DEFAULT_HERO_SLIDES.map(s => ({ ...s }));
+    return DEFAULT_COMPANY_HIGHLIGHTS.map(h => ({ ...h }));
   }
 }
 
-function saveHeroSlides(slides) {
+function saveHighlights(items) {
   try {
-    localStorage.setItem('rm_hero_slides', JSON.stringify(slides));
-    notifyContentUpdated('hero_slides');
-    window.dispatchEvent(new CustomEvent('heroSlidesUpdated', { detail: { slides } }));
+    localStorage.setItem('rm_company_highlights', JSON.stringify(items));
+    notifyContentUpdated('highlights');
+    window.dispatchEvent(new CustomEvent('highlightsUpdated', { detail: { items } }));
   } catch (e) {
-    console.error('Failed to save hero slides:', e);
+    console.error('Failed to save highlights:', e);
   }
 }
 
-function initHeroSlidesCMS() {
-  const form = document.getElementById('heroSlideAddForm');
-  const btnUpload = document.getElementById('btnUploadNewSlideImg');
-  const fileInput = document.getElementById('newSlideFileInput');
-  const imgInput = document.getElementById('newSlideImage');
-  const previewBox = document.getElementById('newSlidePreviewBox');
-  const previewImg = document.getElementById('newSlidePreviewImg');
+function initHighlightsCMS() {
+  const form = document.getElementById('highlightAddForm');
+  const btnUpload = document.getElementById('btnUploadNewHighlightImg');
+  const fileInput = document.getElementById('newHighlightFileInput');
+  const imgInput = document.getElementById('newHighlightImage');
+  const previewBox = document.getElementById('newHighlightPreviewBox');
+  const previewImg = document.getElementById('newHighlightPreviewImg');
 
   if (btnUpload && fileInput) {
     btnUpload.addEventListener('click', () => fileInput.click());
     fileInput.addEventListener('change', async (e) => {
       const file = e.target.files[0];
       if (!file) return;
-      btnUpload.textContent = '⏳ กำลังประมวลผล...';
-      const dataUrl = await compressImageFile(file, 1400, 0.78);
+      btnUpload.textContent = '⏳...';
+      const dataUrl = await compressImageFile(file, 1000, 0.76);
       if (imgInput) imgInput.value = dataUrl;
       if (previewImg && previewBox) {
         previewImg.src = dataUrl;
         previewBox.style.display = 'block';
       }
-      btnUpload.textContent = '↑ อัพโหลดรูปสไลด์';
+      btnUpload.textContent = '↑ อัพโหลด';
     });
   }
 
@@ -3391,131 +3396,136 @@ function initHeroSlidesCMS() {
   if (form) {
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      const tag = (document.getElementById('newSlideTag')?.value || '').trim();
-      const title = (document.getElementById('newSlideTitle')?.value || '').trim();
-      const description = (document.getElementById('newSlideDesc')?.value || '').trim();
-      const buttonText = (document.getElementById('newSlideBtnText')?.value || '').trim();
-      const buttonUrl = (document.getElementById('newSlideBtnUrl')?.value || '').trim();
-      const displayMode = document.getElementById('newSlideDisplayMode')?.value || 'banner_card';
+      const category = document.getElementById('newHighlightCategory')?.value || 'handover';
+      const categoryLabel = (document.getElementById('newHighlightCategoryLabel')?.value || '').trim();
+      const title = (document.getElementById('newHighlightTitle')?.value || '').trim();
+      const desc = (document.getElementById('newHighlightDesc')?.value || '').trim();
+      const meta = (document.getElementById('newHighlightMeta')?.value || '').trim();
       const image = (imgInput ? imgInput.value : '').trim();
 
-      if (!tag && !title && !image) {
-        alert('กรุณากรอกหัวข้อ พาดหัว หรือใส่รูปภาพอย่างน้อย 1 อย่างครับ');
+      if (!title && !desc && !image) {
+        alert('กรุณาใส่รูปภาพ หัวข้อ หรือรายละเอียดอย่างน้อย 1 อย่างครับ');
         return;
       }
 
-      const newSlide = {
-        id: 'slide_' + Date.now(),
-        tag,
+      const newItem = {
+        id: 'hl_' + Date.now(),
+        category,
+        categoryLabel,
         title,
-        description,
-        buttonText,
-        buttonUrl,
+        desc,
         image,
-        displayMode
+        meta
       };
 
-      const slides = getStoredHeroSlides();
-      slides.push(newSlide);
-      saveHeroSlides(slides);
+      const list = getStoredHighlights();
+      list.unshift(newItem);
+      saveHighlights(list);
 
       form.reset();
       if (previewBox) previewBox.style.display = 'none';
-      renderAdminHeroSlidesList();
-      alert(`✅ เพิ่มสไลด์ "${tag || title || 'ใหม่'}" ขึ้นหน้าแรกเรียบร้อยแล้ว!`);
+      renderAdminHighlightsList();
+      alert(`✅ เพิ่มการ์ด "${title || getAdminHighlightCatLabel(category, categoryLabel)}" ขึ้นหน้าเว็บเรียบร้อยแล้ว!`);
     });
   }
 
-  renderAdminHeroSlidesList();
+  renderAdminHighlightsList();
 }
 
-function renderAdminHeroSlidesList() {
-  const container = document.getElementById('adminHeroSlidesList');
-  const badge = document.getElementById('heroSlidesCountBadge');
-  const sidebarBadge = document.getElementById('sidebarHeroSlidesBadge');
-  const slides = getStoredHeroSlides();
+function renderAdminHighlightsList() {
+  const container = document.getElementById('adminHighlightsList');
+  const badge = document.getElementById('highlightsCountBadge');
+  const sidebarBadge = document.getElementById('sidebarHighlightsBadge');
+  const items = getStoredHighlights();
 
-  if (badge) badge.textContent = `${slides.length} สไลด์`;
-  if (sidebarBadge) sidebarBadge.textContent = String(slides.length);
+  if (badge) badge.textContent = `${items.length} รายการ`;
+  if (sidebarBadge) sidebarBadge.textContent = String(items.length);
   if (!container) return;
 
   container.innerHTML = '';
-  if (slides.length === 0) {
-    container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:2.25rem; color:#64748b; background:#f8fafc; border:1.5px dashed #cbd5e1; border-radius:12px;">ยังไม่มีสไลด์หน้าแรกในระบบ — คุณสามารถกดเพิ่มสไลด์ใหม่ด้านบนได้ตลอดเวลา</div>`;
+  if (items.length === 0) {
+    container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:3rem 1.5rem; background:#f8fafc; border:2px dashed #cbd5e1; border-radius:12px; color:#64748b;">ยังไม่มีการ์ดข้อมูลในหมวดนี้ — คุณสามารถเพิ่มการ์ดใหม่จากแบบฟอร์มด้านบนได้ตลอดเวลา</div>`;
     return;
   }
 
-  slides.forEach((slide, idx) => {
+  items.forEach((item, idx) => {
     const card = document.createElement('div');
-    card.className = 'cms-item-card';
-    const isHeroMode = slide.displayMode === 'hero';
+    card.className = 'portfolio-admin-card';
+    card.style.cssText = 'border:1px solid #e2e8f0; border-radius:12px; overflow:hidden; background:#fff; display:flex; flex-direction:column; box-shadow:0 2px 6px rgba(0,0,0,0.04);';
+
+    const catLabel = getAdminHighlightCatLabel(item.category, item.categoryLabel);
+    const imgSrc = (item.image || '').trim();
 
     card.innerHTML = `
-      <div class="cms-item-header">
-        <span class="cms-item-header-title">🖼️ สไลด์ที่ ${idx + 1} ${slide.tag ? `• ${escapeHtml(slide.tag)}` : ''}</span>
-        <div style="display:flex; align-items:center; gap:0.35rem;">
-          <button type="button" class="btn-move-slide-up" data-idx="${idx}" title="เลื่อนขึ้น" style="background:#f1f5f9; border:1px solid #cbd5e1; color:#334155; padding:0.2rem 0.5rem; border-radius:6px; cursor:pointer; font-size:0.75rem;" ${idx === 0 ? 'disabled' : ''}>▲</button>
-          <button type="button" class="btn-move-slide-down" data-idx="${idx}" title="เลื่อนลง" style="background:#f1f5f9; border:1px solid #cbd5e1; color:#334155; padding:0.2rem 0.5rem; border-radius:6px; cursor:pointer; font-size:0.75rem;" ${idx === slides.length - 1 ? 'disabled' : ''}>▼</button>
-          <button type="button" class="btn-trash-item btn-del-slide" data-id="${slide.id}" title="ลบสไลด์นี้">🗑️</button>
+      <div style="background:#092518; color:#fff; padding:0.75rem 1rem; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(212,175,55,0.2);">
+        <div style="display:flex; align-items:center; gap:0.5rem;">
+          <span style="font-size:0.85rem; font-weight:700; color:#d4af37;">การ์ดที่ ${idx + 1}</span>
+          ${catLabel ? `<span style="background:rgba(212,175,55,0.16); color:#f1d77e; font-size:0.72rem; padding:0.15rem 0.5rem; border-radius:10px; border:1px solid rgba(212,175,55,0.35);">${escapeHtml(catLabel)}</span>` : ''}
         </div>
+        <button type="button" class="btn-trash-item btn-del-hl" data-id="${item.id}" title="ลบการ์ดนี้" style="background:#ef4444; color:#fff; border:none; padding:0.25rem 0.6rem; border-radius:6px; cursor:pointer; font-size:0.78rem; font-weight:600;">
+          🗑️ ลบ
+        </button>
       </div>
 
-      <div style="margin-bottom:0.85rem; width:100%; height:140px; border-radius:8px; overflow:hidden; background:#0f172a; border:1px solid #e2e8f0; display:flex; align-items:center; justify-content:center;">
-        ${slide.image
-          ? `<img src="${escapeHtml(slide.image)}" class="edit-slide-preview-img" alt="Slide Preview" style="width:100%; height:100%; object-fit:cover;">`
-          : `<span class="edit-slide-no-img" style="color:#94a3b8; font-size:0.82rem;">ยังไม่ได้ใส่รูปภาพ</span>`}
-      </div>
+      <div style="padding:1rem; flex:1; display:flex; flex-direction:column; gap:0.75rem;">
+        <div style="width:100%; height:190px; background:#0f172a; border-radius:8px; overflow:hidden; position:relative; display:flex; align-items:center; justify-content:center;">
+          ${imgSrc
+            ? `<img src="${escapeHtml(imgSrc)}" class="edit-hl-preview-img" alt="Preview" style="width:100%; height:100%; object-fit:cover;">`
+            : `<span style="color:#94a3b8; font-size:0.82rem;">ยังไม่ได้ใส่รูปภาพ</span>`}
+        </div>
 
-      <div class="form-grid-2col" style="margin-bottom:0.75rem;">
-        <div class="form-group">
-          <label class="form-label">หัวข้อ / แท็กสไลด์</label>
-          <input type="text" class="form-control edit-slide-tag" value="${escapeHtml(slide.tag || '')}" placeholder="เช่น ส่งมอบบ้าน">
-        </div>
-        <div class="form-group">
-          <label class="form-label">รูปแบบการแสดงผล</label>
-          <select class="form-control edit-slide-mode">
-            <option value="hero" ${isHeroMode ? 'selected' : ''}>รูปพื้นหลัง + ข้อความหน้าแรกหลัก</option>
-            <option value="banner_card" ${!isHeroMode ? 'selected' : ''}>รูปภาพ + การ์ดข้อความของสไลด์นี้</option>
-          </select>
-        </div>
-        <div class="form-group full-width">
-          <label class="form-label">พาดหัวหลักสไลด์</label>
-          <input type="text" class="form-control edit-slide-title" value="${escapeHtml(slide.title || '')}" placeholder="พาดหัวหลัก (เว้นว่างได้)">
-        </div>
-        <div class="form-group full-width">
-          <label class="form-label">รายละเอียด</label>
-          <textarea class="form-control edit-slide-desc" rows="2" placeholder="คำอธิบายสไลด์ (เว้นว่างได้)">${escapeHtml(slide.description || '')}</textarea>
-        </div>
-        <div class="form-group">
-          <label class="form-label">ข้อความปุ่ม</label>
-          <input type="text" class="form-control edit-slide-btn-text" value="${escapeHtml(slide.buttonText || '')}" placeholder="เช่น ดูรายละเอียด (เว้นว่างได้)">
-        </div>
-        <div class="form-group">
-          <label class="form-label">ลิงก์ปลายทาง</label>
-          <input type="text" class="form-control edit-slide-btn-url" value="${escapeHtml(slide.buttonUrl || '')}" placeholder="#models หรือ URL">
-        </div>
-        <div class="form-group full-width">
-          <label class="form-label">รูปภาพสไลด์ (URL หรืออัปโหลดไฟล์ใหม่)</label>
+        <div class="form-group" style="margin:0;">
+          <label class="form-label" style="font-size:0.78rem; margin-bottom:0.25rem;">รูปภาพ (URL หรืออัปโหลด)</label>
           <div class="input-with-button">
-            <input type="text" class="form-control edit-slide-image" value="${escapeHtml(slide.image || '')}" placeholder="ลิงก์รูปภาพ หรือกดปุ่มอัปโหลด">
-            <button type="button" class="btn-upload-file btn-upload-slide-item">↑ อัพโหลด</button>
-            <input type="file" class="file-upload-slide-hidden" accept="image/*" style="display:none;">
+            <input type="text" class="form-control edit-hl-image" value="${escapeHtml(imgSrc)}" style="font-size:0.8rem;" placeholder="วางลิงก์รูป หรือกดอัปโหลด">
+            <button type="button" class="btn-upload-file btn-upload-hl-item" style="font-size:0.78rem; padding:0.4rem 0.7rem;">↑ อัพโหลด</button>
+            <input type="file" class="file-upload-hl-hidden" accept="image/*" style="display:none;">
           </div>
         </div>
-      </div>
 
-      <div class="review-bottom-actions">
-        <span class="save-status-indicator slide-save-status"></span>
-        <button type="button" class="btn-save-inline btn-save-slide" data-id="${slide.id}">
-          💾 บันทึกสไลด์นี้
-        </button>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem;">
+          <div class="form-group" style="margin:0;">
+            <label class="form-label" style="font-size:0.78rem; margin-bottom:0.25rem;">หมวดหมู่</label>
+            <select class="form-control edit-hl-cat" style="font-size:0.82rem;">
+              <option value="handover" ${item.category === 'handover' ? 'selected' : ''}>ส่งมอบบ้าน</option>
+              <option value="warranty" ${item.category === 'warranty' ? 'selected' : ''}>รับประกันลูกค้า</option>
+              <option value="service" ${item.category === 'service' ? 'selected' : ''}>บริการทางบริษัท</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label class="form-label" style="font-size:0.78rem; margin-bottom:0.25rem;">ป้ายหัวข้อ (กำหนดเอง)</label>
+            <input type="text" class="form-control edit-hl-cat-label" value="${escapeHtml(item.categoryLabel || '')}" style="font-size:0.82rem;" placeholder="เว้นว่างใช้ชื่อหมวด">
+          </div>
+        </div>
+
+        <div class="form-group" style="margin:0;">
+          <label class="form-label" style="font-size:0.78rem; margin-bottom:0.25rem;">หัวข้อการ์ด</label>
+          <input type="text" class="form-control edit-hl-title" value="${escapeHtml(item.title || '')}" style="font-size:0.85rem;">
+        </div>
+
+        <div class="form-group" style="margin:0;">
+          <label class="form-label" style="font-size:0.78rem; margin-bottom:0.25rem;">รายละเอียด</label>
+          <textarea class="form-control edit-hl-desc" rows="2" style="font-size:0.82rem;">${escapeHtml(item.desc || '')}</textarea>
+        </div>
+
+        <div class="form-group" style="margin:0;">
+          <label class="form-label" style="font-size:0.78rem; margin-bottom:0.25rem;">หมายเหตุ / พื้นที่ / วันที่</label>
+          <input type="text" class="form-control edit-hl-meta" value="${escapeHtml(item.meta || '')}" style="font-size:0.82rem;">
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; align-items:center; gap:0.5rem; margin-top:auto; padding-top:0.5rem; border-top:1px solid #f1f5f9;">
+          <span class="save-status-indicator hl-save-status" style="font-size:0.75rem; color:#10b981;"></span>
+          <button type="button" class="btn-save-inline btn-save-hl" data-id="${item.id}" style="background:#0e3d29; color:#fff; border:none; padding:0.35rem 0.85rem; border-radius:6px; font-size:0.8rem; cursor:pointer; font-weight:600;">
+            💾 บันทึกแก้ไข
+          </button>
+        </div>
       </div>
     `;
 
-    const btnUpload = card.querySelector('.btn-upload-slide-item');
-    const fileInput = card.querySelector('.file-upload-slide-hidden');
-    const imgInput = card.querySelector('.edit-slide-image');
-    const previewImgEl = card.querySelector('.edit-slide-preview-img');
+    const btnUpload = card.querySelector('.btn-upload-hl-item');
+    const fileInput = card.querySelector('.file-upload-hl-hidden');
+    const imgInput = card.querySelector('.edit-hl-image');
+    const previewImgEl = card.querySelector('.edit-hl-preview-img');
 
     if (btnUpload && fileInput) {
       btnUpload.onclick = () => fileInput.click();
@@ -3523,12 +3533,12 @@ function renderAdminHeroSlidesList() {
         const file = e.target.files[0];
         if (!file) return;
         btnUpload.textContent = '⏳...';
-        const dataUrl = await compressImageFile(file, 1400, 0.78);
+        const dataUrl = await compressImageFile(file, 1000, 0.76);
         if (imgInput) imgInput.value = dataUrl;
         btnUpload.textContent = '↑ อัพโหลด';
-        saveSingleHeroSlide(card, slide.id);
+        saveSingleHighlight(card, item.id);
         card.dataset.dirty = '0';
-        renderAdminHeroSlidesList();
+        renderAdminHighlightsList();
       };
     }
 
@@ -3539,50 +3549,27 @@ function renderAdminHeroSlidesList() {
       });
     }
 
-    const btnUp = card.querySelector('.btn-move-slide-up');
-    const btnDown = card.querySelector('.btn-move-slide-down');
-    if (btnUp) {
-      btnUp.onclick = () => {
-        const list = getStoredHeroSlides();
-        if (idx > 0 && idx < list.length) {
-          [list[idx - 1], list[idx]] = [list[idx], list[idx - 1]];
-          saveHeroSlides(list);
-          renderAdminHeroSlidesList();
-        }
-      };
-    }
-    if (btnDown) {
-      btnDown.onclick = () => {
-        const list = getStoredHeroSlides();
-        if (idx >= 0 && idx < list.length - 1) {
-          [list[idx + 1], list[idx]] = [list[idx], list[idx + 1]];
-          saveHeroSlides(list);
-          renderAdminHeroSlidesList();
-        }
-      };
-    }
-
-    const btnSave = card.querySelector('.btn-save-slide');
+    const btnSave = card.querySelector('.btn-save-hl');
     if (btnSave) {
       btnSave.onclick = () => {
-        saveSingleHeroSlide(card, slide.id);
+        saveSingleHighlight(card, item.id);
         card.dataset.dirty = '0';
       };
     }
 
     bindSafeCardPersistence(card, null, (isAuto) => {
-      saveSingleHeroSlide(card, slide.id, isAuto);
+      saveSingleHighlight(card, item.id, isAuto);
     });
 
-    const btnDel = card.querySelector('.btn-del-slide');
+    const btnDel = card.querySelector('.btn-del-hl');
     if (btnDel) {
       btnDel.onclick = () => {
-        if (confirm(`คุณต้องการลบสไลด์ "${slide.tag || slide.title || `สไลด์ที่ ${idx + 1}`}" ใช่หรือไม่?`)) {
+        if (confirm(`คุณต้องการลบการ์ด "${item.title || catLabel || `รายการที่ ${idx + 1}`}" ใช่หรือไม่?`)) {
           card.dataset.deleting = '1';
           card.dataset.dirty = '0';
-          const list = getStoredHeroSlides().filter(s => s.id !== slide.id);
-          saveHeroSlides(list);
-          renderAdminHeroSlidesList();
+          const list = getStoredHighlights().filter(h => h.id !== item.id);
+          saveHighlights(list);
+          renderAdminHighlightsList();
         }
       };
     }
@@ -3591,24 +3578,23 @@ function renderAdminHeroSlidesList() {
   });
 }
 
-function saveSingleHeroSlide(card, slideId, isAutoSave = false) {
-  const list = getStoredHeroSlides();
-  const target = list.find(s => s.id === slideId);
+function saveSingleHighlight(card, itemId, isAutoSave = false) {
+  const list = getStoredHighlights();
+  const target = list.find(h => h.id === itemId);
   if (!target) return;
 
-  target.tag = (card.querySelector('.edit-slide-tag')?.value || '').trim();
-  target.displayMode = card.querySelector('.edit-slide-mode')?.value || 'banner_card';
-  target.title = (card.querySelector('.edit-slide-title')?.value || '').trim();
-  target.description = (card.querySelector('.edit-slide-desc')?.value || '').trim();
-  target.buttonText = (card.querySelector('.edit-slide-btn-text')?.value || '').trim();
-  target.buttonUrl = (card.querySelector('.edit-slide-btn-url')?.value || '').trim();
-  target.image = (card.querySelector('.edit-slide-image')?.value || '').trim();
+  target.category = card.querySelector('.edit-hl-cat')?.value || target.category || 'handover';
+  target.categoryLabel = (card.querySelector('.edit-hl-cat-label')?.value || '').trim();
+  target.title = (card.querySelector('.edit-hl-title')?.value || '').trim();
+  target.desc = (card.querySelector('.edit-hl-desc')?.value || '').trim();
+  target.meta = (card.querySelector('.edit-hl-meta')?.value || '').trim();
+  target.image = (card.querySelector('.edit-hl-image')?.value || '').trim();
 
-  saveHeroSlides(list);
+  saveHighlights(list);
 
-  const statusSpan = card.querySelector('.slide-save-status');
+  const statusSpan = card.querySelector('.hl-save-status');
   if (statusSpan) {
-    statusSpan.textContent = isAutoSave ? 'บันทึกอัตโนมัติแล้ว ✓' : 'บันทึกสำเร็จ ✅';
+    statusSpan.textContent = isAutoSave ? 'บันทึกแล้ว ✓' : 'บันทึกสำเร็จ ✅';
     setTimeout(() => { statusSpan.textContent = ''; }, 2000);
   }
 }

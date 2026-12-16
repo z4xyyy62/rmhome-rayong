@@ -86,7 +86,7 @@
   <link rel="apple-touch-icon" href="assets/images/rm-logo.jpg">
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="css/style.css?v=20261216v2">
+  <link rel="stylesheet" href="css/style.css?v=20261216v3">
 </head>
 
 <body>
@@ -167,36 +167,18 @@
     <!-- Hero Slider Background -->
     <div class="hero-slider" id="heroSlider">
       <div class="hero-slider-track" id="heroSliderTrack">
-        <!-- Slide 1: ส่งมอบบ้าน -->
+        <!-- Slide 1: RMHome Christmas Villa -->
         <div class="hero-slide active">
           <img src="assets/images/hero-winter-villa.jpg"
-            alt="ส่งมอบบ้านคุณภาพ RMHome ระยอง ตรงตามแบบ 100%">
+            alt="ผลงานสร้างบ้านระยอง RMHome สไตล์พูลวิลล่าหรู บรรยากาศคริสต์มาส">
         </div>
-        <!-- Slide 2: รับประกันลูกค้า -->
-        <div class="hero-slide">
-          <img src="assets/images/quality-engineer.jpg"
-            alt="รับประกันลูกค้า RMHome โครงสร้างยาวนาน 20 ปี">
-          <div class="hero-slide-overlay">
-            <div class="hero-slide-card">
-              <span class="hero-slide-tag">รับประกันลูกค้า</span>
-              <h2 class="hero-slide-title">รับประกันโครงสร้างยาวนาน 20 ปี</h2>
-              <p class="hero-slide-desc">อุ่นใจทุกการอยู่อาศัย ด้วยมาตรฐานวิศวกรรม กว. ดูแลหลังส่งมอบและแก้ไขเร่งด่วนทันใจ</p>
-              <a href="#standards" class="btn btn-gold hero-slide-btn">ดูมาตรฐานวิศวกรรม ➔</a>
-            </div>
-          </div>
-        </div>
-        <!-- Slide 3: บริการทางบริษัท -->
-        <div class="hero-slide">
-          <img src="assets/images/hero-promo.jpg"
-            alt="บริการทางบริษัท RMHome ครบวงจร ฟรีสำรวจ ยื่นกู้ ขออนุญาต">
-          <div class="hero-slide-overlay">
-            <div class="hero-slide-card">
-              <span class="hero-slide-tag">บริการทางบริษัท</span>
-              <h2 class="hero-slide-title">บริการครบวงจร ฟรีสำรวจ ยื่นกู้ ขออนุญาต</h2>
-              <p class="hero-slide-desc">ดูแลตั้งแต่สำรวจที่ดิน ออกแบบ 3D จัดทำ BOQ จนถึงขออนุญาตก่อสร้างและสินเชื่อธนาคาร</p>
-              <a href="#services" class="btn btn-gold hero-slide-btn">ดูบริการทั้งหมด ➔</a>
-            </div>
-          </div>
+        <!-- Slide 2: Christmas Promotion Edition (คลิกเพื่อรับสิทธิ์โปรโมชั่น 100,000.-) -->
+        <div class="hero-slide" id="heroSlidePromo">
+          <a href="#contact" title="คลิกเพื่อปรึกษาวิศวกรและรับสิทธิ์ส่วนลดพิเศษสูงสุด 100,000 บาท"
+            style="display:block; width:100%; height:100%;">
+            <img src="assets/images/hero-promo.jpg"
+              alt="Christmas Promotion RMHome สร้างบ้านรับเทศกาลแห่งความสุข ส่วนลดพิเศษสูงสุด 100,000.-">
+          </a>
         </div>
       </div>
 
@@ -216,12 +198,11 @@
       <div class="hero-slider-dots" id="heroSliderDots">
         <button class="slider-dot active" data-slide="0" aria-label="สไลด์ที่ 1"></button>
         <button class="slider-dot" data-slide="1" aria-label="สไลด์ที่ 2"></button>
-        <button class="slider-dot" data-slide="2" aria-label="สไลด์ที่ 3"></button>
       </div>
 
       <!-- Slide Indicator Badge -->
       <div class="slide-indicator-badge" id="slideIndicatorBadge">
-        1/3 • ส่งมอบบ้าน
+        🎄 1/2 RMHome Villa
       </div>
     </div>
 
@@ -924,6 +905,38 @@
     </div>
   </section>
 
+  <!-- Section: 3-Pillar Company Highlights (ส่งมอบบ้าน • รับประกันลูกค้า • บริการทางบริษัท) -->
+  <section class="highlights-section" id="highlights">
+    <div class="container">
+      <div class="section-tag">
+        <span class="gold-badge">RMHOME HIGHLIGHTS • 3 CORE PILLARS</span>
+      </div>
+      <h2 class="section-title">ส่งมอบบ้าน รับประกันลูกค้า &amp; <span class="text-gold-gradient">บริการทางบริษัท</span></h2>
+      <p class="section-subtitle">
+        ติดตามภาพจริงและรายละเอียดความใส่ใจทั้ง 3 ด้านจาก RMHome ตั้งแต่การส่งมอบบ้าน การดูแลรับประกันลูกค้า และบริการครบวงจร
+      </p>
+
+      <div class="filter-bar highlights-filter-bar" id="highlightsFilterBar">
+        <button type="button" class="filter-btn active" data-hl-cat="all">ทั้งหมด</button>
+        <button type="button" class="filter-btn" data-hl-cat="handover">ส่งมอบบ้าน</button>
+        <button type="button" class="filter-btn" data-hl-cat="warranty">รับประกันลูกค้า</button>
+        <button type="button" class="filter-btn" data-hl-cat="service">บริการทางบริษัท</button>
+      </div>
+
+      <div id="highlightsCountBadgeWrap" class="reviews-badge-wrap" style="display:none; text-align:center; margin-bottom:1.35rem;">
+        <button type="button" id="btnToggleAllHighlights" class="reviews-more-pill"
+          title="คลิกเพื่อดูรายการทั้งหมด">
+          <span class="pill-sparkle">📸</span>
+          <span id="highlightsMoreCountText">มีอีก 1 รายการ (คลิกเพื่อดูทั้งหมด ➔)</span>
+        </button>
+      </div>
+
+      <div class="highlights-grid" id="highlightsGridContainer">
+        <!-- Dynamically rendered by js/app.js & Real-time Sync with Admin Dashboard -->
+      </div>
+    </div>
+  </section>
+
   <!-- Section: 6-Step Construction Workflow -->
   <section class="workflow-section" id="process">
     <div class="container">
@@ -1542,6 +1555,37 @@
     </div>
   </div>
 
+  <!-- All Highlights Modal (ป๊อบอัพแสดง ส่งมอบบ้าน / รับประกันลูกค้า / บริการทางบริษัท ทั้งหมดเมื่อเกิน 3 รายการ) -->
+  <div class="modal-backdrop" id="allHighlightsModal">
+    <div class="modal-container modal-gallery-view">
+      <button class="modal-close-btn" id="closeAllHighlightsModalBtn" aria-label="ปิด">&times;</button>
+      <div class="modal-gallery-header">
+        <div class="section-tag" style="text-align:center; margin-bottom:0.4rem;">
+          <span class="gold-badge">RMHOME HIGHLIGHTS</span>
+        </div>
+        <h3 class="modal-gallery-title">
+          ส่งมอบบ้าน รับประกันลูกค้า &amp; บริการทางบริษัท <span class="text-gold-gradient" id="allHighlightsModalCountText">(RMHome ระยอง)</span>
+        </h3>
+        <p class="modal-gallery-subtitle">
+          รวมภาพจริงและข้อมูลรายละเอียดทั้งหมดจาก RMHome ระยอง
+        </p>
+      </div>
+      <div class="modal-grid-scrollable">
+        <div class="highlights-grid modal-highlights-grid" id="allHighlightsModalGrid">
+          <!-- Dynamically rendered by app.js -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Single Highlight Detail Modal (ดูรูปขนาดใหญ่และรายละเอียดเต็ม) -->
+  <div class="modal-backdrop" id="highlightDetailModal">
+    <div class="modal-container" style="max-width:760px;">
+      <button class="modal-close-btn" id="closeHighlightDetailModalBtn" aria-label="ปิด">&times;</button>
+      <div id="highlightDetailModalContent"></div>
+    </div>
+  </div>
+
   <!-- Floating Quick Actions (Moved Call & LINE to Bottom Left) -->
   <div class="floating-contact-bar">
     <a href="tel:0912998797" class="float-btn float-call" title="โทรด่วนหาวิศวกร">
@@ -1683,8 +1727,8 @@
   </div>
 
   <!-- Javascript -->
-  <script src="js/cloud-sync.js?v=20261216v2"></script>
-  <script src="js/app.js?v=20261216v2"></script>
+  <script src="js/cloud-sync.js?v=20261216v3"></script>
+  <script src="js/app.js?v=20261216v3"></script>
 </body>
 
 </html>

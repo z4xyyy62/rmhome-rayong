@@ -35,323 +35,153 @@ function initStickyHeader() {
 }
 
 /* ---------------------------------------------------------
-   1.1 Hero Banner Interactive Slider (3 Dynamic CMS Slides + Swipe / Arrow / Auto)
+   1.1 Hero Banner Interactive Slider (Swipe / Arrow / Auto)
    --------------------------------------------------------- */
-const DEFAULT_HERO_SLIDES = [
-  {
-    id: 'slide_01',
-    tag: 'ส่งมอบบ้าน',
-    title: 'ส่งมอบบ้านคุณภาพ ตรงตามแบบ 100%',
-    description: 'ตรวจรับละเอียดโดยวิศวกรวิชาชีพ พร้อมส่งมอบกุญแจและเอกสารครบชุดให้ครอบครัวคุณ',
-    buttonText: 'ชมผลงานส่งมอบจริง',
-    buttonUrl: '#models',
-    image: 'assets/images/hero-winter-villa.jpg',
-    displayMode: 'hero'
-  },
-  {
-    id: 'slide_02',
-    tag: 'รับประกันลูกค้า',
-    title: 'รับประกันโครงสร้างยาวนาน 20 ปี',
-    description: 'อุ่นใจทุกการอยู่อาศัย ด้วยมาตรฐานวิศวกรรม กว. ดูแลหลังส่งมอบและแก้ไขเร่งด่วนทันใจ',
-    buttonText: 'ดูมาตรฐานวิศวกรรม ➔',
-    buttonUrl: '#standards',
-    image: 'assets/images/quality-engineer.jpg',
-    displayMode: 'banner_card'
-  },
-  {
-    id: 'slide_03',
-    tag: 'บริการทางบริษัท',
-    title: 'บริการครบวงจร ฟรีสำรวจ ยื่นกู้ ขออนุญาต',
-    description: 'ดูแลตั้งแต่สำรวจที่ดิน ออกแบบ 3D จัดทำ BOQ จนถึงขออนุญาตก่อสร้างและสินเชื่อธนาคาร',
-    buttonText: 'ดูบริการทั้งหมด ➔',
-    buttonUrl: '#services',
-    image: 'assets/images/hero-promo.jpg',
-    displayMode: 'banner_card'
-  }
-];
-
-function getStoredHeroSlidesForWeb() {
-  try {
-    const raw = localStorage.getItem('rm_hero_slides');
-    if (raw === null) {
-      return DEFAULT_HERO_SLIDES.map(s => ({ ...s }));
-    }
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed;
-  } catch (e) {
-    return DEFAULT_HERO_SLIDES.map(s => ({ ...s }));
-  }
-}
-
-let _heroSliderState = {
-  slides: [],
-  currentSlide: 0,
-  autoSlideTimer: null,
-  eventsBound: false
-};
-
-function renderHeroSlides() {
-  const slider = document.getElementById('heroSlider');
-  const track = document.getElementById('heroSliderTrack');
-  const prevBtn = document.getElementById('heroSlidePrev');
-  const nextBtn = document.getElementById('heroSlideNext');
-  const dotsWrap = document.getElementById('heroSliderDots');
-  const heroSection = document.getElementById('home');
-  const badgeEl = document.getElementById('slideIndicatorBadge');
-
-  if (!slider || !track) return;
-
-  const slides = getStoredHeroSlidesForWeb();
-  _heroSliderState.slides = slides;
-  if (_heroSliderState.currentSlide >= slides.length) {
-    _heroSliderState.currentSlide = 0;
-  }
-
-  track.innerHTML = '';
-  if (dotsWrap) dotsWrap.innerHTML = '';
-
-  if (slides.length === 0) {
-    if (prevBtn) prevBtn.style.display = 'none';
-    if (nextBtn) nextBtn.style.display = 'none';
-    if (dotsWrap) dotsWrap.style.display = 'none';
-    if (badgeEl) badgeEl.style.display = 'none';
-    if (heroSection) {
-      heroSection.classList.remove('slide-2-active', 'slide-overlay-active');
-    }
-    if (_heroSliderState.autoSlideTimer) {
-      clearInterval(_heroSliderState.autoSlideTimer);
-      _heroSliderState.autoSlideTimer = null;
-    }
-    return;
-  }
-
-  slides.forEach((s, idx) => {
-    const slideEl = document.createElement('div');
-    slideEl.className = `hero-slide ${idx === _heroSliderState.currentSlide ? 'active' : ''}`;
-
-    const imgSrc = (s.image || '').trim();
-    const tag = (s.tag || '').trim();
-    const title = (s.title || '').trim();
-    const desc = (s.description || '').trim();
-    const btnText = (s.buttonText || '').trim();
-    const btnUrl = (s.buttonUrl || '').trim();
-    const isBannerCard = s.displayMode === 'banner_card' || (s.displayMode !== 'hero' && idx > 0);
-    const hasOverlayText = Boolean(tag || title || desc || btnText);
-
-    let innerHtml = '';
-    if (imgSrc) {
-      innerHtml += `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(title || tag || `Slide ${idx + 1}`)}" onerror="this.style.display='none'">`;
-    }
-
-    if (isBannerCard && hasOverlayText) {
-      innerHtml += `
-        <div class="hero-slide-overlay">
-          <div class="hero-slide-card">
-            ${tag ? `<span class="hero-slide-tag">${escapeHtml(tag)}</span>` : ''}
-            ${title ? `<h2 class="hero-slide-title">${escapeHtml(title)}</h2>` : ''}
-            ${desc ? `<p class="hero-slide-desc">${escapeHtml(desc)}</p>` : ''}
-            ${btnText ? `<a href="${escapeHtml(btnUrl || '#contact')}" class="btn btn-gold hero-slide-btn">${escapeHtml(btnText)}</a>` : ''}
-          </div>
-        </div>
-      `;
-    } else if (isBannerCard && !hasOverlayText && btnUrl) {
-      slideEl.style.cursor = 'pointer';
-      slideEl.onclick = () => {
-        if (btnUrl.startsWith('#')) {
-          const t = document.querySelector(btnUrl);
-          if (t) t.scrollIntoView({ behavior: 'smooth' });
-        } else {
-          window.open(btnUrl, '_blank', 'noopener');
-        }
-      };
-    }
-
-    slideEl.innerHTML = innerHtml;
-    track.appendChild(slideEl);
-
-    if (dotsWrap) {
-      const dot = document.createElement('button');
-      dot.className = `slider-dot ${idx === _heroSliderState.currentSlide ? 'active' : ''}`;
-      dot.setAttribute('data-slide', String(idx));
-      dot.setAttribute('aria-label', `สไลด์ที่ ${idx + 1}`);
-      dot.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (typeof window.__rmHeroGoToSlide === 'function') {
-          window.__rmHeroGoToSlide(idx);
-        }
-      });
-      dotsWrap.appendChild(dot);
-    }
-  });
-
-  const showNav = slides.length > 1;
-  if (prevBtn) prevBtn.style.display = showNav ? '' : 'none';
-  if (nextBtn) nextBtn.style.display = showNav ? '' : 'none';
-  if (dotsWrap) dotsWrap.style.display = showNav ? '' : 'none';
-  if (badgeEl) badgeEl.style.display = '';
-
-  if (typeof window.__rmHeroGoToSlide === 'function') {
-    window.__rmHeroGoToSlide(_heroSliderState.currentSlide, true);
-  }
-}
-
 function initHeroSlider() {
   const slider = document.getElementById('heroSlider');
   const track = document.getElementById('heroSliderTrack');
   const prevBtn = document.getElementById('heroSlidePrev');
   const nextBtn = document.getElementById('heroSlideNext');
+  const dots = document.querySelectorAll('#heroSliderDots .slider-dot');
   const heroSection = document.getElementById('home');
   const badgeEl = document.getElementById('slideIndicatorBadge');
 
   if (!slider || !track) return;
 
-  function goToSlide(index, skipAnim = false) {
-    const slides = _heroSliderState.slides;
-    const totalSlides = slides.length;
-    if (totalSlides === 0) return;
+  const slides = track.querySelectorAll('.hero-slide');
+  const totalSlides = slides.length;
+  if (totalSlides <= 1) return;
 
+  let currentSlide = 0;
+  let autoSlideTimer = null;
+  let startX = 0;
+  let isDragging = false;
+
+  function goToSlide(index) {
     if (index < 0) {
-      _heroSliderState.currentSlide = totalSlides - 1;
+      currentSlide = totalSlides - 1;
     } else if (index >= totalSlides) {
-      _heroSliderState.currentSlide = 0;
+      currentSlide = 0;
     } else {
-      _heroSliderState.currentSlide = index;
+      currentSlide = index;
     }
 
-    const current = _heroSliderState.currentSlide;
-    track.style.transition = skipAnim ? 'none' : 'transform 0.65s cubic-bezier(0.25, 1, 0.5, 1)';
-    track.style.transform = `translateX(-${current * 100}%)`;
+    track.style.transition = 'transform 0.65s cubic-bezier(0.25, 1, 0.5, 1)';
+    track.style.transform = `translateX(-${currentSlide * 100}%)`;
 
-    const slideNodes = track.querySelectorAll('.hero-slide');
-    slideNodes.forEach((node, idx) => {
-      node.classList.toggle('active', idx === current);
-    });
-
-    const dots = document.querySelectorAll('#heroSliderDots .slider-dot');
     dots.forEach((dot, idx) => {
-      dot.classList.toggle('active', idx === current);
+      dot.classList.toggle('active', idx === currentSlide);
     });
-
-    const activeSlideObj = slides[current] || {};
-    const isBannerMode = activeSlideObj.displayMode === 'banner_card' || (activeSlideObj.displayMode !== 'hero' && current > 0);
 
     if (heroSection) {
-      heroSection.classList.toggle('slide-overlay-active', isBannerMode);
-      heroSection.classList.toggle('slide-2-active', isBannerMode);
+      heroSection.classList.toggle('slide-2-active', currentSlide === 1);
     }
 
     if (badgeEl) {
-      const label = (activeSlideObj.tag || activeSlideObj.title || '').trim();
-      badgeEl.textContent = label ? `${current + 1}/${totalSlides} • ${label}` : `${current + 1}/${totalSlides}`;
+      badgeEl.innerHTML = currentSlide === 0
+        ? '🎄 1/2 RMHome Villa'
+        : '🎁 2/2 Christmas Promo';
     }
 
-    if (totalSlides > 1) restartAutoSlide();
+    restartAutoSlide();
   }
 
-  window.__rmHeroGoToSlide = goToSlide;
-
   function nextSlide() {
-    if (_heroSliderState.slides.length <= 1) return;
-    goToSlide(_heroSliderState.currentSlide + 1);
+    goToSlide(currentSlide + 1);
   }
 
   function prevSlide() {
-    if (_heroSliderState.slides.length <= 1) return;
-    goToSlide(_heroSliderState.currentSlide - 1);
+    goToSlide(currentSlide - 1);
   }
+
+  if (nextBtn) {
+    nextBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      nextSlide();
+    });
+  }
+
+  if (prevBtn) {
+    prevBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      prevSlide();
+    });
+  }
+
+  dots.forEach(dot => {
+    dot.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const idx = parseInt(dot.getAttribute('data-slide'), 10);
+      goToSlide(idx);
+    });
+  });
+
+  slider.addEventListener('touchstart', (e) => {
+    startX = e.touches[0].clientX;
+    isDragging = true;
+    stopAutoSlide();
+  }, { passive: true });
+
+  slider.addEventListener('touchend', (e) => {
+    if (!isDragging) return;
+    isDragging = false;
+    const endX = e.changedTouches[0].clientX;
+    const diff = startX - endX;
+    if (Math.abs(diff) > 40) {
+      if (diff > 0) nextSlide();
+      else prevSlide();
+    } else {
+      restartAutoSlide();
+    }
+  });
+
+  let mouseStartX = 0;
+  let isMouseDown = false;
+
+  slider.addEventListener('mousedown', (e) => {
+    if (e.target.closest('button, a, input, select, textarea')) return;
+    isMouseDown = true;
+    mouseStartX = e.clientX;
+    stopAutoSlide();
+  });
+
+  window.addEventListener('mouseup', (e) => {
+    if (!isMouseDown) return;
+    isMouseDown = false;
+    const diff = mouseStartX - e.clientX;
+    if (Math.abs(diff) > 45) {
+      if (diff > 0) nextSlide();
+      else prevSlide();
+    } else {
+      restartAutoSlide();
+    }
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (window.scrollY < 550) {
+      if (e.key === 'ArrowRight') nextSlide();
+      else if (e.key === 'ArrowLeft') prevSlide();
+    }
+  });
 
   function startAutoSlide() {
     stopAutoSlide();
-    if (_heroSliderState.slides.length <= 1) return;
-    _heroSliderState.autoSlideTimer = setInterval(() => {
+    autoSlideTimer = setInterval(() => {
       nextSlide();
     }, 7000);
   }
 
   function stopAutoSlide() {
-    if (_heroSliderState.autoSlideTimer) {
-      clearInterval(_heroSliderState.autoSlideTimer);
-      _heroSliderState.autoSlideTimer = null;
-    }
+    if (autoSlideTimer) clearInterval(autoSlideTimer);
   }
 
   function restartAutoSlide() {
     startAutoSlide();
   }
 
-  if (!_heroSliderState.eventsBound) {
-    _heroSliderState.eventsBound = true;
+  slider.addEventListener('mouseenter', stopAutoSlide);
+  slider.addEventListener('mouseleave', startAutoSlide);
 
-    let startX = 0;
-    let isDragging = false;
-    let mouseStartX = 0;
-    let isMouseDown = false;
-
-    if (nextBtn) {
-      nextBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        nextSlide();
-      });
-    }
-
-    if (prevBtn) {
-      prevBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        prevSlide();
-      });
-    }
-
-    slider.addEventListener('touchstart', (e) => {
-      startX = e.touches[0].clientX;
-      isDragging = true;
-      stopAutoSlide();
-    }, { passive: true });
-
-    slider.addEventListener('touchend', (e) => {
-      if (!isDragging) return;
-      isDragging = false;
-      const endX = e.changedTouches[0].clientX;
-      const diff = startX - endX;
-      if (Math.abs(diff) > 40) {
-        if (diff > 0) nextSlide();
-        else prevSlide();
-      } else {
-        restartAutoSlide();
-      }
-    });
-
-    slider.addEventListener('mousedown', (e) => {
-      if (e.target.closest('button, a, input, select, textarea')) return;
-      isMouseDown = true;
-      mouseStartX = e.clientX;
-      stopAutoSlide();
-    });
-
-    window.addEventListener('mouseup', (e) => {
-      if (!isMouseDown) return;
-      isMouseDown = false;
-      const diff = mouseStartX - e.clientX;
-      if (Math.abs(diff) > 45) {
-        if (diff > 0) nextSlide();
-        else prevSlide();
-      } else {
-        restartAutoSlide();
-      }
-    });
-
-    window.addEventListener('keydown', (e) => {
-      if (window.scrollY < 550) {
-        if (e.key === 'ArrowRight') nextSlide();
-        else if (e.key === 'ArrowLeft') prevSlide();
-      }
-    });
-
-    slider.addEventListener('mouseenter', stopAutoSlide);
-    slider.addEventListener('mouseleave', startAutoSlide);
-  }
-
-  renderHeroSlides();
   startAutoSlide();
 }
 
@@ -2556,12 +2386,13 @@ function initDynamicCMSContent() {
   renderServices();
   renderStandards();
   renderTikTokFeed();
+  initHighlightsSection();
   renderWorkflow();
   renderServiceAreas();
 
   // Cross-tab/window real-time sync via storage event
   window.addEventListener('storage', (e) => {
-    if (e.key === 'rm_hero_slides' || e.key === 'rm_last_sync_timestamp') renderHeroSlides();
+    if (e.key === 'rm_company_highlights' || e.key === 'rm_last_sync_timestamp') renderHighlightsFeed();
     if (e.key === 'rm_tiktok_clips' || e.key === 'rm_why_us' || e.key === 'rm_last_sync_timestamp') renderTikTokFeed();
     if (e.key === 'rm_site_info' || e.key === 'rm_last_sync_timestamp') renderSiteInfo();
     if (e.key === 'rm_reviews' || e.key === 'rm_last_sync_timestamp') renderReviews();
@@ -2577,7 +2408,7 @@ function initDynamicCMSContent() {
 
   // In-page real-time sync event
   window.addEventListener('contentUpdated', () => {
-    renderHeroSlides();
+    renderHighlightsFeed();
     renderSiteInfo();
     renderReviews();
     renderServices();
@@ -2593,7 +2424,7 @@ function initDynamicCMSContent() {
   if (window.CloudSync && typeof window.CloudSync.onUpdate === 'function') {
     window.CloudSync.onUpdate(function (data) {
       const k = data && data.key;
-      if (!k || k === 'rm_hero_slides' || k === 'rm_last_sync_timestamp') renderHeroSlides();
+      if (!k || k === 'rm_company_highlights' || k === 'rm_last_sync_timestamp') renderHighlightsFeed();
       if (!k || k === 'rm_site_info' || k === 'rm_last_sync_timestamp') renderSiteInfo();
       if (!k || k === 'rm_reviews' || k === 'rm_last_sync_timestamp') renderReviews();
       if (!k || k === 'rm_services' || k === 'rm_last_sync_timestamp') renderServices();
@@ -3225,6 +3056,198 @@ function renderTikTokFeed() {
   });
 }
 
+/* ---------------------------------------------------------
+   3-Pillar Company Highlights Section (ส่งมอบบ้าน • รับประกันลูกค้า • บริการทางบริษัท)
+   --------------------------------------------------------- */
+const DEFAULT_COMPANY_HIGHLIGHTS = [
+  {
+    id: 'hl_01',
+    category: 'handover',
+    categoryLabel: 'ส่งมอบบ้าน',
+    title: 'ส่งมอบบ้านคุณภาพ ตรงตามแบบ 100%',
+    desc: 'ตรวจรับละเอียดทุกขั้นตอนโดยวิศวกรวิชาชีพ พร้อมส่งมอบกุญแจและเอกสารครบชุดให้ครอบครัวคุณอย่างอบอุ่น',
+    image: 'assets/images/house-mansion.jpg',
+    meta: 'ส่งมอบผลงานจริง • ระยอง & EEC'
+  },
+  {
+    id: 'hl_02',
+    category: 'warranty',
+    categoryLabel: 'รับประกันลูกค้า',
+    title: 'รับประกันโครงสร้างยาวนาน 20 ปี',
+    desc: 'อุ่นใจทุกการอยู่อาศัย ด้วยมาตรฐานวิศวกรรม กว. ดูแลหลังส่งมอบและเข้าตรวจเช็กแก้ไขอย่างรวดเร็ว',
+    image: 'assets/images/quality-engineer.jpg',
+    meta: 'รับประกันโครงสร้าง 20 ปี'
+  },
+  {
+    id: 'hl_03',
+    category: 'service',
+    categoryLabel: 'บริการทางบริษัท',
+    title: 'บริการครบวงจร ฟรีสำรวจ ยื่นกู้ ขออนุญาต',
+    desc: 'ดูแลตั้งแต่สำรวจที่ดิน ออกแบบ 3D ทำ BOQ จนถึงขออนุญาตก่อสร้างและยื่นสินเชื่อธนาคารครบจบในที่เดียว',
+    image: 'assets/images/luxury-interior.jpg',
+    meta: 'ดูแลครบ จบในที่เดียว'
+  }
+];
+
+let activeHighlightCategory = 'all';
+
+function getHighlightCatLabel(cat, customLabel) {
+  if (customLabel && String(customLabel).trim()) return String(customLabel).trim();
+  if (cat === 'handover') return 'ส่งมอบบ้าน';
+  if (cat === 'warranty') return 'รับประกันลูกค้า';
+  if (cat === 'service') return 'บริการทางบริษัท';
+  return '';
+}
+
+function getStoredHighlightsForWeb() {
+  try {
+    const raw = localStorage.getItem('rm_company_highlights');
+    if (raw === null) {
+      return DEFAULT_COMPANY_HIGHLIGHTS.map(h => ({ ...h }));
+    }
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed;
+  } catch (e) {
+    return DEFAULT_COMPANY_HIGHLIGHTS.map(h => ({ ...h }));
+  }
+}
+
+function createHighlightCardNode(item) {
+  const card = document.createElement('article');
+  card.className = 'highlight-card';
+  const catLabel = getHighlightCatLabel(item.category, item.categoryLabel);
+  const title = (item.title !== undefined && item.title !== null) ? String(item.title).trim() : '';
+  const desc = (item.desc !== undefined && item.desc !== null) ? String(item.desc).trim() : '';
+  const meta = (item.meta !== undefined && item.meta !== null) ? String(item.meta).trim() : '';
+  const imgSrc = (item.image !== undefined && item.image !== null) ? String(item.image).trim() : '';
+
+  card.innerHTML = `
+    <div class="highlight-card-header">
+      <div class="highlight-card-cat">${escapeHtml(catLabel || 'RMHome')}</div>
+      ${catLabel ? `<span class="highlight-card-pill">${escapeHtml(catLabel)}</span>` : ''}
+    </div>
+    ${imgSrc ? `
+      <div class="highlight-card-media">
+        <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(title || catLabel || 'RMHome')}" loading="lazy" onerror="this.style.display='none'">
+      </div>
+    ` : ''}
+    <div class="highlight-card-body">
+      ${title ? `<h4 class="highlight-card-title">${escapeHtml(title)}</h4>` : ''}
+      ${desc ? `<p class="highlight-card-desc">${escapeHtml(desc)}</p>` : ''}
+      <div class="highlight-card-footer">
+        <span class="highlight-card-meta">${escapeHtml(meta)}</span>
+        <span class="highlight-card-more">ดูรูป &amp; รายละเอียด ➔</span>
+      </div>
+    </div>
+  `;
+
+  card.addEventListener('click', () => openHighlightDetailModal(item));
+  return card;
+}
+
+function openHighlightDetailModal(item) {
+  const modal = document.getElementById('highlightDetailModal');
+  const content = document.getElementById('highlightDetailModalContent');
+  if (!modal || !content || !item) return;
+
+  const catLabel = getHighlightCatLabel(item.category, item.categoryLabel);
+  const title = (item.title !== undefined && item.title !== null) ? String(item.title).trim() : '';
+  const desc = (item.desc !== undefined && item.desc !== null) ? String(item.desc).trim() : '';
+  const meta = (item.meta !== undefined && item.meta !== null) ? String(item.meta).trim() : '';
+  const imgSrc = (item.image !== undefined && item.image !== null) ? String(item.image).trim() : '';
+
+  content.innerHTML = `
+    ${catLabel ? `<div style="margin-bottom:0.75rem;"><span class="gold-badge">${escapeHtml(catLabel)}</span></div>` : ''}
+    ${imgSrc ? `
+      <div style="width:100%; max-height:420px; border-radius:12px; overflow:hidden; margin-bottom:1.25rem; border:1px solid rgba(212,175,55,0.3); background:#0d0709;">
+        <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(title || catLabel)}" style="width:100%; max-height:420px; object-fit:contain; display:block; margin:0 auto;">
+      </div>
+    ` : ''}
+    ${title ? `<h3 style="font-size:1.35rem; font-weight:700; color:#ffffff; margin-bottom:0.65rem; line-height:1.35;">${escapeHtml(title)}</h3>` : ''}
+    ${desc ? `<p style="font-size:0.96rem; color:var(--text-muted); line-height:1.7; white-space:pre-line; margin-bottom:0.85rem;">${escapeHtml(desc)}</p>` : ''}
+    ${meta ? `<div style="font-size:0.84rem; color:var(--gold-text); font-weight:600; padding-top:0.75rem; border-top:1px solid rgba(255,255,255,0.1);">${escapeHtml(meta)}</div>` : ''}
+  `;
+
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function openAllHighlightsModal() {
+  const modal = document.getElementById('allHighlightsModal');
+  const grid = document.getElementById('allHighlightsModalGrid');
+  const countText = document.getElementById('allHighlightsModalCountText');
+  if (!modal || !grid) return;
+
+  const all = getStoredHighlightsForWeb();
+  const filtered = activeHighlightCategory === 'all'
+    ? all
+    : all.filter(item => item.category === activeHighlightCategory);
+
+  if (countText) {
+    countText.textContent = `(ทั้งหมด ${filtered.length} รายการ)`;
+  }
+
+  grid.innerHTML = '';
+  filtered.forEach(item => {
+    grid.appendChild(createHighlightCardNode(item));
+  });
+
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function renderHighlightsFeed() {
+  const container = document.getElementById('highlightsGridContainer');
+  if (!container) return;
+
+  const all = getStoredHighlightsForWeb();
+  const filtered = activeHighlightCategory === 'all'
+    ? all
+    : all.filter(item => item.category === activeHighlightCategory);
+
+  const badgeWrap = document.getElementById('highlightsCountBadgeWrap');
+  const moreCountText = document.getElementById('highlightsMoreCountText');
+  const toggleBtn = document.getElementById('btnToggleAllHighlights');
+
+  if (filtered.length > 3) {
+    if (badgeWrap) badgeWrap.style.display = 'block';
+    const remaining = filtered.length - 3;
+    if (moreCountText) {
+      moreCountText.textContent = `📸 มีอีก ${remaining} รายการ (คลิกเพื่อดูทั้งหมด ${filtered.length} รายการ ➔)`;
+    }
+  } else {
+    if (badgeWrap) badgeWrap.style.display = 'none';
+  }
+
+  if (toggleBtn && !toggleBtn._hasModalClick) {
+    toggleBtn._hasModalClick = true;
+    toggleBtn.addEventListener('click', () => openAllHighlightsModal());
+  }
+
+  container.innerHTML = '';
+  if (filtered.length === 0) return;
+
+  filtered.slice(0, 3).forEach(item => {
+    container.appendChild(createHighlightCardNode(item));
+  });
+}
+
+function initHighlightsSection() {
+  const filterBtns = document.querySelectorAll('#highlightsFilterBar .filter-btn');
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeHighlightCategory = btn.getAttribute('data-hl-cat') || 'all';
+      renderHighlightsFeed();
+    });
+  });
+
+  window.addEventListener('highlightsUpdated', () => renderHighlightsFeed());
+  renderHighlightsFeed();
+}
+
 function renderWorkflow() {
   const container = document.getElementById('workflowGridContainer');
   if (!container) return;
@@ -3512,7 +3535,7 @@ function renderServiceAreas() {
 // ==========================================================================
 (function initCloudRealtime() {
   function refreshAllUI() {
-    if (typeof renderHeroSlides === 'function') renderHeroSlides();
+    if (typeof renderHighlightsFeed === 'function') renderHighlightsFeed();
     if (typeof renderHouseGrid === 'function') renderHouseGrid();
     if (typeof renderReviews === 'function') renderReviews();
     if (typeof renderServices === 'function') renderServices();
@@ -3548,6 +3571,10 @@ function initAllCenterModals() {
   const closeReviewsBtn = document.getElementById('closeAllReviewsModalBtn');
   const allTikTokModal = document.getElementById('allTikTokModal');
   const closeTikTokBtn = document.getElementById('closeAllTikTokModalBtn');
+  const allHighlightsModal = document.getElementById('allHighlightsModal');
+  const closeHighlightsBtn = document.getElementById('closeAllHighlightsModalBtn');
+  const highlightDetailModal = document.getElementById('highlightDetailModal');
+  const closeHighlightDetailBtn = document.getElementById('closeHighlightDetailModalBtn');
   const btnOpenUserReviewFromAll = document.getElementById('btnOpenUserReviewFromAllModal');
 
   function closeAllHouses() {
@@ -3563,6 +3590,18 @@ function initAllCenterModals() {
   function closeAllTikTok() {
     if (allTikTokModal) allTikTokModal.classList.remove('open');
     document.body.style.overflow = '';
+  }
+
+  function closeAllHighlights() {
+    if (allHighlightsModal) allHighlightsModal.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function closeHighlightDetail() {
+    if (highlightDetailModal) highlightDetailModal.classList.remove('open');
+    if (!allHighlightsModal || !allHighlightsModal.classList.contains('open')) {
+      document.body.style.overflow = '';
+    }
   }
 
   if (closeHousesBtn) closeHousesBtn.addEventListener('click', closeAllHouses);
@@ -3586,6 +3625,20 @@ function initAllCenterModals() {
     });
   }
 
+  if (closeHighlightsBtn) closeHighlightsBtn.addEventListener('click', closeAllHighlights);
+  if (allHighlightsModal) {
+    allHighlightsModal.addEventListener('click', (e) => {
+      if (e.target === allHighlightsModal) closeAllHighlights();
+    });
+  }
+
+  if (closeHighlightDetailBtn) closeHighlightDetailBtn.addEventListener('click', closeHighlightDetail);
+  if (highlightDetailModal) {
+    highlightDetailModal.addEventListener('click', (e) => {
+      if (e.target === highlightDetailModal) closeHighlightDetail();
+    });
+  }
+
   if (btnOpenUserReviewFromAll) {
     btnOpenUserReviewFromAll.addEventListener('click', () => {
       closeAllReviews();
@@ -3600,6 +3653,8 @@ function initAllCenterModals() {
   // Global Escape key to close modals
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
+      closeHighlightDetail();
+      closeAllHighlights();
       closeAllHouses();
       closeAllReviews();
       closeAllTikTok();
