@@ -3166,7 +3166,7 @@ function openAllHighlightsModal() {
     if (items.length < 2) {
       track.classList.add('is-static');
     } else {
-      const durationSec = Math.max(16, items.length * 3.2);
+      const durationSec = Math.max(28, items.length * 6.5);
       track.style.setProperty('--handover-duration', `${durationSec}s`);
     }
 
@@ -3244,7 +3244,7 @@ function renderHighlightsFeed() {
   if (items.length < 2) {
     track.classList.add('is-static');
   } else {
-    const durationSec = Math.max(16, items.length * 3.0);
+    const durationSec = Math.max(28, items.length * 6.5);
     track.style.setProperty('--handover-duration', `${durationSec}s`);
   }
 
@@ -3464,6 +3464,17 @@ function renderSiteInfo() {
     applyHtml('secReviewsTitle', info.secReviewsTitle);
     applyHtml('secContactTitle', info.secContactTitle);
     applyText('secContactSubtitle', info.secContactSubtitle);
+
+    if (info.secHandoverBadge !== undefined) {
+      const handoverBadgeEl = document.getElementById('secHandoverBadge');
+      applyText('secHandoverBadge', info.secHandoverBadge, handoverBadgeEl ? handoverBadgeEl.closest('.section-tag') : null);
+    }
+    if (info.secHandoverTitle !== undefined) {
+      applyHtml('secHandoverTitle', info.secHandoverTitle);
+    }
+    if (info.secHandoverSubtitle !== undefined) {
+      applyText('secHandoverSubtitle', info.secHandoverSubtitle);
+    }
 
     // หมวด 4: ส่วนท้ายเว็บ & ลิขสิทธิ์
     applyText('siteFooterAbout', info.footerAbout);

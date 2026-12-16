@@ -3458,19 +3458,18 @@ textarea.form-control {
 .highlights-section {
   padding: 3.5rem 0;
   position: relative;
+  overflow: hidden;
   background: linear-gradient(180deg, #131c18 0%, #1b1e1d 50%, #1c1215 100%);
   border-top: 1px solid rgba(212, 175, 55, 0.18);
   border-bottom: 1px solid rgba(212, 175, 55, 0.18);
 }
 
-/* Main Section Continuous Left-Sliding Photo Showcase (รองรับ 50+ รูป เลื่อนลื่นไม่สะดุด) */
+/* Main Section Continuous Left-Sliding Photo Showcase (เต็มขอบจอซ้าย-ขวา รองรับ 50+ รูป เลื่อนช้าสมูท) */
 .handover-section-marquee-wrap {
   width: 100%;
   overflow: hidden;
-  padding: 0.5rem 0 0.85rem 0;
+  padding: 0.65rem 0 1rem 0;
   position: relative;
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%);
 }
 
 .handover-section-marquee-track {
@@ -3478,7 +3477,7 @@ textarea.form-control {
   align-items: center;
   width: max-content;
   will-change: transform;
-  animation: handoverSlideLeft var(--handover-duration, 30s) linear infinite;
+  animation: handoverSlideLeft var(--handover-duration, 55s) linear infinite;
 }
 
 .handover-section-marquee-wrap:hover .handover-section-marquee-track,
@@ -3494,9 +3493,9 @@ textarea.form-control {
 
 .highlight-photo-card {
   flex: 0 0 auto;
-  width: 340px;
-  height: 255px;
-  margin-right: 1.1rem;
+  width: 440px;
+  height: 320px;
+  margin-right: 1.25rem;
   background: #1c221f;
   border: 1.5px solid rgba(212, 175, 55, 0.34);
   border-radius: 14px;
@@ -3545,7 +3544,7 @@ textarea.form-control {
   align-items: center;
   width: max-content;
   will-change: transform;
-  animation: handoverSlideLeft var(--handover-duration, 24s) linear infinite;
+  animation: handoverSlideLeft var(--handover-duration, 55s) linear infinite;
 }
 
 .handover-popup-marquee-wrap:hover .handover-popup-marquee-track,
@@ -3569,9 +3568,9 @@ textarea.form-control {
 
 .handover-slide-photo-item {
   flex: 0 0 auto;
-  width: 340px;
-  height: 255px;
-  margin-right: 1rem;
+  width: 380px;
+  height: 285px;
+  margin-right: 1.1rem;
   border-radius: 12px;
   overflow: hidden;
   border: 1.5px solid rgba(212, 175, 55, 0.36);
@@ -3614,9 +3613,9 @@ textarea.form-control {
 @media (max-width: 992px) {
   .highlight-photo-card,
   .handover-slide-photo-item {
-    width: 260px;
-    height: 195px;
-    margin-right: 0.85rem;
+    width: 320px;
+    height: 235px;
+    margin-right: 0.95rem;
   }
 }
 
@@ -3626,9 +3625,9 @@ textarea.form-control {
   }
   .highlight-photo-card,
   .handover-slide-photo-item {
-    width: 220px !important;
-    height: 165px !important;
-    margin-right: 0.65rem !important;
+    width: 260px !important;
+    height: 195px !important;
+    margin-right: 0.75rem !important;
     border-radius: 10px !important;
   }
 }

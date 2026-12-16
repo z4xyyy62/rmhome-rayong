@@ -90,6 +90,9 @@ function refreshAllDashboardViews(skipActiveForms = false) {
     if (!isSectionBusy(skipActiveForms, '#adminHighlightsList') && typeof renderAdminHighlightsList === 'function') {
       renderAdminHighlightsList();
     }
+    if (!isSectionBusy(skipActiveForms, '#handoverHeadingForm') && typeof loadHandoverHeadingForm === 'function') {
+      loadHandoverHeadingForm();
+    }
     if (typeof renderTabAdminUsersList === 'function') renderTabAdminUsersList();
 
     if (!isSectionBusy(skipActiveForms, '#siteContentForm') && typeof loadSiteContentForm === 'function') loadSiteContentForm();
@@ -3329,11 +3332,64 @@ function saveHighlights(items) {
   }
 }
 
+const DEFAULT_HANDOVER_HEADINGS = {
+  secHandoverBadge: 'RMHOME HOUSE HANDOVER',
+  secHandoverTitle: 'ส่งมอบบ้าน <span class="text-gold-gradient">ลูกค้าจริง</span>',
+  secHandoverSubtitle: 'ภาพบรรยากาศจริงการส่งมอบบ้านคุณภาพให้เจ้าของบ้านทุกโครงการในระยองและภาคตะวันออก (คลิกที่รูปเพื่อดูแบบสไลด์)'
+};
+
+function loadHandoverHeadingForm() {
+  const info = getStoredSiteInfo();
+  const setVal = (id, key) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (info[key] !== undefined && info[key] !== null) {
+      el.value = info[key];
+    } else {
+      el.value = DEFAULT_HANDOVER_HEADINGS[key] || '';
+    }
+  };
+  setVal('editSecHandoverBadge', 'secHandoverBadge');
+  setVal('editSecHandoverTitle', 'secHandoverTitle');
+  setVal('editSecHandoverSubtitle', 'secHandoverSubtitle');
+}
+
 function initHighlightsCMS() {
   const form = document.getElementById('highlightAddForm');
+  const headingForm = document.getElementById('handoverHeadingForm');
   const btnUpload = document.getElementById('btnUploadNewHighlightImg');
   const fileInput = document.getElementById('newHighlightFileInput');
   const imgInput = document.getElementById('newHighlightImage');
+
+  if (headingForm) {
+    headingForm.querySelectorAll('input, textarea').forEach(el => {
+      el.addEventListener('input', () => {
+        headingForm.dataset.dirty = '1';
+      });
+    });
+
+    headingForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const info = getStoredSiteInfo();
+      const getVal = (id) => {
+        const el = document.getElementById(id);
+        return el ? el.value.trim() : '';
+      };
+      info.secHandoverBadge = getVal('editSecHandoverBadge');
+      info.secHandoverTitle = getVal('editSecHandoverTitle');
+      info.secHandoverSubtitle = getVal('editSecHandoverSubtitle');
+      saveSiteInfo(info);
+      headingForm.dataset.dirty = '0';
+
+      const feedback = document.getElementById('handoverHeadingFeedback');
+      if (feedback) {
+        feedback.style.display = 'inline';
+        setTimeout(() => { feedback.style.display = 'none'; }, 2500);
+      }
+    });
+
+    loadHandoverHeadingForm();
+  }
 
   if (btnUpload && fileInput) {
     btnUpload.addEventListener('click', () => fileInput.click());
@@ -3530,6 +3586,7 @@ function initSiteContentCMS() {
         return el ? el.value.trim() : fallback;
       };
 
+      const existingInfo = getStoredSiteInfo();
       const info = {
         // หมวด 1
         brandName: getVal('editBrandName'),
@@ -3579,6 +3636,10 @@ function initSiteContentCMS() {
         footerCopyright: getVal('editFooterCopyright')
       };
 
+      if (existingInfo.secHandoverBadge !== undefined) info.secHandoverBadge = existingInfo.secHandoverBadge;
+      if (existingInfo.secHandoverTitle !== undefined) info.secHandoverTitle = existingInfo.secHandoverTitle;
+      if (existingInfo.secHandoverSubtitle !== undefined) info.secHandoverSubtitle = existingInfo.secHandoverSubtitle;
+
       saveSiteInfo(info);
       form.dataset.dirty = '0';
 
@@ -3603,9 +3664,13 @@ function initSiteContentCMS() {
       if (!confirm('คุณต้องการล้างข้อความทั้งหมดในหน้านี้เป็นค่าว่าง (ปล่อยโล่ง) และบันทึกทันทีใช่หรือไม่?')) return;
       const emptyInfo = {};
       Object.keys(DEFAULT_SITE_INFO).forEach(k => { emptyInfo[k] = ''; });
+      emptyInfo.secHandoverBadge = '';
+      emptyInfo.secHandoverTitle = '';
+      emptyInfo.secHandoverSubtitle = '';
       form.querySelectorAll('input, textarea').forEach(el => { el.value = ''; });
       form.dataset.dirty = '0';
       saveSiteInfo(emptyInfo);
+      if (typeof loadHandoverHeadingForm === 'function') loadHandoverHeadingForm();
       alert('🧹 ล้างข้อความหน้าเว็บทั้งหมดเป็นค่าว่างเรียบร้อยแล้ว (ไม่มีคำเริ่มต้นกลับมา)');
     });
   }
