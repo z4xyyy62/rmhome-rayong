@@ -3470,6 +3470,10 @@ function renderSiteInfo() {
     applyText('secCalcSubtitle', info.secCalcSubtitle);
     applyHtml('secServicesTitle', info.secServicesTitle);
     applyText('secServicesSubtitle', info.secServicesSubtitle);
+    if (info.secStandardsBadge !== undefined) {
+      const stdBadgeEl = document.getElementById('secStandardsBadge');
+      applyText('secStandardsBadge', info.secStandardsBadge, stdBadgeEl ? stdBadgeEl.closest('.section-tag') : null);
+    }
     applyHtml('secStandardsTitle', info.secStandardsTitle);
     applyText('secStandardsSubtitle', info.secStandardsSubtitle);
     if (info.secWorkflowBadge !== undefined) {

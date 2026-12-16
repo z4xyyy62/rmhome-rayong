@@ -84,6 +84,9 @@ function refreshAllDashboardViews(skipActiveForms = false) {
     if (!isSectionBusy(skipActiveForms, '#standardsImageForm') && typeof loadStandardsImageForm === 'function') {
       loadStandardsImageForm();
     }
+    if (!isSectionBusy(skipActiveForms, '#standardsHeadingForm') && typeof loadStandardsHeadingForm === 'function') {
+      loadStandardsHeadingForm();
+    }
     if (!isSectionBusy(skipActiveForms, '#adminTikTokList') && typeof renderAdminTikTokList === 'function') {
       renderAdminTikTokList();
     }
@@ -2730,6 +2733,25 @@ function updateStandardsImagePreview(src) {
   preview.src = src || DEFAULT_STANDARDS_IMAGE;
 }
 
+function loadStandardsHeadingForm() {
+  const info = getStoredSiteInfo();
+  const badgeEl = document.getElementById('editStdSectionBadge');
+  const titleEl = document.getElementById('editStdSectionTitle');
+  const subEl = document.getElementById('editStdSectionSubtitle');
+
+  if (badgeEl) {
+    badgeEl.value = (info.secStandardsBadge !== undefined && info.secStandardsBadge !== null)
+      ? info.secStandardsBadge
+      : 'ENGINEERING EXCELLENCE';
+  }
+  if (titleEl) {
+    titleEl.value = (info.secStandardsTitle !== undefined && info.secStandardsTitle !== null) ? info.secStandardsTitle : '';
+  }
+  if (subEl) {
+    subEl.value = (info.secStandardsSubtitle !== undefined && info.secStandardsSubtitle !== null) ? info.secStandardsSubtitle : '';
+  }
+}
+
 function loadStandardsImageForm() {
   const info = getStoredSiteInfo();
   const input = document.getElementById('editSecStandardsImage');
@@ -2811,6 +2833,40 @@ function initStandardsCMS() {
       showImgFeedback('✅ บันทึกรูปภาพเรียบร้อยแล้ว!');
     });
     loadStandardsImageForm();
+  }
+
+  const headingForm = document.getElementById('standardsHeadingForm');
+  if (headingForm) {
+    headingForm.querySelectorAll('input, textarea').forEach(el => {
+      el.addEventListener('input', () => {
+        headingForm.dataset.dirty = '1';
+      });
+    });
+
+    headingForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const info = getStoredSiteInfo();
+      const getVal = (id) => {
+        const el = document.getElementById(id);
+        return el ? el.value.trim() : '';
+      };
+      info.secStandardsBadge = getVal('editStdSectionBadge');
+      info.secStandardsTitle = getVal('editStdSectionTitle');
+      info.secStandardsSubtitle = getVal('editStdSectionSubtitle');
+      saveSiteInfo(info);
+      headingForm.dataset.dirty = '0';
+      if (typeof loadSiteContentForm === 'function' && !isSectionBusy(true, '#siteContentForm')) {
+        loadSiteContentForm();
+      }
+
+      const feedback = document.getElementById('standardsHeadingFeedback');
+      if (feedback) {
+        feedback.style.display = 'inline';
+        setTimeout(() => { feedback.style.display = 'none'; }, 2500);
+      }
+    });
+
+    loadStandardsHeadingForm();
   }
 
   const form = document.getElementById('standardAddForm');
@@ -3789,11 +3845,13 @@ function initSiteContentCMS() {
       if (existingInfo.secHandoverTitle !== undefined) info.secHandoverTitle = existingInfo.secHandoverTitle;
       if (existingInfo.secHandoverSubtitle !== undefined) info.secHandoverSubtitle = existingInfo.secHandoverSubtitle;
       if (existingInfo.secStandardsImage !== undefined) info.secStandardsImage = existingInfo.secStandardsImage;
+      if (existingInfo.secStandardsBadge !== undefined) info.secStandardsBadge = existingInfo.secStandardsBadge;
       if (existingInfo.secWorkflowBadge !== undefined) info.secWorkflowBadge = existingInfo.secWorkflowBadge;
 
       saveSiteInfo(info);
       form.dataset.dirty = '0';
       if (typeof loadWorkflowHeadingForm === 'function') loadWorkflowHeadingForm();
+      if (typeof loadStandardsHeadingForm === 'function') loadStandardsHeadingForm();
 
       const feedback = document.getElementById('siteContentSaveFeedback');
       if (feedback) {
@@ -3819,6 +3877,7 @@ function initSiteContentCMS() {
       emptyInfo.secHandoverBadge = '';
       emptyInfo.secHandoverTitle = '';
       emptyInfo.secHandoverSubtitle = '';
+      emptyInfo.secStandardsBadge = '';
       emptyInfo.secWorkflowBadge = '';
       form.querySelectorAll('input, textarea').forEach(el => { el.value = ''; });
       form.dataset.dirty = '0';
@@ -3827,6 +3886,7 @@ function initSiteContentCMS() {
       saveSiteInfo(emptyInfo);
       if (typeof loadHandoverHeadingForm === 'function') loadHandoverHeadingForm();
       if (typeof loadWorkflowHeadingForm === 'function') loadWorkflowHeadingForm();
+      if (typeof loadStandardsHeadingForm === 'function') loadStandardsHeadingForm();
       alert('🧹 ล้างข้อความหน้าเว็บทั้งหมดเป็นค่าว่างเรียบร้อยแล้ว (ไม่มีคำเริ่มต้นกลับมา)');
     });
   }
