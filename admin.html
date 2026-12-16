@@ -816,6 +816,32 @@
           <span class="badge-trend green" id="standardsCountBadge" style="font-size:0.82rem;">4 รายการ</span>
         </div>
 
+        <!-- Form: แก้ไขรูปภาพประกอบส่วนมาตรฐานวิศวกรรม -->
+        <form id="standardsImageForm" style="margin-bottom:2rem; background:#f8fafc; padding:1.25rem 1.5rem; border-radius:12px; border:1px solid #e2e8f0;">
+          <h4 style="font-size:1.05rem; font-weight:700; color:#0f172a; margin-bottom:0.85rem;">🖼️ แก้ไขรูปภาพประกอบส่วนมาตรฐานวิศวกรรม</h4>
+          <div style="display:flex; gap:1.25rem; flex-wrap:wrap; align-items:center;">
+            <div style="width:190px; height:140px; border-radius:10px; overflow:hidden; border:1.5px solid #cbd5e1; background:#e2e8f0; flex-shrink:0;">
+              <img id="standardsImagePreview" src="assets/images/quality-engineer.jpg" alt="ตัวอย่างรูปมาตรฐานวิศวกรรม" style="width:100%; height:100%; object-fit:cover; display:block;">
+            </div>
+            <div style="flex:1; min-width:240px;">
+              <div style="display:flex; gap:0.65rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+                <button type="button" class="btn-green-submit" id="btnUploadStandardsImg" style="padding:0.55rem 1.15rem;">
+                  📷 อัปโหลดรูปใหม่จากเครื่อง
+                </button>
+                <button type="button" class="btn-upload-file" id="btnResetStandardsImage">
+                  🔄 ใช้รูปตั้งต้นเดิม
+                </button>
+                <input type="file" id="standardsImageFileInput" accept="image/*" style="display:none;">
+              </div>
+              <div class="input-with-button" style="max-width:560px; margin-bottom:0.6rem;">
+                <input type="text" id="editSecStandardsImage" class="form-control" placeholder="หรือวางลิงก์รูปภาพ (URL) แล้วกดบันทึก">
+                <button type="submit" class="btn-green-submit" id="btnSaveStandardsImage" style="padding:0.55rem 1.15rem;">💾 บันทึกรูปภาพ</button>
+              </div>
+              <span id="standardsImageFeedback" style="display:none; font-size:0.85rem; color:#15803d; font-weight:600;">✅ บันทึกรูปภาพเรียบร้อยแล้ว!</span>
+            </div>
+          </div>
+        </form>
+
         <!-- Form: เพิ่มมาตรฐานใหม่ -->
         <form id="standardAddForm" style="margin-bottom:2rem;">
           <h4 style="font-size:1.05rem; font-weight:700; color:#0f172a; margin-bottom:1rem;">+ เพิ่มมาตรฐานใหม่</h4>
@@ -1834,8 +1860,8 @@
     </div>
   </div>
 
-  <script src="js/cloud-sync.js?v=20261216v7"></script>
-  <script src="js/admin.js?v=20261216v7"></script>
+  <script src="js/cloud-sync.js?v=20261216v8"></script>
+  <script src="js/admin.js?v=20261216v8"></script>
 </body>
 </html>
 

@@ -81,6 +81,9 @@ function refreshAllDashboardViews(skipActiveForms = false) {
     if (!isSectionBusy(skipActiveForms, '#adminStandardsList') && typeof renderAdminStandardsList === 'function') {
       renderAdminStandardsList();
     }
+    if (!isSectionBusy(skipActiveForms, '#standardsImageForm') && typeof loadStandardsImageForm === 'function') {
+      loadStandardsImageForm();
+    }
     if (!isSectionBusy(skipActiveForms, '#adminTikTokList') && typeof renderAdminTikTokList === 'function') {
       renderAdminTikTokList();
     }
@@ -2716,7 +2719,97 @@ function saveStandards(items) {
   }
 }
 
+const DEFAULT_STANDARDS_IMAGE = 'assets/images/quality-engineer.jpg';
+
+function updateStandardsImagePreview(src) {
+  const preview = document.getElementById('standardsImagePreview');
+  if (!preview) return;
+  preview.src = src || DEFAULT_STANDARDS_IMAGE;
+}
+
+function loadStandardsImageForm() {
+  const info = getStoredSiteInfo();
+  const input = document.getElementById('editSecStandardsImage');
+  const currentImg = (info.secStandardsImage !== undefined && info.secStandardsImage !== null)
+    ? info.secStandardsImage
+    : DEFAULT_STANDARDS_IMAGE;
+  if (input) input.value = currentImg;
+  updateStandardsImagePreview(currentImg);
+}
+
 function initStandardsCMS() {
+  const imgForm = document.getElementById('standardsImageForm');
+  const btnUploadImg = document.getElementById('btnUploadStandardsImg');
+  const imgFileInput = document.getElementById('standardsImageFileInput');
+  const imgUrlInput = document.getElementById('editSecStandardsImage');
+  const btnResetImg = document.getElementById('btnResetStandardsImage');
+  const imgFeedback = document.getElementById('standardsImageFeedback');
+
+  const showImgFeedback = (msg) => {
+    if (!imgFeedback) return;
+    imgFeedback.textContent = msg || '✅ บันทึกรูปภาพเรียบร้อยแล้ว!';
+    imgFeedback.style.display = 'inline';
+    setTimeout(() => { imgFeedback.style.display = 'none'; }, 2500);
+  };
+
+  if (btnUploadImg && imgFileInput) {
+    btnUploadImg.addEventListener('click', () => imgFileInput.click());
+    imgFileInput.addEventListener('change', async (e) => {
+      const file = (e.target.files || [])[0];
+      if (!file) return;
+      const origText = btnUploadImg.textContent;
+      btnUploadImg.disabled = true;
+      btnUploadImg.textContent = '⏳ กำลังบีบอัดและบันทึก...';
+
+      const dataUrl = await compressImageFile(file, 960, 0.75, 140000);
+      if (dataUrl) {
+        if (imgUrlInput) imgUrlInput.value = dataUrl;
+        updateStandardsImagePreview(dataUrl);
+        const info = getStoredSiteInfo();
+        info.secStandardsImage = dataUrl;
+        saveSiteInfo(info);
+        if (imgForm) imgForm.dataset.dirty = '0';
+        showImgFeedback('✅ อัปโหลดและบันทึกรูปภาพเรียบร้อยแล้ว!');
+      }
+      imgFileInput.value = '';
+      btnUploadImg.disabled = false;
+      btnUploadImg.textContent = origText;
+    });
+  }
+
+  if (imgUrlInput) {
+    imgUrlInput.addEventListener('input', () => {
+      if (imgForm) imgForm.dataset.dirty = '1';
+      updateStandardsImagePreview(imgUrlInput.value.trim());
+    });
+  }
+
+  if (btnResetImg) {
+    btnResetImg.addEventListener('click', () => {
+      if (imgUrlInput) imgUrlInput.value = DEFAULT_STANDARDS_IMAGE;
+      updateStandardsImagePreview(DEFAULT_STANDARDS_IMAGE);
+      const info = getStoredSiteInfo();
+      info.secStandardsImage = DEFAULT_STANDARDS_IMAGE;
+      saveSiteInfo(info);
+      if (imgForm) imgForm.dataset.dirty = '0';
+      showImgFeedback('🔄 คืนค่ารูปภาพตั้งต้นเรียบร้อยแล้ว!');
+    });
+  }
+
+  if (imgForm) {
+    imgForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = imgUrlInput ? imgUrlInput.value.trim() : '';
+      const info = getStoredSiteInfo();
+      info.secStandardsImage = val;
+      saveSiteInfo(info);
+      imgForm.dataset.dirty = '0';
+      updateStandardsImagePreview(val);
+      showImgFeedback('✅ บันทึกรูปภาพเรียบร้อยแล้ว!');
+    });
+    loadStandardsImageForm();
+  }
+
   const form = document.getElementById('standardAddForm');
   if (form) {
     form.addEventListener('submit', (e) => {
@@ -3639,6 +3732,7 @@ function initSiteContentCMS() {
       if (existingInfo.secHandoverBadge !== undefined) info.secHandoverBadge = existingInfo.secHandoverBadge;
       if (existingInfo.secHandoverTitle !== undefined) info.secHandoverTitle = existingInfo.secHandoverTitle;
       if (existingInfo.secHandoverSubtitle !== undefined) info.secHandoverSubtitle = existingInfo.secHandoverSubtitle;
+      if (existingInfo.secStandardsImage !== undefined) info.secStandardsImage = existingInfo.secStandardsImage;
 
       saveSiteInfo(info);
       form.dataset.dirty = '0';
@@ -3669,6 +3763,8 @@ function initSiteContentCMS() {
       emptyInfo.secHandoverSubtitle = '';
       form.querySelectorAll('input, textarea').forEach(el => { el.value = ''; });
       form.dataset.dirty = '0';
+      const currentInfo = getStoredSiteInfo();
+      if (currentInfo && currentInfo.secStandardsImage !== undefined) emptyInfo.secStandardsImage = currentInfo.secStandardsImage;
       saveSiteInfo(emptyInfo);
       if (typeof loadHandoverHeadingForm === 'function') loadHandoverHeadingForm();
       alert('🧹 ล้างข้อความหน้าเว็บทั้งหมดเป็นค่าว่างเรียบร้อยแล้ว (ไม่มีคำเริ่มต้นกลับมา)');

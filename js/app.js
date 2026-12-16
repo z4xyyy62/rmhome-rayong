@@ -2861,6 +2861,10 @@ function renderStandards() {
   }
 
   container.innerHTML = '';
+  const halfRows = Math.max(1, Math.ceil(standards.length / 2));
+  container.style.setProperty('--std-rows', String(halfRows));
+  container.style.gridTemplateColumns = standards.length <= 1 ? '1fr' : '';
+
   standards.forEach(std => {
     const li = document.createElement('li');
     li.className = 'check-item';
@@ -3474,6 +3478,25 @@ function renderSiteInfo() {
     }
     if (info.secHandoverSubtitle !== undefined) {
       applyText('secHandoverSubtitle', info.secHandoverSubtitle);
+    }
+
+    const stdImgEl = document.getElementById('standardsHeroImage');
+    const stdImgBox = stdImgEl ? stdImgEl.closest('.standards-img-container') : null;
+    const stdRow = stdImgBox ? stdImgBox.closest('.standards-row') : null;
+    if (info.secStandardsImage !== undefined) {
+      const stdImgVal = cleanStr(info.secStandardsImage);
+      if (stdImgEl && stdImgVal) {
+        stdImgEl.src = stdImgVal;
+        if (stdImgBox) stdImgBox.style.display = '';
+        if (stdRow) stdRow.classList.remove('no-standards-image');
+      } else {
+        if (stdImgBox) stdImgBox.style.display = 'none';
+        if (stdRow) stdRow.classList.add('no-standards-image');
+      }
+    } else {
+      if (stdImgEl) stdImgEl.src = 'assets/images/quality-engineer.jpg';
+      if (stdImgBox) stdImgBox.style.display = '';
+      if (stdRow) stdRow.classList.remove('no-standards-image');
     }
 
     // หมวด 4: ส่วนท้ายเว็บ & ลิขสิทธิ์
