@@ -3288,6 +3288,16 @@ function renderWorkflow() {
   }
 
   container.innerHTML = '';
+  const n = workflow.length;
+  let wfCols = 3;
+  if (n <= 1) wfCols = 1;
+  else if (n === 2 || n === 4) wfCols = 2;
+  else if (n === 3 || n === 5 || n === 6 || n === 9) wfCols = 3;
+  else wfCols = 4;
+
+  container.style.setProperty('--wf-cols', String(wfCols));
+  container.setAttribute('data-wf-cols', String(wfCols));
+
   workflow.forEach((wf, idx) => {
     const card = document.createElement('div');
     card.className = 'step-card';
@@ -3462,6 +3472,10 @@ function renderSiteInfo() {
     applyText('secServicesSubtitle', info.secServicesSubtitle);
     applyHtml('secStandardsTitle', info.secStandardsTitle);
     applyText('secStandardsSubtitle', info.secStandardsSubtitle);
+    if (info.secWorkflowBadge !== undefined) {
+      const wfBadgeEl = document.getElementById('secWorkflowBadge');
+      applyText('secWorkflowBadge', info.secWorkflowBadge, wfBadgeEl ? wfBadgeEl.closest('.section-tag') : null);
+    }
     applyHtml('secWorkflowTitle', info.secWorkflowTitle);
     applyText('secWorkflowSubtitle', info.secWorkflowSubtitle);
     applyText('secAreasTitle', info.secAreasTitle);

@@ -90,6 +90,9 @@ function refreshAllDashboardViews(skipActiveForms = false) {
     if (!isSectionBusy(skipActiveForms, '#adminWorkflowList') && typeof renderAdminWorkflowList === 'function') {
       renderAdminWorkflowList();
     }
+    if (!isSectionBusy(skipActiveForms, '#workflowHeadingForm') && typeof loadWorkflowHeadingForm === 'function') {
+      loadWorkflowHeadingForm();
+    }
     if (!isSectionBusy(skipActiveForms, '#adminHighlightsList') && typeof renderAdminHighlightsList === 'function') {
       renderAdminHighlightsList();
     }
@@ -3271,7 +3274,60 @@ function saveWorkflow(items) {
   }
 }
 
+function loadWorkflowHeadingForm() {
+  const info = getStoredSiteInfo();
+  const badgeEl = document.getElementById('editWfSectionBadge');
+  const titleEl = document.getElementById('editWfSectionTitle');
+  const subEl = document.getElementById('editWfSectionSubtitle');
+
+  if (badgeEl) {
+    badgeEl.value = (info.secWorkflowBadge !== undefined && info.secWorkflowBadge !== null)
+      ? info.secWorkflowBadge
+      : 'HOW IT WORKS';
+  }
+  if (titleEl) {
+    titleEl.value = (info.secWorkflowTitle !== undefined && info.secWorkflowTitle !== null) ? info.secWorkflowTitle : '';
+  }
+  if (subEl) {
+    subEl.value = (info.secWorkflowSubtitle !== undefined && info.secWorkflowSubtitle !== null) ? info.secWorkflowSubtitle : '';
+  }
+}
+
 function initWorkflowCMS() {
+  const headingForm = document.getElementById('workflowHeadingForm');
+  if (headingForm) {
+    headingForm.querySelectorAll('input, textarea').forEach(el => {
+      el.addEventListener('input', () => {
+        headingForm.dataset.dirty = '1';
+      });
+    });
+
+    headingForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const info = getStoredSiteInfo();
+      const getVal = (id) => {
+        const el = document.getElementById(id);
+        return el ? el.value.trim() : '';
+      };
+      info.secWorkflowBadge = getVal('editWfSectionBadge');
+      info.secWorkflowTitle = getVal('editWfSectionTitle');
+      info.secWorkflowSubtitle = getVal('editWfSectionSubtitle');
+      saveSiteInfo(info);
+      headingForm.dataset.dirty = '0';
+      if (typeof loadSiteContentForm === 'function' && !isSectionBusy(true, '#siteContentForm')) {
+        loadSiteContentForm();
+      }
+
+      const feedback = document.getElementById('workflowHeadingFeedback');
+      if (feedback) {
+        feedback.style.display = 'inline';
+        setTimeout(() => { feedback.style.display = 'none'; }, 2500);
+      }
+    });
+
+    loadWorkflowHeadingForm();
+  }
+
   const form = document.getElementById('workflowAddForm');
   if (form) {
     form.addEventListener('submit', (e) => {
@@ -3733,9 +3789,11 @@ function initSiteContentCMS() {
       if (existingInfo.secHandoverTitle !== undefined) info.secHandoverTitle = existingInfo.secHandoverTitle;
       if (existingInfo.secHandoverSubtitle !== undefined) info.secHandoverSubtitle = existingInfo.secHandoverSubtitle;
       if (existingInfo.secStandardsImage !== undefined) info.secStandardsImage = existingInfo.secStandardsImage;
+      if (existingInfo.secWorkflowBadge !== undefined) info.secWorkflowBadge = existingInfo.secWorkflowBadge;
 
       saveSiteInfo(info);
       form.dataset.dirty = '0';
+      if (typeof loadWorkflowHeadingForm === 'function') loadWorkflowHeadingForm();
 
       const feedback = document.getElementById('siteContentSaveFeedback');
       if (feedback) {
@@ -3761,12 +3819,14 @@ function initSiteContentCMS() {
       emptyInfo.secHandoverBadge = '';
       emptyInfo.secHandoverTitle = '';
       emptyInfo.secHandoverSubtitle = '';
+      emptyInfo.secWorkflowBadge = '';
       form.querySelectorAll('input, textarea').forEach(el => { el.value = ''; });
       form.dataset.dirty = '0';
       const currentInfo = getStoredSiteInfo();
       if (currentInfo && currentInfo.secStandardsImage !== undefined) emptyInfo.secStandardsImage = currentInfo.secStandardsImage;
       saveSiteInfo(emptyInfo);
       if (typeof loadHandoverHeadingForm === 'function') loadHandoverHeadingForm();
+      if (typeof loadWorkflowHeadingForm === 'function') loadWorkflowHeadingForm();
       alert('🧹 ล้างข้อความหน้าเว็บทั้งหมดเป็นค่าว่างเรียบร้อยแล้ว (ไม่มีคำเริ่มต้นกลับมา)');
     });
   }

@@ -1990,18 +1990,26 @@ button, input, select, textarea {
 }
 
 .workflow-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 1.25rem;
 }
 
 .step-card {
+  flex: 0 1 calc((100% - (var(--wf-cols, 3) - 1) * 1.25rem) / var(--wf-cols, 3));
+  min-width: 0;
   background: rgba(45, 10, 16, 0.75);
   border: 1px solid rgba(212, 175, 55, 0.18);
   border-radius: 12px;
   padding: 1.35rem 1.25rem;
   position: relative;
   transition: var(--transition-smooth);
+}
+
+.workflow-grid[data-wf-cols="1"] .step-card {
+  flex: 0 1 560px;
+  max-width: 100%;
 }
 
 .step-card:hover {
@@ -3048,8 +3056,15 @@ textarea.form-control {
     grid-template-columns: 1fr;
     gap: 2.25rem;
   }
-  .why-grid, .workflow-grid, .reviews-grid {
+  .why-grid, .reviews-grid {
     grid-template-columns: repeat(2, 1fr);
+  }
+  .workflow-grid .step-card {
+    flex: 0 1 calc((100% - 1.25rem) / 2);
+  }
+  .workflow-grid[data-wf-cols="1"] .step-card {
+    flex: 0 1 100%;
+    max-width: 560px;
   }
   .contact-box-grid {
     grid-template-columns: 1fr;
@@ -3110,8 +3125,11 @@ textarea.form-control {
   .stat-item:nth-child(2)::after {
     display: none;
   }
-  .house-grid, .why-grid, .workflow-grid, .reviews-grid, .services-grid {
+  .house-grid, .why-grid, .reviews-grid, .services-grid {
     grid-template-columns: 1fr;
+  }
+  .workflow-grid .step-card {
+    flex: 0 1 100%;
   }
   .form-row {
     grid-template-columns: 1fr;
@@ -4456,16 +4474,22 @@ textarea.form-control {
     padding: 1.75rem 0 !important;
   }
   .workflow-grid {
-    display: grid !important;
-    grid-template-columns: repeat(2, 1fr) !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
     gap: 0.5rem !important;
   }
   .step-card {
+    flex: 0 1 calc((100% - 0.5rem) / 2) !important;
     padding: 0.65rem 0.6rem !important;
     border-radius: 8px !important;
     display: flex !important;
     flex-direction: column !important;
     min-height: 0 !important;
+  }
+  .workflow-grid[data-wf-cols="1"] .step-card {
+    flex: 0 1 100% !important;
+    max-width: 100% !important;
   }
   .step-number {
     font-size: 1.15rem !important;
