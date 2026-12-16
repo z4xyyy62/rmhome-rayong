@@ -1970,10 +1970,9 @@ button, input, select, textarea {
    Section: 6-Step Construction Workflow
    ========================================================================== */
 
-/* Alternating Green / Red below #highlights */
 .workflow-section {
   padding: 3.5rem 0;
-  background: var(--bg-festive-green);
+  background: var(--bg-festive-red);
 }
 
 .workflow-grid {
@@ -2031,7 +2030,7 @@ button, input, select, textarea {
 
 .areas-section {
   padding: 3.5rem 0;
-  background: var(--bg-festive-red);
+  background: var(--bg-festive-green);
 }
 
 .areas-wrap {
@@ -2109,7 +2108,7 @@ button, input, select, textarea {
 
 .reviews-section {
   padding: 3.5rem 0;
-  background: var(--bg-festive-green);
+  background: var(--bg-festive-red);
 }
 
 .reviews-section-header {
@@ -2410,7 +2409,7 @@ button, input, select, textarea {
 
 .contact-section {
   padding: 3.5rem 0;
-  background: var(--bg-festive-red);
+  background: var(--bg-festive-green);
   position: relative;
 }
 
@@ -2595,7 +2594,7 @@ textarea.form-control {
    ========================================================================== */
 
 .site-footer {
-  background: var(--bg-festive-green);
+  background: var(--bg-festive-red);
   border-top: 1px solid rgba(212, 175, 55, 0.25);
   padding: 3rem 0;
   color: var(--text-muted);
@@ -3459,7 +3458,9 @@ textarea.form-control {
 .highlights-section {
   padding: 3.5rem 0;
   position: relative;
-  background: var(--bg-festive-red);
+  background: linear-gradient(180deg, #131c18 0%, #1b1e1d 50%, #1c1215 100%);
+  border-top: 1px solid rgba(212, 175, 55, 0.18);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.18);
 }
 
 .highlights-grid {
@@ -3469,8 +3470,8 @@ textarea.form-control {
 }
 
 .highlight-photo-card {
-  background: var(--bg-festive-red-card);
-  border: 1px solid rgba(212, 175, 55, 0.3);
+  background: #1c221f;
+  border: 1px solid rgba(212, 175, 55, 0.32);
   border-radius: 14px;
   overflow: hidden;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
