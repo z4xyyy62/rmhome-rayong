@@ -1260,7 +1260,7 @@ async function savePortfolio(items) {
   }
 }
 
-function compressImageFile(file, maxDim = 900, quality = 0.72) {
+function compressImageFile(file, maxDim = 900, quality = 0.72, maxChars = 180000) {
   return new Promise((resolve) => {
     if (!file) return resolve('');
     if (file.type === 'image/svg+xml') {
@@ -1292,14 +1292,17 @@ function compressImageFile(file, maxDim = 900, quality = 0.72) {
         ctx.fillRect(0, 0, w, h);
         ctx.drawImage(img, 0, 0, w, h);
         let result = canvas.toDataURL('image/jpeg', quality);
-        if (result.length > 180000) {
+        if (result.length > maxChars) {
           const smallCanvas = document.createElement('canvas');
-          const factor = 680 / Math.max(w, h);
+          const targetMax = maxChars <= 70000 ? 540 : 680;
+          const factor = Math.min(1, targetMax / Math.max(w, h));
           smallCanvas.width = Math.max(1, Math.round(w * factor));
           smallCanvas.height = Math.max(1, Math.round(h * factor));
           const sCtx = smallCanvas.getContext('2d');
+          sCtx.fillStyle = '#ffffff';
+          sCtx.fillRect(0, 0, smallCanvas.width, smallCanvas.height);
           sCtx.drawImage(canvas, 0, 0, smallCanvas.width, smallCanvas.height);
-          result = smallCanvas.toDataURL('image/jpeg', 0.62);
+          result = smallCanvas.toDataURL('image/jpeg', maxChars <= 70000 ? 0.56 : 0.62);
         }
         resolve(result);
       };
@@ -3345,7 +3348,7 @@ function initHighlightsCMS() {
       const list = getStoredHighlights();
       let addedCount = 0;
       for (const file of files) {
-        const dataUrl = await compressImageFile(file, 1000, 0.76);
+        const dataUrl = await compressImageFile(file, 720, 0.64, 65000);
         if (dataUrl) {
           list.unshift({
             id: 'hl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),

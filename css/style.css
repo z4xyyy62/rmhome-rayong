@@ -3463,28 +3463,58 @@ textarea.form-control {
   border-bottom: 1px solid rgba(212, 175, 55, 0.18);
 }
 
-.highlights-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.25rem;
+/* Main Section Continuous Left-Sliding Photo Showcase (รองรับ 50+ รูป เลื่อนลื่นไม่สะดุด) */
+.handover-section-marquee-wrap {
+  width: 100%;
+  overflow: hidden;
+  padding: 0.5rem 0 0.85rem 0;
+  position: relative;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%);
+}
+
+.handover-section-marquee-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  will-change: transform;
+  animation: handoverSlideLeft var(--handover-duration, 30s) linear infinite;
+}
+
+.handover-section-marquee-wrap:hover .handover-section-marquee-track,
+.handover-section-marquee-track.is-paused {
+  animation-play-state: paused;
+}
+
+.handover-section-marquee-track.is-static {
+  animation: none !important;
+  margin: 0 auto;
+  justify-content: center;
 }
 
 .highlight-photo-card {
+  flex: 0 0 auto;
+  width: 340px;
+  height: 255px;
+  margin-right: 1.1rem;
   background: #1c221f;
-  border: 1px solid rgba(212, 175, 55, 0.32);
+  border: 1.5px solid rgba(212, 175, 55, 0.34);
   border-radius: 14px;
   overflow: hidden;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
   transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
   cursor: pointer;
   position: relative;
-  aspect-ratio: 4 / 3;
+}
+
+.handover-section-marquee-track.is-static .highlight-photo-card:last-child {
+  margin-right: 0;
 }
 
 .highlight-photo-card:hover {
-  transform: translateY(-4px);
+  transform: translateY(-4px) scale(1.015);
   border-color: var(--gold-matte);
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.48);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
 }
 
 .highlight-photo-card img {
@@ -3513,9 +3543,8 @@ textarea.form-control {
 .handover-popup-marquee-track {
   display: flex;
   align-items: center;
-  gap: 1rem;
   width: max-content;
-  padding: 0 0.75rem;
+  will-change: transform;
   animation: handoverSlideLeft var(--handover-duration, 24s) linear infinite;
 }
 
@@ -3531,10 +3560,10 @@ textarea.form-control {
 
 @keyframes handoverSlideLeft {
   0% {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
   100% {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
@@ -3542,12 +3571,17 @@ textarea.form-control {
   flex: 0 0 auto;
   width: 340px;
   height: 255px;
+  margin-right: 1rem;
   border-radius: 12px;
   overflow: hidden;
   border: 1.5px solid rgba(212, 175, 55, 0.36);
   background: #14080b;
   cursor: pointer;
   transition: transform 0.22s ease, border-color 0.22s ease;
+}
+
+.handover-popup-marquee-track.is-static .handover-slide-photo-item:last-child {
+  margin-right: 0;
 }
 
 .handover-slide-photo-item:hover {
@@ -3569,14 +3603,20 @@ textarea.form-control {
   margin-top: 1rem;
 }
 
+.handover-lightbox-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.85rem;
+}
+
 @media (max-width: 992px) {
-  .highlights-grid {
-    grid-template-columns: repeat(3, 1fr) !important;
-    gap: 0.75rem !important;
-  }
+  .highlight-photo-card,
   .handover-slide-photo-item {
     width: 260px;
     height: 195px;
+    margin-right: 0.85rem;
   }
 }
 
@@ -3584,16 +3624,12 @@ textarea.form-control {
   .highlights-section {
     padding: 1.75rem 0 !important;
   }
-  .highlights-grid {
-    grid-template-columns: repeat(3, 1fr) !important;
-    gap: 0.45rem !important;
-  }
-  .highlight-photo-card {
-    border-radius: 8px !important;
-  }
+  .highlight-photo-card,
   .handover-slide-photo-item {
-    width: 210px;
-    height: 160px;
+    width: 220px !important;
+    height: 165px !important;
+    margin-right: 0.65rem !important;
+    border-radius: 10px !important;
   }
 }
 

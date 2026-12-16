@@ -86,7 +86,7 @@
   <link rel="apple-touch-icon" href="assets/images/rm-logo.jpg">
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="css/style.css?v=20261216v5">
+  <link rel="stylesheet" href="css/style.css?v=20261216v6">
 </head>
 
 <body>
@@ -916,16 +916,24 @@
         ภาพบรรยากาศจริงการส่งมอบบ้านคุณภาพให้เจ้าของบ้านทุกโครงการในระยองและภาคตะวันออก (คลิกที่รูปเพื่อดูแบบสไลด์)
       </p>
 
-      <div id="highlightsCountBadgeWrap" class="reviews-badge-wrap" style="display:none; text-align:center; margin-bottom:1.35rem;">
-        <button type="button" id="btnToggleAllHighlights" class="reviews-more-pill"
-          title="คลิกเพื่อเปิดดูสไลด์รูปส่งมอบบ้านทั้งหมด">
-          <span class="pill-sparkle">📸</span>
-          <span id="highlightsMoreCountText">ดูรูปส่งมอบบ้านทั้งหมดแบบสไลด์ (คลิกเปิดป๊อบอัพ ➔)</span>
-        </button>
+      <div id="highlightsCountBadgeWrap" class="reviews-badge-wrap" style="display:none; text-align:center; margin-bottom:1.25rem;">
+        <div style="display:inline-flex; align-items:center; justify-content:center; gap:0.65rem; flex-wrap:wrap;">
+          <button type="button" id="btnToggleAllHighlights" class="reviews-more-pill"
+            title="คลิกเพื่อเปิดดูป๊อบอัพสไลด์รูปส่งมอบบ้านทั้งหมด">
+            <span class="pill-sparkle">📸</span>
+            <span id="highlightsMoreCountText">ดูรูปส่งมอบบ้านทั้งหมดแบบสไลด์ ➔</span>
+          </button>
+          <button type="button" id="btnToggleSectionHandoverSlide" class="reviews-more-pill"
+            title="หยุดหรือเล่นสไลด์รูปภาพ">
+            ⏸ หยุดเลื่อนชั่วคราว
+          </button>
+        </div>
       </div>
 
-      <div class="highlights-grid" id="highlightsGridContainer">
-        <!-- Dynamically rendered by js/app.js & Real-time Sync with Admin Dashboard -->
+      <div class="handover-section-marquee-wrap" id="handoverSectionMarqueeWrap">
+        <div class="handover-section-marquee-track" id="highlightsGridContainer">
+          <!-- Dynamically rendered by js/app.js & Real-time Sync with Admin Dashboard -->
+        </div>
       </div>
     </div>
   </section>
@@ -1728,8 +1736,8 @@
   </div>
 
   <!-- Javascript -->
-  <script src="js/cloud-sync.js?v=20261216v4"></script>
-  <script src="js/app.js?v=20261216v4"></script>
+  <script src="js/cloud-sync.js?v=20261216v6"></script>
+  <script src="js/app.js?v=20261216v6"></script>
 </body>
 
 </html>

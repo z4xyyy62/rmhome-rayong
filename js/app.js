@@ -3057,7 +3057,7 @@ function renderTikTokFeed() {
 }
 
 /* ---------------------------------------------------------
-   House Handover Photos Section (ส่งมอบบ้านลูกค้าจริง + ป๊อบอัพสไลด์เลื่อนซ้าย)
+   House Handover Photos Section (ส่งมอบบ้านลูกค้าจริง + สไลด์เลื่อนซ้ายต่อเนื่องรองรับ 50+ รูป)
    --------------------------------------------------------- */
 const DEFAULT_COMPANY_HIGHLIGHTS = [
   { id: 'hl_01', category: 'handover', image: 'assets/images/house-mansion.jpg' },
@@ -3065,6 +3065,8 @@ const DEFAULT_COMPANY_HIGHLIGHTS = [
   { id: 'hl_03', category: 'handover', image: 'assets/images/house-tropical.jpg' },
   { id: 'hl_04', category: 'handover', image: 'assets/images/luxury-interior.jpg' }
 ];
+
+let _activeLightboxIndex = 0;
 
 function getStoredHighlightsForWeb() {
   try {
@@ -3080,28 +3082,64 @@ function getStoredHighlightsForWeb() {
   }
 }
 
-function createHighlightCardNode(item) {
+function createHighlightCardNode(item, originalIdx) {
   const card = document.createElement('article');
   card.className = 'highlight-photo-card';
   const imgSrc = String(item.image || '').trim();
 
-  card.innerHTML = `<img src="${escapeHtml(imgSrc)}" alt="ส่งมอบบ้าน RMHome" loading="lazy" onerror="this.style.display='none'">`;
-  card.addEventListener('click', () => openAllHighlightsModal());
+  card.innerHTML = `<img src="${escapeHtml(imgSrc)}" alt="ส่งมอบบ้าน RMHome" decoding="async" onerror="this.style.display='none'">`;
+  card.addEventListener('click', () => openHighlightDetailModal(originalIdx));
   return card;
 }
 
-function openHighlightDetailModal(item) {
-  const modal = document.getElementById('highlightDetailModal');
+function renderHighlightLightboxImage() {
   const content = document.getElementById('highlightDetailModalContent');
-  if (!modal || !content || !item) return;
+  if (!content) return;
 
+  const items = getStoredHighlightsForWeb();
+  if (items.length === 0) return;
+
+  if (_activeLightboxIndex < 0) _activeLightboxIndex = items.length - 1;
+  if (_activeLightboxIndex >= items.length) _activeLightboxIndex = 0;
+
+  const item = items[_activeLightboxIndex];
   const imgSrc = String(item.image || '').trim();
-  content.innerHTML = imgSrc
-    ? `<div style="width:100%; max-height:78vh; border-radius:12px; overflow:hidden; background:#0d0709;">
-         <img src="${escapeHtml(imgSrc)}" alt="ส่งมอบบ้าน RMHome" style="width:100%; max-height:78vh; object-fit:contain; display:block; margin:0 auto;">
-       </div>`
-    : '';
+  const hasMultiple = items.length > 1;
 
+  content.innerHTML = `
+    <div style="width:100%; max-height:74vh; border-radius:12px; overflow:hidden; background:#0d0709;">
+      <img src="${escapeHtml(imgSrc)}" alt="ส่งมอบบ้าน RMHome รูปที่ ${_activeLightboxIndex + 1}" style="width:100%; max-height:74vh; object-fit:contain; display:block; margin:0 auto;">
+    </div>
+    <div class="handover-lightbox-nav">
+      ${hasMultiple ? `<button type="button" class="btn btn-outline-gold" id="btnPrevHandoverPhoto" style="padding:0.45rem 1rem; font-size:0.84rem;">◀ รูปก่อนหน้า</button>` : '<span></span>'}
+      <span style="font-size:0.86rem; color:var(--gold-text); font-weight:600;">รูปส่งมอบบ้านที่ ${_activeLightboxIndex + 1} / ${items.length}</span>
+      ${hasMultiple ? `<button type="button" class="btn btn-gold" id="btnNextHandoverPhoto" style="padding:0.45rem 1rem; font-size:0.84rem;">รูปถัดไป ▶</button>` : '<span></span>'}
+    </div>
+  `;
+
+  const prevBtn = document.getElementById('btnPrevHandoverPhoto');
+  const nextBtn = document.getElementById('btnNextHandoverPhoto');
+  if (prevBtn) prevBtn.onclick = () => { _activeLightboxIndex--; renderHighlightLightboxImage(); };
+  if (nextBtn) nextBtn.onclick = () => { _activeLightboxIndex++; renderHighlightLightboxImage(); };
+}
+
+function openHighlightDetailModal(indexOrItem = 0) {
+  const modal = document.getElementById('highlightDetailModal');
+  if (!modal) return;
+
+  const items = getStoredHighlightsForWeb();
+  if (items.length === 0) return;
+
+  if (typeof indexOrItem === 'number') {
+    _activeLightboxIndex = indexOrItem;
+  } else if (indexOrItem && indexOrItem.id) {
+    const found = items.findIndex(x => x.id === indexOrItem.id);
+    _activeLightboxIndex = found >= 0 ? found : 0;
+  } else {
+    _activeLightboxIndex = 0;
+  }
+
+  renderHighlightLightboxImage();
   modal.classList.add('open');
   document.body.style.overflow = 'hidden';
 }
@@ -3128,15 +3166,16 @@ function openAllHighlightsModal() {
     if (items.length < 2) {
       track.classList.add('is-static');
     } else {
-      const durationSec = Math.max(14, items.length * 4.5);
+      const durationSec = Math.max(16, items.length * 3.2);
       track.style.setProperty('--handover-duration', `${durationSec}s`);
     }
 
-    renderItems.forEach(item => {
+    renderItems.forEach((item, i) => {
+      const realIdx = i % items.length;
       const slideItem = document.createElement('div');
       slideItem.className = 'handover-slide-photo-item';
-      slideItem.innerHTML = `<img src="${escapeHtml(String(item.image || '').trim())}" alt="ส่งมอบบ้าน RMHome" loading="lazy">`;
-      slideItem.addEventListener('click', () => openHighlightDetailModal(item));
+      slideItem.innerHTML = `<img src="${escapeHtml(String(item.image || '').trim())}" alt="ส่งมอบบ้าน RMHome" decoding="async">`;
+      slideItem.addEventListener('click', () => openHighlightDetailModal(realIdx));
       track.appendChild(slideItem);
     });
   }
@@ -3158,18 +3197,19 @@ function openAllHighlightsModal() {
 }
 
 function renderHighlightsFeed() {
-  const container = document.getElementById('highlightsGridContainer');
-  if (!container) return;
+  const track = document.getElementById('highlightsGridContainer');
+  if (!track) return;
 
   const items = getStoredHighlightsForWeb();
   const badgeWrap = document.getElementById('highlightsCountBadgeWrap');
   const moreCountText = document.getElementById('highlightsMoreCountText');
   const toggleBtn = document.getElementById('btnToggleAllHighlights');
+  const toggleSectionSlideBtn = document.getElementById('btnToggleSectionHandoverSlide');
 
   if (items.length > 0) {
     if (badgeWrap) badgeWrap.style.display = 'block';
     if (moreCountText) {
-      moreCountText.textContent = `📸 เปิดดูสไลด์รูปส่งมอบบ้านทั้งหมด (${items.length} รูป) ➔`;
+      moreCountText.textContent = `📸 เปิดป๊อบอัพสไลด์ทั้งหมด (${items.length} รูป) ➔`;
     }
   } else {
     if (badgeWrap) badgeWrap.style.display = 'none';
@@ -3180,11 +3220,37 @@ function renderHighlightsFeed() {
     toggleBtn.addEventListener('click', () => openAllHighlightsModal());
   }
 
-  container.innerHTML = '';
-  if (items.length === 0) return;
+  if (toggleSectionSlideBtn) {
+    toggleSectionSlideBtn.style.display = items.length >= 2 ? '' : 'none';
+    if (!toggleSectionSlideBtn._boundClick) {
+      toggleSectionSlideBtn._boundClick = true;
+      toggleSectionSlideBtn.addEventListener('click', () => {
+        const paused = track.classList.toggle('is-paused');
+        toggleSectionSlideBtn.textContent = paused ? '▶ เลื่อนต่ออัตโนมัติ' : '⏸ หยุดเลื่อนชั่วคราว';
+      });
+    }
+  }
 
-  items.slice(0, 3).forEach(item => {
-    container.appendChild(createHighlightCardNode(item));
+  track.innerHTML = '';
+  track.classList.remove('is-paused', 'is-static');
+
+  if (items.length === 0) {
+    track.classList.add('is-static');
+    return;
+  }
+
+  // ใช้ CSS Marquee เลื่อนซ้ายต่อเนื่องสำหรับทุกรูป (รองรับ 50+ รูป) โดยทำสำเนา 1 ชุดให้วนลูปไร้รอยต่อ
+  const renderItems = items.length >= 2 ? [...items, ...items] : items;
+  if (items.length < 2) {
+    track.classList.add('is-static');
+  } else {
+    const durationSec = Math.max(16, items.length * 3.0);
+    track.style.setProperty('--handover-duration', `${durationSec}s`);
+  }
+
+  renderItems.forEach((item, i) => {
+    const realIdx = i % items.length;
+    track.appendChild(createHighlightCardNode(item, realIdx));
   });
 }
 
@@ -3595,7 +3661,7 @@ function initAllCenterModals() {
     });
   }
 
-  // Global Escape key to close modals
+  // Global Escape & Arrow navigation for handover lightbox
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       closeHighlightDetail();
@@ -3603,6 +3669,14 @@ function initAllCenterModals() {
       closeAllHouses();
       closeAllReviews();
       closeAllTikTok();
+    } else if (highlightDetailModal && highlightDetailModal.classList.contains('open')) {
+      if (e.key === 'ArrowLeft') {
+        _activeLightboxIndex--;
+        renderHighlightLightboxImage();
+      } else if (e.key === 'ArrowRight') {
+        _activeLightboxIndex++;
+        renderHighlightLightboxImage();
+      }
     }
   });
 }
