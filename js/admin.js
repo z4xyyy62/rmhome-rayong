@@ -19,28 +19,82 @@ const DEFAULT_LEADS = [];
 
 let currentFilter = 'all';
 
+function bindSafeCardPersistence(card, selector, saveFn) {
+  let blurTimer = null;
+  const inputs = card.querySelectorAll('input, textarea, select');
+  inputs.forEach(inp => {
+    inp.addEventListener('input', () => {
+      card.dataset.dirty = '1';
+    });
+    inp.addEventListener('change', () => {
+      card.dataset.dirty = '1';
+    });
+    inp.addEventListener('blur', () => {
+      if (blurTimer) clearTimeout(blurTimer);
+      blurTimer = setTimeout(() => {
+        if (!card.isConnected || card.dataset.deleting === '1') return;
+        const active = document.activeElement;
+        if (active && active.closest && active.closest('.btn-trash-item')) return;
+        if (card.dataset.dirty === '1') {
+          saveFn(true);
+          card.dataset.dirty = '0';
+        }
+      }, 150);
+    });
+  });
+
+  const trashBtn = card.querySelector('.btn-trash-item');
+  if (trashBtn) {
+    trashBtn.addEventListener('mousedown', () => {
+      card.dataset.deleting = '1';
+      if (blurTimer) clearTimeout(blurTimer);
+    });
+  }
+}
+
+function isSectionBusy(skipActiveForms, selector) {
+  if (!skipActiveForms) return false;
+  const activeEl = document.activeElement;
+  if (activeEl && activeEl.closest && activeEl.closest(selector)) return true;
+  const container = document.querySelector(selector);
+  if (!container) return false;
+  if (container.dataset && container.dataset.dirty === '1') return true;
+  if (container.querySelector && container.querySelector('[data-dirty="1"]')) return true;
+  return false;
+}
+
 function refreshAllDashboardViews(skipActiveForms = false) {
   try {
     _cachedPortfolioItems = null;
     if (typeof renderMetrics === 'function') renderMetrics();
     if (typeof renderLeadsList === 'function') renderLeadsList();
-    if (typeof renderAdminPortfolioList === 'function') renderAdminPortfolioList();
+    if (!isSectionBusy(skipActiveForms, '#adminPortfolioList') && typeof renderAdminPortfolioList === 'function') {
+      renderAdminPortfolioList();
+    }
     if (typeof renderLeadsTabList === 'function') renderLeadsTabList();
-    if (typeof renderAdminReviewsList === 'function') renderAdminReviewsList();
-    if (typeof renderAdminServicesList === 'function') renderAdminServicesList();
-    if (typeof renderAdminStandardsList === 'function') renderAdminStandardsList();
-    if (typeof renderAdminTikTokList === 'function') renderAdminTikTokList();
-    if (typeof renderAdminWorkflowList === 'function') renderAdminWorkflowList();
+    if (!isSectionBusy(skipActiveForms, '#adminReviewsList') && typeof renderAdminReviewsList === 'function') {
+      renderAdminReviewsList();
+    }
+    if (!isSectionBusy(skipActiveForms, '#adminServicesList') && typeof renderAdminServicesList === 'function') {
+      renderAdminServicesList();
+    }
+    if (!isSectionBusy(skipActiveForms, '#adminStandardsList') && typeof renderAdminStandardsList === 'function') {
+      renderAdminStandardsList();
+    }
+    if (!isSectionBusy(skipActiveForms, '#adminTikTokList') && typeof renderAdminTikTokList === 'function') {
+      renderAdminTikTokList();
+    }
+    if (!isSectionBusy(skipActiveForms, '#adminWorkflowList') && typeof renderAdminWorkflowList === 'function') {
+      renderAdminWorkflowList();
+    }
+    if (!isSectionBusy(skipActiveForms, '#adminHeroSlidesList') && typeof renderAdminHeroSlidesList === 'function') {
+      renderAdminHeroSlidesList();
+    }
     if (typeof renderTabAdminUsersList === 'function') renderTabAdminUsersList();
 
-    const activeEl = document.activeElement;
-    const isEditingSiteForm = skipActiveForms && activeEl && activeEl.closest && activeEl.closest('#siteContentForm');
-    const isEditingCalcForm = skipActiveForms && activeEl && activeEl.closest && activeEl.closest('#calculatorSettingsForm');
-    const isEditingAreasForm = skipActiveForms && activeEl && activeEl.closest && activeEl.closest('#areasSettingsForm');
-
-    if (!isEditingSiteForm && typeof loadSiteContentForm === 'function') loadSiteContentForm();
-    if (!isEditingCalcForm && typeof loadCalculatorSettingsForm === 'function') loadCalculatorSettingsForm();
-    if (!isEditingAreasForm && typeof loadAreasSettingsForm === 'function') loadAreasSettingsForm();
+    if (!isSectionBusy(skipActiveForms, '#siteContentForm') && typeof loadSiteContentForm === 'function') loadSiteContentForm();
+    if (!isSectionBusy(skipActiveForms, '#calculatorSettingsForm') && typeof loadCalculatorSettingsForm === 'function') loadCalculatorSettingsForm();
+    if (!isSectionBusy(skipActiveForms, '#areasSettingsForm') && typeof loadAreasSettingsForm === 'function') loadAreasSettingsForm();
   } catch (err) {}
 }
 
@@ -525,6 +579,7 @@ function initDashboard() {
   initStandardsCMS();
   initTikTokCMS();
   initWorkflowCMS();
+  initHeroSlidesCMS();
   initSiteContentCMS();
   initCalculatorCMS();
   initAreasCMS();
@@ -1936,6 +1991,7 @@ function switchAdminTab(tabName) {
   else if (tabName === 'standards') targetTabId = 'tabStandards';
   else if (tabName === 'tiktok' || tabName === 'why-us') targetTabId = 'tabTikTok';
   else if (tabName === 'workflow') targetTabId = 'tabWorkflow';
+  else if (tabName === 'hero-slides') targetTabId = 'tabHeroSlides';
   else if (tabName === 'site-content') targetTabId = 'tabSiteContent';
   else if (tabName === 'calculator') targetTabId = 'tabCalculator';
   else if (tabName === 'areas') targetTabId = 'tabAreas';
@@ -1970,6 +2026,7 @@ function switchAdminTab(tabName) {
   else if (targetTabId === 'tabStandards') renderAdminStandardsList();
   else if (targetTabId === 'tabTikTok') renderAdminTikTokList();
   else if (targetTabId === 'tabWorkflow') renderAdminWorkflowList();
+  else if (targetTabId === 'tabHeroSlides') renderAdminHeroSlidesList();
   else if (targetTabId === 'tabSiteContent') loadSiteContentForm();
   else if (targetTabId === 'tabCalculator') loadCalculatorSettingsForm();
   else if (targetTabId === 'tabAreas') loadAreasSettingsForm();
@@ -2401,20 +2458,20 @@ function renderAdminReviewsList() {
     if (btnSave) {
       btnSave.onclick = () => {
         saveSingleReviewFromCard(card, rev.id);
+        card.dataset.dirty = '0';
       };
     }
 
-    const inputs = card.querySelectorAll('input, textarea');
-    inputs.forEach(inp => {
-      inp.onblur = () => {
-        saveSingleReviewFromCard(card, rev.id, true);
-      };
+    bindSafeCardPersistence(card, null, (isAuto) => {
+      saveSingleReviewFromCard(card, rev.id, isAuto);
     });
 
     const btnDel = card.querySelector('.btn-del-review');
     if (btnDel) {
       btnDel.onclick = () => {
         if (confirm(`คุณต้องการลบรีวิวของ "${rev.name}" ใช่หรือไม่?\n\n(รีวิวจะหายไปจากหน้าเว็บทันทีแบบเรียลไทม์)`)) {
+          card.dataset.deleting = '1';
+          card.dataset.dirty = '0';
           let list = getStoredReviews().filter(r => r.id !== rev.id);
           saveReviews(list);
           renderAdminReviewsList();
@@ -2485,7 +2542,7 @@ function initServicesCMS() {
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const title = document.getElementById('newServiceTitle').value.trim();
-      const tag = document.getElementById('newServiceTag').value.trim() || 'ฟรี';
+      const tag = document.getElementById('newServiceTag').value.trim();
       const desc = document.getElementById('newServiceDesc').value.trim();
 
       const newSrv = {
@@ -2517,6 +2574,11 @@ function renderAdminServicesList() {
   if (!container) return;
 
   container.innerHTML = '';
+  if (services.length === 0) {
+    container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:2rem; color:#64748b; background:#f8fafc; border:1.5px dashed #cbd5e1; border-radius:12px;">ยังไม่มีรายการบริการในระบบ (หน้าเว็บจะซ่อนส่วนนี้อัตโนมัติ)</div>`;
+    return;
+  }
+
   services.forEach((srv, idx) => {
     const card = document.createElement('div');
     card.className = 'cms-item-card';
@@ -2529,15 +2591,15 @@ function renderAdminServicesList() {
       <div class="form-grid-2col" style="margin-bottom:0.75rem;">
         <div class="form-group">
           <label class="form-label">ชื่อบริการ</label>
-          <input type="text" class="form-control edit-srv-title" value="${escapeHtml(srv.title)}">
+          <input type="text" class="form-control edit-srv-title" value="${escapeHtml(srv.title || '')}">
         </div>
         <div class="form-group">
           <label class="form-label">ป้ายกำกับ</label>
-          <input type="text" class="form-control edit-srv-tag" value="${escapeHtml(srv.freeTag || 'ฟรี')}">
+          <input type="text" class="form-control edit-srv-tag" value="${escapeHtml(srv.freeTag !== undefined && srv.freeTag !== null ? srv.freeTag : '')}" placeholder="(เว้นว่างเพื่อซ่อนป้าย)">
         </div>
         <div class="form-group full-width">
           <label class="form-label">รายละเอียดบริการ</label>
-          <textarea class="form-control edit-srv-desc" rows="2">${escapeHtml(srv.desc)}</textarea>
+          <textarea class="form-control edit-srv-desc" rows="2">${escapeHtml(srv.desc || '')}</textarea>
         </div>
       </div>
       <div class="review-bottom-actions">
@@ -2550,18 +2612,22 @@ function renderAdminServicesList() {
 
     const btnSave = card.querySelector('.btn-save-srv');
     if (btnSave) {
-      btnSave.onclick = () => saveSingleService(card, srv.id);
+      btnSave.onclick = () => {
+        saveSingleService(card, srv.id);
+        card.dataset.dirty = '0';
+      };
     }
 
-    const inputs = card.querySelectorAll('input, textarea');
-    inputs.forEach(inp => {
-      inp.onblur = () => saveSingleService(card, srv.id, true);
+    bindSafeCardPersistence(card, null, (isAuto) => {
+      saveSingleService(card, srv.id, isAuto);
     });
 
     const btnDel = card.querySelector('.btn-del-srv');
     if (btnDel) {
       btnDel.onclick = () => {
         if (confirm(`คุณต้องการลบบริการ "${srv.title}" ใช่หรือไม่?`)) {
+          card.dataset.deleting = '1';
+          card.dataset.dirty = '0';
           let list = getStoredServices().filter(s => s.id !== srv.id);
           saveServices(list);
           renderAdminServicesList();
@@ -2680,6 +2746,11 @@ function renderAdminStandardsList() {
   if (!container) return;
 
   container.innerHTML = '';
+  if (standards.length === 0) {
+    container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:2rem; color:#64748b; background:#f8fafc; border:1.5px dashed #cbd5e1; border-radius:12px;">ยังไม่มีรายการมาตรฐานวิศวกรรมในระบบ</div>`;
+    return;
+  }
+
   standards.forEach((std, idx) => {
     const card = document.createElement('div');
     card.className = 'cms-item-card';
@@ -2692,11 +2763,11 @@ function renderAdminStandardsList() {
       <div class="form-grid-2col" style="margin-bottom:0.75rem;">
         <div class="form-group full-width">
           <label class="form-label">หัวข้อมาตรฐาน</label>
-          <input type="text" class="form-control edit-std-title" value="${escapeHtml(std.title)}">
+          <input type="text" class="form-control edit-std-title" value="${escapeHtml(std.title || '')}">
         </div>
         <div class="form-group full-width">
           <label class="form-label">รายละเอียดและเกณฑ์ QC</label>
-          <textarea class="form-control edit-std-desc" rows="2">${escapeHtml(std.desc)}</textarea>
+          <textarea class="form-control edit-std-desc" rows="2">${escapeHtml(std.desc || '')}</textarea>
         </div>
       </div>
       <div class="review-bottom-actions">
@@ -2709,18 +2780,22 @@ function renderAdminStandardsList() {
 
     const btnSave = card.querySelector('.btn-save-std');
     if (btnSave) {
-      btnSave.onclick = () => saveSingleStandard(card, std.id);
+      btnSave.onclick = () => {
+        saveSingleStandard(card, std.id);
+        card.dataset.dirty = '0';
+      };
     }
 
-    const inputs = card.querySelectorAll('input, textarea');
-    inputs.forEach(inp => {
-      inp.onblur = () => saveSingleStandard(card, std.id, true);
+    bindSafeCardPersistence(card, null, (isAuto) => {
+      saveSingleStandard(card, std.id, isAuto);
     });
 
     const btnDel = card.querySelector('.btn-del-std');
     if (btnDel) {
       btnDel.onclick = () => {
         if (confirm(`คุณต้องการลบมาตรฐาน "${std.title}" ใช่หรือไม่?`)) {
+          card.dataset.deleting = '1';
+          card.dataset.dirty = '0';
           let list = getStoredStandards().filter(s => s.id !== std.id);
           saveStandards(list);
           renderAdminStandardsList();
@@ -2837,8 +2912,8 @@ function initTikTokCMS() {
 
       const rawUrl = urlInput ? urlInput.value.trim() : '';
       const title = titleInput ? titleInput.value.trim() : '';
-      const tag = (tagInput && tagInput.value.trim()) ? tagInput.value.trim() : 'คลิปผลงานจริง';
-      const author = (authorInput && authorInput.value.trim()) ? authorInput.value.trim() : '@rm.home.design.co';
+      const tag = tagInput ? tagInput.value.trim() : '';
+      const author = authorInput ? authorInput.value.trim() : '';
 
       if (!rawUrl) {
         alert('กรุณากรอกลิงก์คลิป TikTok');
@@ -2866,7 +2941,6 @@ function initTikTokCMS() {
       saveTikTokClips(list);
 
       form.reset();
-      if (authorInput) authorInput.value = '@rm.home.design.co';
       renderAdminTikTokList();
       alert(`✅ เพิ่มคลิป TikTok "${title}" เรียบร้อยแล้ว! อัปเดตขึ้นหน้าแรกแบบ Real-time ทันที`);
     });
@@ -2918,9 +2992,7 @@ function renderAdminTikTokList() {
       <div style="background:#092518; color:#fff; padding:0.75rem 1rem; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(212,175,55,0.2);">
         <div style="display:flex; align-items:center; gap:0.5rem;">
           <span style="font-size:0.85rem; font-weight:700; color:#d4af37;">คลิปที่ ${idx + 1}</span>
-          <span style="background:rgba(34,211,238,0.15); color:#22d3ee; font-size:0.72rem; padding:0.15rem 0.5rem; border-radius:10px; border:1px solid rgba(34,211,238,0.3);">
-            ${escapeHtml(clip.tag || 'คลิปผลงาน')}
-          </span>
+          ${clip.tag ? `<span style="background:rgba(212,175,55,0.16); color:#f1d77e; font-size:0.72rem; padding:0.15rem 0.5rem; border-radius:10px; border:1px solid rgba(212,175,55,0.35);">${escapeHtml(clip.tag)}</span>` : ''}
         </div>
         <button type="button" class="btn-trash-item btn-del-tiktok" data-id="${clip.id}" title="ลบคลิปนี้ออกจากหน้าเว็บ" style="background:#ef4444; color:#fff; border:none; padding:0.25rem 0.6rem; border-radius:6px; cursor:pointer; font-size:0.78rem; font-weight:600;">
           🗑️ ลบคลิป
@@ -2932,7 +3004,7 @@ function renderAdminTikTokList() {
           <div style="width:100%; height:260px; background:#000; border-radius:8px; overflow:hidden; position:relative;">
             <iframe 
               src="${previewSrc}" 
-              title="${escapeHtml(clip.title)}" 
+              title="${escapeHtml(clip.title || '')}" 
               loading="lazy" 
               style="width:100%; height:100%; border:none;" 
               allowfullscreen>
@@ -2946,17 +3018,17 @@ function renderAdminTikTokList() {
 
         <div class="form-group" style="margin:0;">
           <label class="form-label" style="font-size:0.8rem; margin-bottom:0.25rem;">ชื่อคลิป / แคปชัน</label>
-          <input type="text" class="form-control edit-tiktok-title" value="${escapeHtml(clip.title)}" style="font-size:0.88rem;">
+          <input type="text" class="form-control edit-tiktok-title" value="${escapeHtml(clip.title || '')}" style="font-size:0.88rem;">
         </div>
 
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem;">
           <div class="form-group" style="margin:0;">
             <label class="form-label" style="font-size:0.78rem; margin-bottom:0.25rem;">แท็ก / หมวดหมู่</label>
-            <input type="text" class="form-control edit-tiktok-tag" value="${escapeHtml(clip.tag || '')}" style="font-size:0.82rem;">
+            <input type="text" class="form-control edit-tiktok-tag" value="${escapeHtml(clip.tag !== undefined && clip.tag !== null ? clip.tag : '')}" style="font-size:0.82rem;">
           </div>
           <div class="form-group" style="margin:0;">
             <label class="form-label" style="font-size:0.78rem; margin-bottom:0.25rem;">เครดิตผู้ลง</label>
-            <input type="text" class="form-control edit-tiktok-author" value="${escapeHtml(clip.author || '@rm.home.design.co')}" style="font-size:0.82rem;">
+            <input type="text" class="form-control edit-tiktok-author" value="${escapeHtml(clip.author !== undefined && clip.author !== null ? clip.author : '')}" style="font-size:0.82rem;">
           </div>
         </div>
 
@@ -2981,18 +3053,22 @@ function renderAdminTikTokList() {
 
     const btnSave = card.querySelector('.btn-save-tiktok');
     if (btnSave) {
-      btnSave.onclick = () => saveSingleTikTokClip(card, clip.id);
+      btnSave.onclick = () => {
+        saveSingleTikTokClip(card, clip.id);
+        card.dataset.dirty = '0';
+      };
     }
 
-    const inputs = card.querySelectorAll('input');
-    inputs.forEach(inp => {
-      inp.onblur = () => saveSingleTikTokClip(card, clip.id, true);
+    bindSafeCardPersistence(card, null, (isAuto) => {
+      saveSingleTikTokClip(card, clip.id, isAuto);
     });
 
     const btnDel = card.querySelector('.btn-del-tiktok');
     if (btnDel) {
       btnDel.onclick = () => {
         if (confirm(`คุณต้องการลบคลิป TikTok "${clip.title}" ใช่หรือไม่?\n(ระบบจะลบออกจากหน้าแรกของเว็บทันทีแบบ Real-time)`)) {
+          card.dataset.deleting = '1';
+          card.dataset.dirty = '0';
           let list = getStoredTikTokClips().filter(item => item.id !== clip.id);
           saveTikTokClips(list);
           renderAdminTikTokList();
@@ -3097,6 +3173,26 @@ function saveWorkflow(items) {
 }
 
 function initWorkflowCMS() {
+  const form = document.getElementById('workflowAddForm');
+  if (form) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const stepInput = document.getElementById('newWorkflowStep');
+      const titleInput = document.getElementById('newWorkflowTitle');
+      const descInput = document.getElementById('newWorkflowDesc');
+      const list = getStoredWorkflow();
+      const step = stepInput && stepInput.value.trim() ? stepInput.value.trim() : String(list.length + 1).padStart(2, '0');
+      const title = titleInput ? titleInput.value.trim() : '';
+      const desc = descInput ? descInput.value.trim() : '';
+      if (!title) return;
+
+      list.push({ id: 'wf_' + Date.now(), step, title, desc });
+      saveWorkflow(list);
+      form.reset();
+      renderAdminWorkflowList();
+      alert(`✅ เพิ่มขั้นตอน "${title}" เรียบร้อยแล้ว!`);
+    });
+  }
   renderAdminWorkflowList();
 }
 
@@ -3109,26 +3205,32 @@ function renderAdminWorkflowList() {
   if (!container) return;
 
   container.innerHTML = '';
+  if (workflow.length === 0) {
+    container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:2rem; color:#64748b; background:#f8fafc; border:1.5px dashed #cbd5e1; border-radius:12px;">ยังไม่มีขั้นตอนการทำงานในระบบ</div>`;
+    return;
+  }
+
   workflow.forEach((wf, idx) => {
     const card = document.createElement('div');
     card.className = 'cms-item-card';
 
     card.innerHTML = `
       <div class="cms-item-header">
-        <span class="cms-item-header-title">📋 ขั้นตอนที่ ${escapeHtml(wf.step || (idx + 1).toString())}</span>
+        <span class="cms-item-header-title">📋 ขั้นตอนที่ ${escapeHtml(wf.step !== undefined ? wf.step : (idx + 1).toString())}</span>
+        <button type="button" class="btn-trash-item btn-del-wf" data-id="${wf.id}" title="ลบขั้นตอนนี้">🗑️</button>
       </div>
       <div class="form-grid-2col" style="margin-bottom:0.75rem;">
         <div class="form-group">
           <label class="form-label">หมายเลขสเต็ป</label>
-          <input type="text" class="form-control edit-wf-step" value="${escapeHtml(wf.step || (idx + 1).toString())}">
+          <input type="text" class="form-control edit-wf-step" value="${escapeHtml(wf.step !== undefined ? wf.step : (idx + 1).toString())}">
         </div>
         <div class="form-group">
           <label class="form-label">ชื่อขั้นตอน</label>
-          <input type="text" class="form-control edit-wf-title" value="${escapeHtml(wf.title)}">
+          <input type="text" class="form-control edit-wf-title" value="${escapeHtml(wf.title || '')}">
         </div>
         <div class="form-group full-width">
           <label class="form-label">รายละเอียดขั้นตอน</label>
-          <textarea class="form-control edit-wf-desc" rows="2">${escapeHtml(wf.desc)}</textarea>
+          <textarea class="form-control edit-wf-desc" rows="2">${escapeHtml(wf.desc || '')}</textarea>
         </div>
       </div>
       <div class="review-bottom-actions">
@@ -3141,13 +3243,28 @@ function renderAdminWorkflowList() {
 
     const btnSave = card.querySelector('.btn-save-wf');
     if (btnSave) {
-      btnSave.onclick = () => saveSingleWorkflow(card, wf.id);
+      btnSave.onclick = () => {
+        saveSingleWorkflow(card, wf.id);
+        card.dataset.dirty = '0';
+      };
     }
 
-    const inputs = card.querySelectorAll('input, textarea');
-    inputs.forEach(inp => {
-      inp.onblur = () => saveSingleWorkflow(card, wf.id, true);
+    bindSafeCardPersistence(card, null, (isAuto) => {
+      saveSingleWorkflow(card, wf.id, isAuto);
     });
+
+    const btnDel = card.querySelector('.btn-del-wf');
+    if (btnDel) {
+      btnDel.onclick = () => {
+        if (confirm(`คุณต้องการลบขั้นตอน "${wf.title}" ใช่หรือไม่?`)) {
+          card.dataset.deleting = '1';
+          card.dataset.dirty = '0';
+          const list = getStoredWorkflow().filter(w => w.id !== wf.id);
+          saveWorkflow(list);
+          renderAdminWorkflowList();
+        }
+      };
+    }
 
     container.appendChild(card);
   });
@@ -3169,6 +3286,327 @@ function saveSingleWorkflow(card, wfId, isAutoSave = false) {
 
   saveWorkflow(list);
 
+  if (statusSpan) {
+    statusSpan.textContent = isAutoSave ? 'บันทึกอัตโนมัติแล้ว ✓' : 'บันทึกสำเร็จ ✅';
+    setTimeout(() => { statusSpan.textContent = ''; }, 2000);
+  }
+}
+
+/* ==========================================================================
+   11.5 Hero Banner Slides CMS (หน้าสไลด์: ส่งมอบบ้าน / รับประกันลูกค้า / บริการทางบริษัท)
+   ========================================================================== */
+const DEFAULT_HERO_SLIDES = [
+  {
+    id: 'slide_01',
+    tag: 'ส่งมอบบ้าน',
+    title: 'ส่งมอบบ้านคุณภาพ ตรงตามแบบ 100%',
+    description: 'ตรวจรับละเอียดโดยวิศวกรวิชาชีพ พร้อมส่งมอบกุญแจและเอกสารครบชุดให้ครอบครัวคุณ',
+    buttonText: 'ชมผลงานส่งมอบจริง',
+    buttonUrl: '#models',
+    image: 'assets/images/hero-winter-villa.jpg',
+    displayMode: 'hero'
+  },
+  {
+    id: 'slide_02',
+    tag: 'รับประกันลูกค้า',
+    title: 'รับประกันโครงสร้างยาวนาน 20 ปี',
+    description: 'อุ่นใจทุกการอยู่อาศัย ด้วยมาตรฐานวิศวกรรม กว. ดูแลหลังส่งมอบและแก้ไขเร่งด่วนทันใจ',
+    buttonText: 'ดูมาตรฐานวิศวกรรม ➔',
+    buttonUrl: '#standards',
+    image: 'assets/images/quality-engineer.jpg',
+    displayMode: 'banner_card'
+  },
+  {
+    id: 'slide_03',
+    tag: 'บริการทางบริษัท',
+    title: 'บริการครบวงจร ฟรีสำรวจ ยื่นกู้ ขออนุญาต',
+    description: 'ดูแลตั้งแต่สำรวจที่ดิน ออกแบบ 3D จัดทำ BOQ จนถึงขออนุญาตก่อสร้างและสินเชื่อธนาคาร',
+    buttonText: 'ดูบริการทั้งหมด ➔',
+    buttonUrl: '#services',
+    image: 'assets/images/hero-promo.jpg',
+    displayMode: 'banner_card'
+  }
+];
+
+function getStoredHeroSlides() {
+  try {
+    const raw = localStorage.getItem('rm_hero_slides');
+    if (raw === null) {
+      return DEFAULT_HERO_SLIDES.map(s => ({ ...s }));
+    }
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed;
+  } catch (e) {
+    return DEFAULT_HERO_SLIDES.map(s => ({ ...s }));
+  }
+}
+
+function saveHeroSlides(slides) {
+  try {
+    localStorage.setItem('rm_hero_slides', JSON.stringify(slides));
+    notifyContentUpdated('hero_slides');
+    window.dispatchEvent(new CustomEvent('heroSlidesUpdated', { detail: { slides } }));
+  } catch (e) {
+    console.error('Failed to save hero slides:', e);
+  }
+}
+
+function initHeroSlidesCMS() {
+  const form = document.getElementById('heroSlideAddForm');
+  const btnUpload = document.getElementById('btnUploadNewSlideImg');
+  const fileInput = document.getElementById('newSlideFileInput');
+  const imgInput = document.getElementById('newSlideImage');
+  const previewBox = document.getElementById('newSlidePreviewBox');
+  const previewImg = document.getElementById('newSlidePreviewImg');
+
+  if (btnUpload && fileInput) {
+    btnUpload.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      btnUpload.textContent = '⏳ กำลังประมวลผล...';
+      const dataUrl = await compressImageFile(file, 1400, 0.78);
+      if (imgInput) imgInput.value = dataUrl;
+      if (previewImg && previewBox) {
+        previewImg.src = dataUrl;
+        previewBox.style.display = 'block';
+      }
+      btnUpload.textContent = '↑ อัพโหลดรูปสไลด์';
+    });
+  }
+
+  if (imgInput) {
+    imgInput.addEventListener('input', () => {
+      const val = imgInput.value.trim();
+      if (val && previewImg && previewBox) {
+        previewImg.src = val;
+        previewBox.style.display = 'block';
+      } else if (!val && previewBox) {
+        previewBox.style.display = 'none';
+      }
+    });
+  }
+
+  if (form) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const tag = (document.getElementById('newSlideTag')?.value || '').trim();
+      const title = (document.getElementById('newSlideTitle')?.value || '').trim();
+      const description = (document.getElementById('newSlideDesc')?.value || '').trim();
+      const buttonText = (document.getElementById('newSlideBtnText')?.value || '').trim();
+      const buttonUrl = (document.getElementById('newSlideBtnUrl')?.value || '').trim();
+      const displayMode = document.getElementById('newSlideDisplayMode')?.value || 'banner_card';
+      const image = (imgInput ? imgInput.value : '').trim();
+
+      if (!tag && !title && !image) {
+        alert('กรุณากรอกหัวข้อ พาดหัว หรือใส่รูปภาพอย่างน้อย 1 อย่างครับ');
+        return;
+      }
+
+      const newSlide = {
+        id: 'slide_' + Date.now(),
+        tag,
+        title,
+        description,
+        buttonText,
+        buttonUrl,
+        image,
+        displayMode
+      };
+
+      const slides = getStoredHeroSlides();
+      slides.push(newSlide);
+      saveHeroSlides(slides);
+
+      form.reset();
+      if (previewBox) previewBox.style.display = 'none';
+      renderAdminHeroSlidesList();
+      alert(`✅ เพิ่มสไลด์ "${tag || title || 'ใหม่'}" ขึ้นหน้าแรกเรียบร้อยแล้ว!`);
+    });
+  }
+
+  renderAdminHeroSlidesList();
+}
+
+function renderAdminHeroSlidesList() {
+  const container = document.getElementById('adminHeroSlidesList');
+  const badge = document.getElementById('heroSlidesCountBadge');
+  const sidebarBadge = document.getElementById('sidebarHeroSlidesBadge');
+  const slides = getStoredHeroSlides();
+
+  if (badge) badge.textContent = `${slides.length} สไลด์`;
+  if (sidebarBadge) sidebarBadge.textContent = String(slides.length);
+  if (!container) return;
+
+  container.innerHTML = '';
+  if (slides.length === 0) {
+    container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:2.25rem; color:#64748b; background:#f8fafc; border:1.5px dashed #cbd5e1; border-radius:12px;">ยังไม่มีสไลด์หน้าแรกในระบบ — คุณสามารถกดเพิ่มสไลด์ใหม่ด้านบนได้ตลอดเวลา</div>`;
+    return;
+  }
+
+  slides.forEach((slide, idx) => {
+    const card = document.createElement('div');
+    card.className = 'cms-item-card';
+    const isHeroMode = slide.displayMode === 'hero';
+
+    card.innerHTML = `
+      <div class="cms-item-header">
+        <span class="cms-item-header-title">🖼️ สไลด์ที่ ${idx + 1} ${slide.tag ? `• ${escapeHtml(slide.tag)}` : ''}</span>
+        <div style="display:flex; align-items:center; gap:0.35rem;">
+          <button type="button" class="btn-move-slide-up" data-idx="${idx}" title="เลื่อนขึ้น" style="background:#f1f5f9; border:1px solid #cbd5e1; color:#334155; padding:0.2rem 0.5rem; border-radius:6px; cursor:pointer; font-size:0.75rem;" ${idx === 0 ? 'disabled' : ''}>▲</button>
+          <button type="button" class="btn-move-slide-down" data-idx="${idx}" title="เลื่อนลง" style="background:#f1f5f9; border:1px solid #cbd5e1; color:#334155; padding:0.2rem 0.5rem; border-radius:6px; cursor:pointer; font-size:0.75rem;" ${idx === slides.length - 1 ? 'disabled' : ''}>▼</button>
+          <button type="button" class="btn-trash-item btn-del-slide" data-id="${slide.id}" title="ลบสไลด์นี้">🗑️</button>
+        </div>
+      </div>
+
+      <div style="margin-bottom:0.85rem; width:100%; height:140px; border-radius:8px; overflow:hidden; background:#0f172a; border:1px solid #e2e8f0; display:flex; align-items:center; justify-content:center;">
+        ${slide.image
+          ? `<img src="${escapeHtml(slide.image)}" class="edit-slide-preview-img" alt="Slide Preview" style="width:100%; height:100%; object-fit:cover;">`
+          : `<span class="edit-slide-no-img" style="color:#94a3b8; font-size:0.82rem;">ยังไม่ได้ใส่รูปภาพ</span>`}
+      </div>
+
+      <div class="form-grid-2col" style="margin-bottom:0.75rem;">
+        <div class="form-group">
+          <label class="form-label">หัวข้อ / แท็กสไลด์</label>
+          <input type="text" class="form-control edit-slide-tag" value="${escapeHtml(slide.tag || '')}" placeholder="เช่น ส่งมอบบ้าน">
+        </div>
+        <div class="form-group">
+          <label class="form-label">รูปแบบการแสดงผล</label>
+          <select class="form-control edit-slide-mode">
+            <option value="hero" ${isHeroMode ? 'selected' : ''}>รูปพื้นหลัง + ข้อความหน้าแรกหลัก</option>
+            <option value="banner_card" ${!isHeroMode ? 'selected' : ''}>รูปภาพ + การ์ดข้อความของสไลด์นี้</option>
+          </select>
+        </div>
+        <div class="form-group full-width">
+          <label class="form-label">พาดหัวหลักสไลด์</label>
+          <input type="text" class="form-control edit-slide-title" value="${escapeHtml(slide.title || '')}" placeholder="พาดหัวหลัก (เว้นว่างได้)">
+        </div>
+        <div class="form-group full-width">
+          <label class="form-label">รายละเอียด</label>
+          <textarea class="form-control edit-slide-desc" rows="2" placeholder="คำอธิบายสไลด์ (เว้นว่างได้)">${escapeHtml(slide.description || '')}</textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">ข้อความปุ่ม</label>
+          <input type="text" class="form-control edit-slide-btn-text" value="${escapeHtml(slide.buttonText || '')}" placeholder="เช่น ดูรายละเอียด (เว้นว่างได้)">
+        </div>
+        <div class="form-group">
+          <label class="form-label">ลิงก์ปลายทาง</label>
+          <input type="text" class="form-control edit-slide-btn-url" value="${escapeHtml(slide.buttonUrl || '')}" placeholder="#models หรือ URL">
+        </div>
+        <div class="form-group full-width">
+          <label class="form-label">รูปภาพสไลด์ (URL หรืออัปโหลดไฟล์ใหม่)</label>
+          <div class="input-with-button">
+            <input type="text" class="form-control edit-slide-image" value="${escapeHtml(slide.image || '')}" placeholder="ลิงก์รูปภาพ หรือกดปุ่มอัปโหลด">
+            <button type="button" class="btn-upload-file btn-upload-slide-item">↑ อัพโหลด</button>
+            <input type="file" class="file-upload-slide-hidden" accept="image/*" style="display:none;">
+          </div>
+        </div>
+      </div>
+
+      <div class="review-bottom-actions">
+        <span class="save-status-indicator slide-save-status"></span>
+        <button type="button" class="btn-save-inline btn-save-slide" data-id="${slide.id}">
+          💾 บันทึกสไลด์นี้
+        </button>
+      </div>
+    `;
+
+    const btnUpload = card.querySelector('.btn-upload-slide-item');
+    const fileInput = card.querySelector('.file-upload-slide-hidden');
+    const imgInput = card.querySelector('.edit-slide-image');
+    const previewImgEl = card.querySelector('.edit-slide-preview-img');
+
+    if (btnUpload && fileInput) {
+      btnUpload.onclick = () => fileInput.click();
+      fileInput.onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        btnUpload.textContent = '⏳...';
+        const dataUrl = await compressImageFile(file, 1400, 0.78);
+        if (imgInput) imgInput.value = dataUrl;
+        btnUpload.textContent = '↑ อัพโหลด';
+        saveSingleHeroSlide(card, slide.id);
+        card.dataset.dirty = '0';
+        renderAdminHeroSlidesList();
+      };
+    }
+
+    if (imgInput && previewImgEl) {
+      imgInput.addEventListener('input', () => {
+        const v = imgInput.value.trim();
+        if (v) previewImgEl.src = v;
+      });
+    }
+
+    const btnUp = card.querySelector('.btn-move-slide-up');
+    const btnDown = card.querySelector('.btn-move-slide-down');
+    if (btnUp) {
+      btnUp.onclick = () => {
+        const list = getStoredHeroSlides();
+        if (idx > 0 && idx < list.length) {
+          [list[idx - 1], list[idx]] = [list[idx], list[idx - 1]];
+          saveHeroSlides(list);
+          renderAdminHeroSlidesList();
+        }
+      };
+    }
+    if (btnDown) {
+      btnDown.onclick = () => {
+        const list = getStoredHeroSlides();
+        if (idx >= 0 && idx < list.length - 1) {
+          [list[idx + 1], list[idx]] = [list[idx], list[idx + 1]];
+          saveHeroSlides(list);
+          renderAdminHeroSlidesList();
+        }
+      };
+    }
+
+    const btnSave = card.querySelector('.btn-save-slide');
+    if (btnSave) {
+      btnSave.onclick = () => {
+        saveSingleHeroSlide(card, slide.id);
+        card.dataset.dirty = '0';
+      };
+    }
+
+    bindSafeCardPersistence(card, null, (isAuto) => {
+      saveSingleHeroSlide(card, slide.id, isAuto);
+    });
+
+    const btnDel = card.querySelector('.btn-del-slide');
+    if (btnDel) {
+      btnDel.onclick = () => {
+        if (confirm(`คุณต้องการลบสไลด์ "${slide.tag || slide.title || `สไลด์ที่ ${idx + 1}`}" ใช่หรือไม่?`)) {
+          card.dataset.deleting = '1';
+          card.dataset.dirty = '0';
+          const list = getStoredHeroSlides().filter(s => s.id !== slide.id);
+          saveHeroSlides(list);
+          renderAdminHeroSlidesList();
+        }
+      };
+    }
+
+    container.appendChild(card);
+  });
+}
+
+function saveSingleHeroSlide(card, slideId, isAutoSave = false) {
+  const list = getStoredHeroSlides();
+  const target = list.find(s => s.id === slideId);
+  if (!target) return;
+
+  target.tag = (card.querySelector('.edit-slide-tag')?.value || '').trim();
+  target.displayMode = card.querySelector('.edit-slide-mode')?.value || 'banner_card';
+  target.title = (card.querySelector('.edit-slide-title')?.value || '').trim();
+  target.description = (card.querySelector('.edit-slide-desc')?.value || '').trim();
+  target.buttonText = (card.querySelector('.edit-slide-btn-text')?.value || '').trim();
+  target.buttonUrl = (card.querySelector('.edit-slide-btn-url')?.value || '').trim();
+  target.image = (card.querySelector('.edit-slide-image')?.value || '').trim();
+
+  saveHeroSlides(list);
+
+  const statusSpan = card.querySelector('.slide-save-status');
   if (statusSpan) {
     statusSpan.textContent = isAutoSave ? 'บันทึกอัตโนมัติแล้ว ✓' : 'บันทึกสำเร็จ ✅';
     setTimeout(() => { statusSpan.textContent = ''; }, 2000);
@@ -3230,10 +3668,11 @@ const DEFAULT_SITE_INFO = {
 function getStoredSiteInfo() {
   try {
     const raw = localStorage.getItem('rm_site_info');
-    if (!raw) {
+    if (raw === null) {
       return { ...DEFAULT_SITE_INFO };
     }
-    return { ...DEFAULT_SITE_INFO, ...JSON.parse(raw) };
+    const parsed = JSON.parse(raw);
+    return (parsed && typeof parsed === 'object') ? parsed : {};
   } catch (e) {
     return { ...DEFAULT_SITE_INFO };
   }
@@ -3310,6 +3749,7 @@ function initSiteContentCMS() {
       };
 
       saveSiteInfo(info);
+      form.dataset.dirty = '0';
 
       const feedback = document.getElementById('siteContentSaveFeedback');
       if (feedback) {
@@ -3317,6 +3757,25 @@ function initSiteContentCMS() {
         setTimeout(() => { feedback.style.display = 'none'; }, 2500);
       }
       alert('✅ บันทึกข้อความและข้อมูลเว็บไซต์เรียบร้อยแล้ว!\n\nหน้าแรกจะแสดงข้อความใหม่ทันทีแบบเรียลไทม์ และซิงค์ขึ้นระบบ Cloud อัตโนมัติ');
+    });
+
+    form.querySelectorAll('input, textarea').forEach(el => {
+      el.addEventListener('input', () => {
+        form.dataset.dirty = '1';
+      });
+    });
+  }
+
+  const clearBtn = document.getElementById('btnClearAllSiteContent');
+  if (clearBtn && form) {
+    clearBtn.addEventListener('click', () => {
+      if (!confirm('คุณต้องการล้างข้อความทั้งหมดในหน้านี้เป็นค่าว่าง (ปล่อยโล่ง) และบันทึกทันทีใช่หรือไม่?')) return;
+      const emptyInfo = {};
+      Object.keys(DEFAULT_SITE_INFO).forEach(k => { emptyInfo[k] = ''; });
+      form.querySelectorAll('input, textarea').forEach(el => { el.value = ''; });
+      form.dataset.dirty = '0';
+      saveSiteInfo(emptyInfo);
+      alert('🧹 ล้างข้อความหน้าเว็บทั้งหมดเป็นค่าว่างเรียบร้อยแล้ว (ไม่มีคำเริ่มต้นกลับมา)');
     });
   }
 
@@ -3338,8 +3797,8 @@ function loadSiteContentForm() {
   setVal('editPromoText', info.promoText);
   setVal('editHours', info.hours);
 
-  let currentLineId = info.lineId !== undefined ? info.lineId : 'sunny_anavin';
-  let currentLineUrl = info.lineUrl !== undefined ? info.lineUrl : 'https://line.me/ti/p/~sunny_anavin';
+  let currentLineId = info.lineId !== undefined && info.lineId !== null ? info.lineId : '';
+  let currentLineUrl = info.lineUrl !== undefined && info.lineUrl !== null ? info.lineUrl : '';
   if (currentLineId === '@sunny_anavin') currentLineId = 'sunny_anavin';
   if (currentLineUrl.includes('@sunny_anavin')) currentLineUrl = 'https://line.me/ti/p/~sunny_anavin';
   setVal('editLineId', currentLineId);
@@ -3424,14 +3883,15 @@ function normalizeCalcSettings(parsed) {
       group2Addons: DEFAULT_CALC_SETTINGS.group2Addons.map(a => ({ ...a }))
     };
   }
-  const baseRate = parseInt(parsed.baseRate ?? parsed.premium ?? parsed.standard, 10) || 18500;
+  const parsedRate = parseInt(parsed.baseRate ?? parsed.premium ?? parsed.standard, 10);
+  const baseRate = isNaN(parsedRate) ? 18500 : Math.max(0, parsedRate);
 
   if (Array.isArray(parsed.group1Addons) || Array.isArray(parsed.group2Addons)) {
     return {
       baseRate,
-      group1Title: parsed.group1Title !== undefined ? String(parsed.group1Title).trim() : DEFAULT_CALC_SETTINGS.group1Title,
+      group1Title: parsed.group1Title !== undefined ? String(parsed.group1Title).trim() : '',
       group1Addons: sanitizeAddonList(parsed.group1Addons || [], 'g1'),
-      group2Title: parsed.group2Title !== undefined ? String(parsed.group2Title).trim() : DEFAULT_CALC_SETTINGS.group2Title,
+      group2Title: parsed.group2Title !== undefined ? String(parsed.group2Title).trim() : '',
       group2Addons: sanitizeAddonList(parsed.group2Addons || [], 'g2')
     };
   }
@@ -3587,7 +4047,8 @@ function initCalculatorCMS() {
   if (form) {
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      const baseRate = parseInt(document.getElementById('calcBaseRate')?.value, 10) || 18500;
+      const baseRateVal = parseInt(document.getElementById('calcBaseRate')?.value, 10);
+      const baseRate = isNaN(baseRateVal) ? 0 : Math.max(0, baseRateVal);
       const group1Title = (document.getElementById('calcGroup1Title')?.value || '').trim();
       const group2Title = (document.getElementById('calcGroup2Title')?.value || '').trim();
       const group1Addons = collectCalcAddonsFromDom(1);
@@ -3599,6 +4060,7 @@ function initCalculatorCMS() {
       }
 
       saveCalculatorSettings({ baseRate, group1Title, group1Addons, group2Title, group2Addons });
+      form.dataset.dirty = '0';
 
       const feedback = document.getElementById('calcSettingsSaveFeedback');
       if (feedback) {
@@ -3606,6 +4068,10 @@ function initCalculatorCMS() {
         setTimeout(() => { feedback.style.display = 'none'; }, 2500);
       }
       alert(`✅ บันทึกการตั้งค่าคำนวณงบเรียบร้อยแล้ว!\n(กลุ่มที่ 1: ${group1Addons.length} ข้อ • กลุ่มที่ 2: ${group2Addons.length} ข้อ)`);
+    });
+
+    form.addEventListener('input', () => {
+      form.dataset.dirty = '1';
     });
   }
 
@@ -3647,10 +4113,15 @@ const DEFAULT_SERVICE_AREAS = {
 function getStoredServiceAreas() {
   try {
     const raw = localStorage.getItem('rm_service_areas');
-    if (!raw) {
+    if (raw === null) {
       return { ...DEFAULT_SERVICE_AREAS };
     }
-    return { ...DEFAULT_SERVICE_AREAS, ...JSON.parse(raw) };
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return { provinces: '', districts: [] };
+    return {
+      provinces: parsed.provinces !== undefined && parsed.provinces !== null ? String(parsed.provinces) : '',
+      districts: Array.isArray(parsed.districts) ? parsed.districts : []
+    };
   } catch (e) {
     return { ...DEFAULT_SERVICE_AREAS };
   }
@@ -3672,12 +4143,13 @@ function initAreasCMS() {
       e.preventDefault();
       const provinces = document.getElementById('editAreasProvinces').value.trim();
       const rawDistricts = document.getElementById('editAreasDistricts').value.trim();
-      const districts = rawDistricts.split('\n').map(d => d.trim()).filter(d => d.length > 0);
+      const districts = rawDistricts ? rawDistricts.split('\n').map(d => d.trim()).filter(d => d.length > 0) : [];
 
       saveServiceAreas({
         provinces,
         districts
       });
+      form.dataset.dirty = '0';
 
       const feedback = document.getElementById('areasSaveFeedback');
       if (feedback) {
@@ -3685,6 +4157,10 @@ function initAreasCMS() {
         setTimeout(() => { feedback.style.display = 'none'; }, 2500);
       }
       alert('✅ บันทึกข้อมูลพื้นที่ให้บริการเรียบร้อยแล้ว!');
+    });
+
+    form.addEventListener('input', () => {
+      form.dataset.dirty = '1';
     });
   }
 

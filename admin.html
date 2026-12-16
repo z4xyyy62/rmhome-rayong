@@ -99,6 +99,11 @@
         <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
         <span>ขั้นตอนงานสร้าง (Workflow)</span>
       </a>
+      <a href="#hero-slides" class="nav-item" data-tab="hero-slides" title="จัดการภาพและข้อความหน้าสไลด์หลัก (ส่งมอบบ้าน / รับประกันลูกค้า / บริการทางบริษัท)">
+        <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+        <span>สไลด์หน้าแรก (Hero Slides)</span>
+        <span class="nav-badge-count" id="sidebarHeroSlidesBadge" style="background:#0d5c3a; color:#fff;">3</span>
+      </a>
       <a href="#site-content" class="nav-item" data-tab="site-content" title="แก้ไขข้อความหน้าเว็บหลัก โปรโมชั่น และเบอร์โทร">
         <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
         <span>ข้อความหลัก & โปรโมชั่น</span>
@@ -773,7 +778,7 @@
             </div>
             <div class="form-group">
               <label class="form-label" for="newServiceTag">ป้ายกำกับ (Tag)</label>
-              <input type="text" id="newServiceTag" class="form-control" value="ฟรี" placeholder="ฟรี">
+              <input type="text" id="newServiceTag" class="form-control" placeholder="เช่น ฟรี (เว้นว่างได้)">
             </div>
             <div class="form-group full-width">
               <label class="form-label" for="newServiceDesc">รายละเอียดบริการ *</label>
@@ -879,7 +884,7 @@
             </div>
             <div class="form-group">
               <label class="form-label" for="newTikTokAuthor">ชื่อบัญชี TikTok / เครดิต</label>
-              <input type="text" id="newTikTokAuthor" class="form-control" placeholder="@rm.home.design.co" value="@rm.home.design.co">
+              <input type="text" id="newTikTokAuthor" class="form-control" placeholder="เช่น @rm.home.design.co (เว้นว่างได้)">
             </div>
           </div>
           <div style="margin-top:0.75rem;">
@@ -914,18 +919,119 @@
           <div>
             <h3>📋 ขั้นตอนการทำงานสร้างบ้าน (Workflow CMS)</h3>
             <p style="font-size:0.82rem; color:#64748b; margin-top:3px;">
-              แก้ไขขั้นตอนการทำงานสร้างบ้านและคำอธิบายแต่ละขั้นตอน
+              เพิ่ม แก้ไข หรือลบขั้นตอนการทำงานสร้างบ้านและคำอธิบายแต่ละขั้นตอนได้ทั้งหมด
             </p>
           </div>
-          <span class="badge-trend green" id="workflowCountBadge" style="font-size:0.82rem;">6 ขั้นตอน</span>
+          <span class="badge-trend green" id="workflowCountBadge" style="font-size:0.82rem;">0 ขั้นตอน</span>
         </div>
 
-        <div style="padding-top:0.5rem;">
+        <!-- Form: เพิ่มขั้นตอนใหม่ -->
+        <form id="workflowAddForm" style="margin-bottom:2rem; background:#f8fafc; padding:1.25rem 1.5rem; border-radius:12px; border:1px solid #e2e8f0;">
+          <h4 style="font-size:1.05rem; font-weight:700; color:#0f172a; margin-bottom:1rem;">+ เพิ่มขั้นตอนใหม่</h4>
+          <div class="form-grid-2col">
+            <div class="form-group">
+              <label class="form-label" for="newWorkflowStep">หมายเลขสเต็ป (เช่น 07)</label>
+              <input type="text" id="newWorkflowStep" class="form-control" placeholder="เช่น 07">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="newWorkflowTitle">ชื่อขั้นตอน *</label>
+              <input type="text" id="newWorkflowTitle" class="form-control" placeholder="เช่น ตรวจเช็กระยะ 1 ปีหลังส่งมอบ" required>
+            </div>
+            <div class="form-group full-width">
+              <label class="form-label" for="newWorkflowDesc">รายละเอียดขั้นตอน</label>
+              <textarea id="newWorkflowDesc" class="form-control" rows="2" placeholder="อธิบายรายละเอียดของขั้นตอนนี้ (เว้นว่างได้)"></textarea>
+            </div>
+          </div>
+          <div>
+            <button type="submit" class="btn-green-submit">+ เพิ่มขั้นตอน</button>
+          </div>
+        </form>
+
+        <div style="padding-top:1.5rem; border-top:1px solid #f1f5f9;">
           <h4 style="font-size:1.05rem; font-weight:700; color:#0f172a; margin-bottom:1rem;">
-            รายการขั้นตอนการทำงานปัจจุบัน (แก้ไขได้ทุกประโยค)
+            รายการขั้นตอนการทำงานปัจจุบัน (แก้ไข/ลบได้ทุกข้อ)
           </h4>
           <div class="cms-items-grid" id="adminWorkflowList">
             <!-- Dynamic workflow rendered by js/admin.js -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         TAB: จัดการสไลด์หน้าแรก (Hero Slides CMS Tab - ส่งมอบบ้าน / รับประกัน / บริการ)
+         ========================================================= -->
+    <div class="admin-tab-pane" id="tabHeroSlides">
+      <div class="cms-editor-card">
+        <div class="cms-editor-header">
+          <div>
+            <h3>🖼️ จัดการสไลด์หน้าแรก (Hero Banner Slides CMS)</h3>
+            <p style="font-size:0.82rem; color:#64748b; margin-top:3px;">
+              เพิ่ม แก้ไข ลบ รูปภาพและข้อมูลในสไลด์หน้าแรกได้ทั้งหมด (ค่าเริ่มต้น 3 หัวข้อ: ส่งมอบบ้าน, รับประกันลูกค้า, บริการทางบริษัท)
+            </p>
+          </div>
+          <span class="badge-trend green" id="heroSlidesCountBadge" style="font-size:0.82rem;">3 สไลด์</span>
+        </div>
+
+        <!-- Form: เพิ่มสไลด์ใหม่ -->
+        <form id="heroSlideAddForm" style="margin-bottom:2rem; background:#f8fafc; padding:1.25rem 1.5rem; border-radius:12px; border:1px solid #e2e8f0;">
+          <h4 style="font-size:1.05rem; font-weight:700; color:#0f172a; margin-bottom:1rem;">+ เพิ่มสไลด์ใหม่ขึ้นหน้าแรก</h4>
+          <div class="form-grid-2col">
+            <div class="form-group">
+              <label class="form-label" for="newSlideTag">หัวข้อ / ป้ายหมวดสไลด์ (เช่น ส่งมอบบ้าน, รับประกันลูกค้า)</label>
+              <input type="text" id="newSlideTag" class="form-control" placeholder="เช่น ส่งมอบบ้าน / รับประกันลูกค้า / บริการทางบริษัท">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="newSlideDisplayMode">รูปแบบการแสดงผล</label>
+              <select id="newSlideDisplayMode" class="form-control">
+                <option value="banner_card">แสดงรูป + กล่องข้อความของสไลด์นี้ (แนะนำสำหรับสไลด์ที่ 2, 3+)</option>
+                <option value="hero">แสดงรูปเป็นพื้นหลังข้อความต้อนรับหลัก (เหมาะสำหรับสไลด์แรก)</option>
+              </select>
+            </div>
+            <div class="form-group full-width">
+              <label class="form-label" for="newSlideTitle">พาดหัวหลักของสไลด์ (Title)</label>
+              <input type="text" id="newSlideTitle" class="form-control" placeholder="เช่น ส่งมอบบ้านลูกค้าหลังล่าสุด อ.เมืองระยอง">
+            </div>
+            <div class="form-group full-width">
+              <label class="form-label" for="newSlideDesc">คำอธิบายรายละเอียด (Description)</label>
+              <textarea id="newSlideDesc" class="form-control" rows="2" placeholder="อธิบายจุดเด่นหรือรายละเอียดของสไลด์นี้ (ปล่อยว่างได้)"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="newSlideBtnText">ข้อความปุ่มบนสไลด์ (เว้นว่างเพื่อซ่อนปุ่ม)</label>
+              <input type="text" id="newSlideBtnText" class="form-control" placeholder="เช่น ดูรายละเอียดเพิ่มเติม ➔">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="newSlideBtnUrl">ลิงก์เมื่อกดปุ่ม/สไลด์</label>
+              <input type="text" id="newSlideBtnUrl" class="form-control" placeholder="เช่น #models, #standards, #services หรือ URL">
+            </div>
+            <div class="form-group full-width">
+              <label class="form-label" for="newSlideImage">รูปภาพสไลด์ (อัปโหลดจากเครื่อง หรือใส่ลิงก์รูปภาพ)</label>
+              <div class="input-with-button">
+                <input type="text" id="newSlideImage" class="form-control" placeholder="กดปุ่ม ↑ อัปโหลดรูปภาพ หรือวาง URL รูป">
+                <button type="button" class="btn-upload-file" id="btnUploadNewSlideImg">↑ อัพโหลดรูปสไลด์</button>
+                <input type="file" id="newSlideFileInput" accept="image/*" style="display:none;">
+              </div>
+              <div class="cover-preview-box" id="newSlidePreviewBox" style="display:none; margin-top:0.5rem; max-height:180px; overflow:hidden; border-radius:8px;">
+                <img id="newSlidePreviewImg" src="" alt="Slide preview" style="width:100%; height:180px; object-fit:cover;">
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:0.75rem;">
+            <button type="submit" class="btn-green-submit" id="btnSubmitHeroSlide">+ เพิ่มสไลด์ขึ้นหน้าเว็บทันที</button>
+          </div>
+        </form>
+
+        <div style="padding-top:1.5rem; border-top:1px solid #f1f5f9;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:0.5rem;">
+            <h4 style="font-size:1.05rem; font-weight:700; color:#0f172a; margin:0;">
+              รายการสไลด์หน้าแรกปัจจุบัน (แก้ไขรูป, ข้อความ, ลำดับ และลบได้ทุกสไลด์)
+            </h4>
+            <a href="index.html#home" target="_blank" style="font-size:0.82rem; color:#0d5c3a; text-decoration:none; font-weight:600;">
+              ดูบนหน้าแรกของเว็บ ↗
+            </a>
+          </div>
+          <div class="cms-items-grid" id="adminHeroSlidesList">
+            <!-- Dynamic Hero Slides rendered by js/admin.js -->
           </div>
         </div>
       </div>
@@ -1152,9 +1258,12 @@
             </div>
           </div>
 
-          <div style="margin-top:1.5rem; display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
+          <div style="margin-top:1.5rem; display:flex; align-items:center; gap:0.85rem; flex-wrap:wrap;">
             <button type="submit" class="btn-green-submit" id="btnSaveSiteContent" style="padding:0.75rem 1.75rem; font-size:0.95rem;">
               💾 บันทึกข้อความหน้าเว็บทั้งหมด
+            </button>
+            <button type="button" class="btn-action-outline" id="btnClearAllSiteContent" style="border-color:#fecaca; color:#dc2626; background:#fef2f2; font-weight:600; padding:0.7rem 1.2rem;">
+              🧹 ล้างทุกช่องให้ว่าง
             </button>
             <span id="siteContentSaveFeedback" style="font-size:0.88rem; color:#16a34a; font-weight:600; display:none;">
               ✅ บันทึกและอัปเดตหน้าเว็บเรียบร้อยแล้ว!
@@ -1211,7 +1320,7 @@
 
             <div class="form-group" style="max-width:420px; margin-bottom:1rem;">
               <label class="form-label" for="calcGroup1Title">ชื่อหัวข้อกลุ่มที่ 1</label>
-              <input type="text" id="calcGroup1Title" class="form-control" value="ลักษณะบ้าน:" placeholder="เช่น ลักษณะบ้าน:">
+              <input type="text" id="calcGroup1Title" class="form-control" placeholder="เช่น ลักษณะบ้าน: (เว้นว่างได้)">
             </div>
 
             <div id="adminCalcGroup1List" style="display:flex; flex-direction:column; gap:0.85rem;">
@@ -1240,7 +1349,7 @@
 
             <div class="form-group" style="max-width:420px; margin-bottom:1rem;">
               <label class="form-label" for="calcGroup2Title">ชื่อหัวข้อกลุ่มที่ 2</label>
-              <input type="text" id="calcGroup2Title" class="form-control" value="สไตล์บ้าน:" placeholder="เช่น สไตล์บ้าน: หรือ ออปชันเพิ่มเติม:">
+              <input type="text" id="calcGroup2Title" class="form-control" placeholder="เช่น สไตล์บ้าน: (เว้นว่างได้)">
             </div>
 
             <div id="adminCalcGroup2List" style="display:flex; flex-direction:column; gap:0.85rem;">
@@ -1279,7 +1388,7 @@
           <div class="form-grid-2col">
             <div class="form-group full-width">
               <label class="form-label" for="editAreasProvinces">จังหวัดใกล้เคียงในภาคตะวันออก</label>
-              <input type="text" id="editAreasProvinces" class="form-control" value="ชลบุรี · จันทบุรี · ตราด · ปราจีนบุรี · ฉะเชิงเทรา · สระแก้ว">
+              <input type="text" id="editAreasProvinces" class="form-control" placeholder="เช่น ชลบุรี · จันทบุรี · ตราด (ปล่อยว่างเพื่อซ่อน)">
             </div>
             <div class="form-group full-width">
               <label class="form-label" for="editAreasDistricts">รายชื่ออำเภอในระยอง (คั่นด้วยเครื่องหมายจุลภาค , หรือขึ้นบรรทัดใหม่)</label>
@@ -1733,8 +1842,8 @@
     </div>
   </div>
 
-  <script src="js/cloud-sync.js?v=20261201calc2"></script>
-  <script src="js/admin.js?v=20261201calc2"></script>
+  <script src="js/cloud-sync.js?v=20261216v2"></script>
+  <script src="js/admin.js?v=20261216v2"></script>
 </body>
 </html>
 

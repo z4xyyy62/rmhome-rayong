@@ -86,7 +86,7 @@
   <link rel="apple-touch-icon" href="assets/images/rm-logo.jpg">
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="css/style.css?v=20261208refine">
+  <link rel="stylesheet" href="css/style.css?v=20261216v2">
 </head>
 
 <body>
@@ -167,18 +167,36 @@
     <!-- Hero Slider Background -->
     <div class="hero-slider" id="heroSlider">
       <div class="hero-slider-track" id="heroSliderTrack">
-        <!-- Slide 1: RMHome Christmas Villa -->
+        <!-- Slide 1: ส่งมอบบ้าน -->
         <div class="hero-slide active">
           <img src="assets/images/hero-winter-villa.jpg"
-            alt="ผลงานสร้างบ้านระยอง RMHome สไตล์พูลวิลล่าหรู บรรยากาศคริสต์มาส">
+            alt="ส่งมอบบ้านคุณภาพ RMHome ระยอง ตรงตามแบบ 100%">
         </div>
-        <!-- Slide 2: Christmas Promotion Edition (คลิกเพื่อรับสิทธิ์โปรโมชั่น 100,000.-) -->
-        <div class="hero-slide" id="heroSlidePromo">
-          <a href="#contact" title="คลิกเพื่อปรึกษาวิศวกรและรับสิทธิ์ส่วนลดพิเศษสูงสุด 100,000 บาท"
-            style="display:block; width:100%; height:100%;">
-            <img src="assets/images/hero-promo.jpg"
-              alt="Christmas Promotion RMHome สร้างบ้านรับเทศกาลแห่งความสุข ส่วนลดพิเศษสูงสุด 100,000.-">
-          </a>
+        <!-- Slide 2: รับประกันลูกค้า -->
+        <div class="hero-slide">
+          <img src="assets/images/quality-engineer.jpg"
+            alt="รับประกันลูกค้า RMHome โครงสร้างยาวนาน 20 ปี">
+          <div class="hero-slide-overlay">
+            <div class="hero-slide-card">
+              <span class="hero-slide-tag">รับประกันลูกค้า</span>
+              <h2 class="hero-slide-title">รับประกันโครงสร้างยาวนาน 20 ปี</h2>
+              <p class="hero-slide-desc">อุ่นใจทุกการอยู่อาศัย ด้วยมาตรฐานวิศวกรรม กว. ดูแลหลังส่งมอบและแก้ไขเร่งด่วนทันใจ</p>
+              <a href="#standards" class="btn btn-gold hero-slide-btn">ดูมาตรฐานวิศวกรรม ➔</a>
+            </div>
+          </div>
+        </div>
+        <!-- Slide 3: บริการทางบริษัท -->
+        <div class="hero-slide">
+          <img src="assets/images/hero-promo.jpg"
+            alt="บริการทางบริษัท RMHome ครบวงจร ฟรีสำรวจ ยื่นกู้ ขออนุญาต">
+          <div class="hero-slide-overlay">
+            <div class="hero-slide-card">
+              <span class="hero-slide-tag">บริการทางบริษัท</span>
+              <h2 class="hero-slide-title">บริการครบวงจร ฟรีสำรวจ ยื่นกู้ ขออนุญาต</h2>
+              <p class="hero-slide-desc">ดูแลตั้งแต่สำรวจที่ดิน ออกแบบ 3D จัดทำ BOQ จนถึงขออนุญาตก่อสร้างและสินเชื่อธนาคาร</p>
+              <a href="#services" class="btn btn-gold hero-slide-btn">ดูบริการทั้งหมด ➔</a>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -198,11 +216,12 @@
       <div class="hero-slider-dots" id="heroSliderDots">
         <button class="slider-dot active" data-slide="0" aria-label="สไลด์ที่ 1"></button>
         <button class="slider-dot" data-slide="1" aria-label="สไลด์ที่ 2"></button>
+        <button class="slider-dot" data-slide="2" aria-label="สไลด์ที่ 3"></button>
       </div>
 
       <!-- Slide Indicator Badge -->
       <div class="slide-indicator-badge" id="slideIndicatorBadge">
-        🎄 1/2 RMHome Villa
+        1/3 • ส่งมอบบ้าน
       </div>
     </div>
 
@@ -890,6 +909,15 @@
         </a>
       </div>
 
+      <!-- Dynamic Extra TikTok Clips Badge (แสดงเมื่อมีคลิปเกิน 3 คลิป คลิกเปิดป๊อบอัพดูทั้งหมด) -->
+      <div id="tiktokCountBadgeWrap" class="reviews-badge-wrap" style="display:none; text-align:center; margin-bottom:1.35rem;">
+        <button type="button" id="btnToggleAllTikTok" class="reviews-more-pill"
+          title="คลิกเพื่อดูคลิปผลงาน TikTok ทั้งหมด">
+          <span class="pill-sparkle">🎬</span>
+          <span id="tiktokMoreCountText">มีอีก 1 คลิปผลงานบน TikTok (คลิกเพื่อดูทั้งหมด ➔)</span>
+        </button>
+      </div>
+
       <div class="tiktok-grid" id="tiktokGridContainer">
         <!-- Dynamically rendered by js/app.js & Real-time Sync with Admin Dashboard -->
       </div>
@@ -1491,6 +1519,29 @@
     </div>
   </div>
 
+  <!-- All TikTok Clips Modal (หน้าต่างแสดงคลิป TikTok ทั้งหมดแยกออกมาเป็นป๊อบอัพเดี่ยว) -->
+  <div class="modal-backdrop" id="allTikTokModal">
+    <div class="modal-container modal-gallery-view">
+      <button class="modal-close-btn" id="closeAllTikTokModalBtn" aria-label="ปิด">&times;</button>
+      <div class="modal-gallery-header">
+        <div class="section-tag" style="text-align:center; margin-bottom:0.4rem;">
+          <span class="gold-badge">RMHOME TIKTOK CLIPS</span>
+        </div>
+        <h3 class="modal-gallery-title">
+          คลิปผลงานจริง &amp; บรรยากาศส่งมอบทั้งหมด <span class="text-gold-gradient" id="allTikTokModalCountText">(RMHome ระยอง)</span>
+        </h3>
+        <p class="modal-gallery-subtitle">
+          รวมวิดีโอพาชมบ้านจริง รีวิวเจ้าของบ้าน และความคืบหน้างานก่อสร้างมาตรฐานวิศวกร กว. ทาง TikTok
+        </p>
+      </div>
+      <div class="modal-grid-scrollable">
+        <div class="tiktok-grid modal-tiktok-grid" id="allTikTokModalGrid">
+          <!-- Dynamically rendered by app.js -->
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Floating Quick Actions (Moved Call & LINE to Bottom Left) -->
   <div class="floating-contact-bar">
     <a href="tel:0912998797" class="float-btn float-call" title="โทรด่วนหาวิศวกร">
@@ -1632,8 +1683,8 @@
   </div>
 
   <!-- Javascript -->
-  <script src="js/cloud-sync.js?v=20261201area"></script>
-  <script src="js/app.js?v=20261201area"></script>
+  <script src="js/cloud-sync.js?v=20261216v2"></script>
+  <script src="js/app.js?v=20261216v2"></script>
 </body>
 
 </html>

@@ -692,10 +692,62 @@ button, input, select, textarea {
   display: block;
 }
 
-.hero-slide:nth-child(2) img {
-  object-fit: cover;
-  object-position: center center;
-  background: #0b1a2d;
+.hero-slide-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5.5rem 4.25rem 4.5rem 4.25rem;
+  background: linear-gradient(180deg, rgba(16, 10, 12, 0.38) 0%, rgba(16, 10, 12, 0.62) 100%);
+}
+
+.hero-slide-card {
+  max-width: 720px;
+  width: 100%;
+  text-align: center;
+  background: rgba(24, 12, 16, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(229, 195, 88, 0.32);
+  border-radius: 16px;
+  padding: 2.25rem 2.5rem;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.48);
+}
+
+.hero-slide-tag {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--gold-text);
+  background: rgba(212, 178, 92, 0.14);
+  border: 1px solid rgba(229, 195, 88, 0.4);
+  padding: 0.3rem 0.95rem;
+  border-radius: 9999px;
+  margin-bottom: 1rem;
+}
+
+.hero-slide-title {
+  font-size: 2.35rem;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.28;
+  margin-bottom: 0.85rem;
+  letter-spacing: -0.015em;
+}
+
+.hero-slide-desc {
+  font-size: 1.05rem;
+  color: #f1e9ec;
+  line-height: 1.7;
+  max-width: 600px;
+  margin: 0 auto 1.45rem auto;
+}
+
+.hero-slide-btn {
+  text-decoration: none;
 }
 
 /* Slider Navigation Arrows */
@@ -798,15 +850,17 @@ button, input, select, textarea {
   pointer-events: none;
 }
 
-/* Slide 2 active state: Hide center text, buttons, and ornaments so Slide 2 banner is completely clear */
-.hero-section.slide-2-active .hero-content {
+/* Slide overlay active state: Hide center hero welcome text when viewing dedicated slide banner cards */
+.hero-section.slide-2-active .hero-content,
+.hero-section.slide-overlay-active .hero-content {
   opacity: 0 !important;
   visibility: hidden !important;
   pointer-events: none !important;
   transform: translateY(22px) scale(0.96) !important;
 }
 
-.hero-section.slide-2-active .xmas-ornament {
+.hero-section.slide-2-active .xmas-ornament,
+.hero-section.slide-overlay-active .xmas-ornament {
   opacity: 0 !important;
   visibility: hidden !important;
   pointer-events: none !important;
@@ -3233,9 +3287,16 @@ textarea.form-control {
   gap: 1.5rem !important;
 }
 
+.modal-tiktok-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 1.25rem !important;
+}
+
 @media (max-width: 992px) {
   .modal-house-grid,
-  .modal-reviews-grid {
+  .modal-reviews-grid,
+  .modal-tiktok-grid {
     grid-template-columns: repeat(2, 1fr) !important;
   }
 }
@@ -3249,7 +3310,8 @@ textarea.form-control {
     font-size: 1.3rem;
   }
   .modal-house-grid,
-  .modal-reviews-grid {
+  .modal-reviews-grid,
+  .modal-tiktok-grid {
     grid-template-columns: 1fr !important;
   }
   .modal-grid-scrollable {
@@ -4058,33 +4120,31 @@ textarea.form-control {
     height: 100% !important;
     width: 100% !important;
   }
-  /* Slide 1: ทรงบ้านและแสงไฟคริสต์มาสแสดงพอดีในกรอบ 500px */
-  .hero-slide:nth-child(1) img {
+  .hero-slide img {
     object-fit: cover !important;
     object-position: center 25% !important;
-    filter: brightness(0.68) !important;
+    filter: brightness(0.72) !important;
   }
-  /* Slide 2: โปรโมชั่น 100% พอดีจอ */
-  .hero-slide:nth-child(2) {
-    background: radial-gradient(circle at center, #0a251e 0%, #04100c 100%) !important;
+  .hero-slide-overlay {
+    padding: 3.75rem 2.75rem 3rem 2.75rem !important;
   }
-  .hero-slide:nth-child(2) a {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    width: 100% !important;
-    height: 100% !important;
-    padding: 0 0.5rem !important;
-    box-sizing: border-box !important;
+  .hero-slide-card {
+    padding: 1.15rem 1rem !important;
+    border-radius: 12px !important;
   }
-  .hero-slide:nth-child(2) img {
-    width: 100% !important;
-    height: auto !important;
-    max-height: 82% !important;
-    object-fit: contain !important;
-    object-position: center center !important;
-    border-radius: 10px !important;
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.7), 0 0 16px rgba(212, 175, 55, 0.25) !important;
+  .hero-slide-tag {
+    font-size: 0.68rem !important;
+    padding: 0.2rem 0.65rem !important;
+    margin-bottom: 0.45rem !important;
+  }
+  .hero-slide-title {
+    font-size: 1.18rem !important;
+    margin-bottom: 0.4rem !important;
+  }
+  .hero-slide-desc {
+    font-size: 0.78rem !important;
+    line-height: 1.45 !important;
+    margin-bottom: 0.75rem !important;
   }
 
   /* Hero Content Slide 1 Typography (ย่อสเกลฟอนต์และ UI ให้กะทัดรัดพอดี ไม่ล้นหน้าจอ) */

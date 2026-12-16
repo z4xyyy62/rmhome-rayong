@@ -35,162 +35,323 @@ function initStickyHeader() {
 }
 
 /* ---------------------------------------------------------
-   1.1 Hero Banner Interactive Slider (Swipe / Arrow / Auto)
+   1.1 Hero Banner Interactive Slider (3 Dynamic CMS Slides + Swipe / Arrow / Auto)
    --------------------------------------------------------- */
-function initHeroSlider() {
+const DEFAULT_HERO_SLIDES = [
+  {
+    id: 'slide_01',
+    tag: 'ส่งมอบบ้าน',
+    title: 'ส่งมอบบ้านคุณภาพ ตรงตามแบบ 100%',
+    description: 'ตรวจรับละเอียดโดยวิศวกรวิชาชีพ พร้อมส่งมอบกุญแจและเอกสารครบชุดให้ครอบครัวคุณ',
+    buttonText: 'ชมผลงานส่งมอบจริง',
+    buttonUrl: '#models',
+    image: 'assets/images/hero-winter-villa.jpg',
+    displayMode: 'hero'
+  },
+  {
+    id: 'slide_02',
+    tag: 'รับประกันลูกค้า',
+    title: 'รับประกันโครงสร้างยาวนาน 20 ปี',
+    description: 'อุ่นใจทุกการอยู่อาศัย ด้วยมาตรฐานวิศวกรรม กว. ดูแลหลังส่งมอบและแก้ไขเร่งด่วนทันใจ',
+    buttonText: 'ดูมาตรฐานวิศวกรรม ➔',
+    buttonUrl: '#standards',
+    image: 'assets/images/quality-engineer.jpg',
+    displayMode: 'banner_card'
+  },
+  {
+    id: 'slide_03',
+    tag: 'บริการทางบริษัท',
+    title: 'บริการครบวงจร ฟรีสำรวจ ยื่นกู้ ขออนุญาต',
+    description: 'ดูแลตั้งแต่สำรวจที่ดิน ออกแบบ 3D จัดทำ BOQ จนถึงขออนุญาตก่อสร้างและสินเชื่อธนาคาร',
+    buttonText: 'ดูบริการทั้งหมด ➔',
+    buttonUrl: '#services',
+    image: 'assets/images/hero-promo.jpg',
+    displayMode: 'banner_card'
+  }
+];
+
+function getStoredHeroSlidesForWeb() {
+  try {
+    const raw = localStorage.getItem('rm_hero_slides');
+    if (raw === null) {
+      return DEFAULT_HERO_SLIDES.map(s => ({ ...s }));
+    }
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed;
+  } catch (e) {
+    return DEFAULT_HERO_SLIDES.map(s => ({ ...s }));
+  }
+}
+
+let _heroSliderState = {
+  slides: [],
+  currentSlide: 0,
+  autoSlideTimer: null,
+  eventsBound: false
+};
+
+function renderHeroSlides() {
   const slider = document.getElementById('heroSlider');
   const track = document.getElementById('heroSliderTrack');
   const prevBtn = document.getElementById('heroSlidePrev');
   const nextBtn = document.getElementById('heroSlideNext');
-  const dots = document.querySelectorAll('#heroSliderDots .slider-dot');
+  const dotsWrap = document.getElementById('heroSliderDots');
   const heroSection = document.getElementById('home');
   const badgeEl = document.getElementById('slideIndicatorBadge');
 
   if (!slider || !track) return;
 
-  const slides = track.querySelectorAll('.hero-slide');
-  const totalSlides = slides.length;
-  if (totalSlides <= 1) return;
-
-  let currentSlide = 0;
-  let autoSlideTimer = null;
-  let startX = 0;
-  let isDragging = false;
-
-  function goToSlide(index) {
-    if (index < 0) {
-      currentSlide = totalSlides - 1;
-    } else if (index >= totalSlides) {
-      currentSlide = 0;
-    } else {
-      currentSlide = index;
-    }
-
-    track.style.transition = 'transform 0.65s cubic-bezier(0.25, 1, 0.5, 1)';
-    track.style.transform = `translateX(-${currentSlide * 100}%)`;
-
-    // Update dots
-    dots.forEach((dot, idx) => {
-      dot.classList.toggle('active', idx === currentSlide);
-    });
-
-    // Update slide state class on hero section
-    if (heroSection) {
-      heroSection.classList.toggle('slide-2-active', currentSlide === 1);
-    }
-
-    // Update indicator badge
-    if (badgeEl) {
-      badgeEl.innerHTML = currentSlide === 0
-        ? '🎄 1/2 RMHome Villa'
-        : '🎁 2/2 Christmas Promo';
-    }
-
-    restartAutoSlide();
+  const slides = getStoredHeroSlidesForWeb();
+  _heroSliderState.slides = slides;
+  if (_heroSliderState.currentSlide >= slides.length) {
+    _heroSliderState.currentSlide = 0;
   }
 
+  track.innerHTML = '';
+  if (dotsWrap) dotsWrap.innerHTML = '';
+
+  if (slides.length === 0) {
+    if (prevBtn) prevBtn.style.display = 'none';
+    if (nextBtn) nextBtn.style.display = 'none';
+    if (dotsWrap) dotsWrap.style.display = 'none';
+    if (badgeEl) badgeEl.style.display = 'none';
+    if (heroSection) {
+      heroSection.classList.remove('slide-2-active', 'slide-overlay-active');
+    }
+    if (_heroSliderState.autoSlideTimer) {
+      clearInterval(_heroSliderState.autoSlideTimer);
+      _heroSliderState.autoSlideTimer = null;
+    }
+    return;
+  }
+
+  slides.forEach((s, idx) => {
+    const slideEl = document.createElement('div');
+    slideEl.className = `hero-slide ${idx === _heroSliderState.currentSlide ? 'active' : ''}`;
+
+    const imgSrc = (s.image || '').trim();
+    const tag = (s.tag || '').trim();
+    const title = (s.title || '').trim();
+    const desc = (s.description || '').trim();
+    const btnText = (s.buttonText || '').trim();
+    const btnUrl = (s.buttonUrl || '').trim();
+    const isBannerCard = s.displayMode === 'banner_card' || (s.displayMode !== 'hero' && idx > 0);
+    const hasOverlayText = Boolean(tag || title || desc || btnText);
+
+    let innerHtml = '';
+    if (imgSrc) {
+      innerHtml += `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(title || tag || `Slide ${idx + 1}`)}" onerror="this.style.display='none'">`;
+    }
+
+    if (isBannerCard && hasOverlayText) {
+      innerHtml += `
+        <div class="hero-slide-overlay">
+          <div class="hero-slide-card">
+            ${tag ? `<span class="hero-slide-tag">${escapeHtml(tag)}</span>` : ''}
+            ${title ? `<h2 class="hero-slide-title">${escapeHtml(title)}</h2>` : ''}
+            ${desc ? `<p class="hero-slide-desc">${escapeHtml(desc)}</p>` : ''}
+            ${btnText ? `<a href="${escapeHtml(btnUrl || '#contact')}" class="btn btn-gold hero-slide-btn">${escapeHtml(btnText)}</a>` : ''}
+          </div>
+        </div>
+      `;
+    } else if (isBannerCard && !hasOverlayText && btnUrl) {
+      slideEl.style.cursor = 'pointer';
+      slideEl.onclick = () => {
+        if (btnUrl.startsWith('#')) {
+          const t = document.querySelector(btnUrl);
+          if (t) t.scrollIntoView({ behavior: 'smooth' });
+        } else {
+          window.open(btnUrl, '_blank', 'noopener');
+        }
+      };
+    }
+
+    slideEl.innerHTML = innerHtml;
+    track.appendChild(slideEl);
+
+    if (dotsWrap) {
+      const dot = document.createElement('button');
+      dot.className = `slider-dot ${idx === _heroSliderState.currentSlide ? 'active' : ''}`;
+      dot.setAttribute('data-slide', String(idx));
+      dot.setAttribute('aria-label', `สไลด์ที่ ${idx + 1}`);
+      dot.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (typeof window.__rmHeroGoToSlide === 'function') {
+          window.__rmHeroGoToSlide(idx);
+        }
+      });
+      dotsWrap.appendChild(dot);
+    }
+  });
+
+  const showNav = slides.length > 1;
+  if (prevBtn) prevBtn.style.display = showNav ? '' : 'none';
+  if (nextBtn) nextBtn.style.display = showNav ? '' : 'none';
+  if (dotsWrap) dotsWrap.style.display = showNav ? '' : 'none';
+  if (badgeEl) badgeEl.style.display = '';
+
+  if (typeof window.__rmHeroGoToSlide === 'function') {
+    window.__rmHeroGoToSlide(_heroSliderState.currentSlide, true);
+  }
+}
+
+function initHeroSlider() {
+  const slider = document.getElementById('heroSlider');
+  const track = document.getElementById('heroSliderTrack');
+  const prevBtn = document.getElementById('heroSlidePrev');
+  const nextBtn = document.getElementById('heroSlideNext');
+  const heroSection = document.getElementById('home');
+  const badgeEl = document.getElementById('slideIndicatorBadge');
+
+  if (!slider || !track) return;
+
+  function goToSlide(index, skipAnim = false) {
+    const slides = _heroSliderState.slides;
+    const totalSlides = slides.length;
+    if (totalSlides === 0) return;
+
+    if (index < 0) {
+      _heroSliderState.currentSlide = totalSlides - 1;
+    } else if (index >= totalSlides) {
+      _heroSliderState.currentSlide = 0;
+    } else {
+      _heroSliderState.currentSlide = index;
+    }
+
+    const current = _heroSliderState.currentSlide;
+    track.style.transition = skipAnim ? 'none' : 'transform 0.65s cubic-bezier(0.25, 1, 0.5, 1)';
+    track.style.transform = `translateX(-${current * 100}%)`;
+
+    const slideNodes = track.querySelectorAll('.hero-slide');
+    slideNodes.forEach((node, idx) => {
+      node.classList.toggle('active', idx === current);
+    });
+
+    const dots = document.querySelectorAll('#heroSliderDots .slider-dot');
+    dots.forEach((dot, idx) => {
+      dot.classList.toggle('active', idx === current);
+    });
+
+    const activeSlideObj = slides[current] || {};
+    const isBannerMode = activeSlideObj.displayMode === 'banner_card' || (activeSlideObj.displayMode !== 'hero' && current > 0);
+
+    if (heroSection) {
+      heroSection.classList.toggle('slide-overlay-active', isBannerMode);
+      heroSection.classList.toggle('slide-2-active', isBannerMode);
+    }
+
+    if (badgeEl) {
+      const label = (activeSlideObj.tag || activeSlideObj.title || '').trim();
+      badgeEl.textContent = label ? `${current + 1}/${totalSlides} • ${label}` : `${current + 1}/${totalSlides}`;
+    }
+
+    if (totalSlides > 1) restartAutoSlide();
+  }
+
+  window.__rmHeroGoToSlide = goToSlide;
+
   function nextSlide() {
-    goToSlide(currentSlide + 1);
+    if (_heroSliderState.slides.length <= 1) return;
+    goToSlide(_heroSliderState.currentSlide + 1);
   }
 
   function prevSlide() {
-    goToSlide(currentSlide - 1);
+    if (_heroSliderState.slides.length <= 1) return;
+    goToSlide(_heroSliderState.currentSlide - 1);
   }
-
-  if (nextBtn) {
-    nextBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      nextSlide();
-    });
-  }
-
-  if (prevBtn) {
-    prevBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      prevSlide();
-    });
-  }
-
-  dots.forEach(dot => {
-    dot.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const idx = parseInt(dot.getAttribute('data-slide'), 10);
-      goToSlide(idx);
-    });
-  });
-
-  // Mobile Touch Swipe Handling
-  slider.addEventListener('touchstart', (e) => {
-    startX = e.touches[0].clientX;
-    isDragging = true;
-    stopAutoSlide();
-  }, { passive: true });
-
-  slider.addEventListener('touchend', (e) => {
-    if (!isDragging) return;
-    isDragging = false;
-    const endX = e.changedTouches[0].clientX;
-    const diff = startX - endX;
-    if (Math.abs(diff) > 40) {
-      if (diff > 0) {
-        nextSlide(); // Swipe left -> go right/next
-      } else {
-        prevSlide(); // Swipe right -> go left/prev
-      }
-    } else {
-      restartAutoSlide();
-    }
-  });
-
-  // Desktop Mouse Drag Handling
-  let mouseStartX = 0;
-  let isMouseDown = false;
-
-  slider.addEventListener('mousedown', (e) => {
-    if (e.target.closest('button, a, input, select, textarea')) return;
-    isMouseDown = true;
-    mouseStartX = e.clientX;
-    stopAutoSlide();
-  });
-
-  window.addEventListener('mouseup', (e) => {
-    if (!isMouseDown) return;
-    isMouseDown = false;
-    const diff = mouseStartX - e.clientX;
-    if (Math.abs(diff) > 45) {
-      if (diff > 0) nextSlide();
-      else prevSlide();
-    } else {
-      restartAutoSlide();
-    }
-  });
-
-  // Keyboard navigation
-  window.addEventListener('keydown', (e) => {
-    if (window.scrollY < 550) {
-      if (e.key === 'ArrowRight') nextSlide();
-      else if (e.key === 'ArrowLeft') prevSlide();
-    }
-  });
 
   function startAutoSlide() {
     stopAutoSlide();
-    autoSlideTimer = setInterval(() => {
+    if (_heroSliderState.slides.length <= 1) return;
+    _heroSliderState.autoSlideTimer = setInterval(() => {
       nextSlide();
     }, 7000);
   }
 
   function stopAutoSlide() {
-    if (autoSlideTimer) clearInterval(autoSlideTimer);
+    if (_heroSliderState.autoSlideTimer) {
+      clearInterval(_heroSliderState.autoSlideTimer);
+      _heroSliderState.autoSlideTimer = null;
+    }
   }
 
   function restartAutoSlide() {
     startAutoSlide();
   }
 
-  slider.addEventListener('mouseenter', stopAutoSlide);
-  slider.addEventListener('mouseleave', startAutoSlide);
+  if (!_heroSliderState.eventsBound) {
+    _heroSliderState.eventsBound = true;
 
+    let startX = 0;
+    let isDragging = false;
+    let mouseStartX = 0;
+    let isMouseDown = false;
+
+    if (nextBtn) {
+      nextBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        nextSlide();
+      });
+    }
+
+    if (prevBtn) {
+      prevBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        prevSlide();
+      });
+    }
+
+    slider.addEventListener('touchstart', (e) => {
+      startX = e.touches[0].clientX;
+      isDragging = true;
+      stopAutoSlide();
+    }, { passive: true });
+
+    slider.addEventListener('touchend', (e) => {
+      if (!isDragging) return;
+      isDragging = false;
+      const endX = e.changedTouches[0].clientX;
+      const diff = startX - endX;
+      if (Math.abs(diff) > 40) {
+        if (diff > 0) nextSlide();
+        else prevSlide();
+      } else {
+        restartAutoSlide();
+      }
+    });
+
+    slider.addEventListener('mousedown', (e) => {
+      if (e.target.closest('button, a, input, select, textarea')) return;
+      isMouseDown = true;
+      mouseStartX = e.clientX;
+      stopAutoSlide();
+    });
+
+    window.addEventListener('mouseup', (e) => {
+      if (!isMouseDown) return;
+      isMouseDown = false;
+      const diff = mouseStartX - e.clientX;
+      if (Math.abs(diff) > 45) {
+        if (diff > 0) nextSlide();
+        else prevSlide();
+      } else {
+        restartAutoSlide();
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (window.scrollY < 550) {
+        if (e.key === 'ArrowRight') nextSlide();
+        else if (e.key === 'ArrowLeft') prevSlide();
+      }
+    });
+
+    slider.addEventListener('mouseenter', stopAutoSlide);
+    slider.addEventListener('mouseleave', startAutoSlide);
+  }
+
+  renderHeroSlides();
   startAutoSlide();
 }
 
@@ -368,7 +529,7 @@ function getStoredPortfolioForWeb() {
     }
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) {
-      return DEFAULT_PORTFOLIO_HOUSES;
+      return [];
     }
     return parsed.map(item => {
       const newSlug = getCategorySlug(item.categorySlug || item.category);
@@ -1175,13 +1336,14 @@ function initCalculator() {
         group2Addons: DEFAULT_GROUP2
       };
     }
-    const baseRate = parseInt(parsed.baseRate ?? parsed.premium ?? parsed.standard, 10) || 18500;
+    const parsedRate = parseInt(parsed.baseRate ?? parsed.premium ?? parsed.standard, 10);
+    const baseRate = isNaN(parsedRate) ? 18500 : Math.max(0, parsedRate);
     if (Array.isArray(parsed.group1Addons) || Array.isArray(parsed.group2Addons)) {
       return {
         baseRate,
-        group1Title: parsed.group1Title !== undefined ? String(parsed.group1Title).trim() : 'ลักษณะบ้าน:',
+        group1Title: parsed.group1Title !== undefined ? String(parsed.group1Title).trim() : '',
         group1Addons: cleanAddonList(parsed.group1Addons || [], 'g1'),
-        group2Title: parsed.group2Title !== undefined ? String(parsed.group2Title).trim() : 'สไตล์บ้าน:',
+        group2Title: parsed.group2Title !== undefined ? String(parsed.group2Title).trim() : '',
         group2Addons: cleanAddonList(parsed.group2Addons || [], 'g2')
       };
     }
@@ -2399,6 +2561,7 @@ function initDynamicCMSContent() {
 
   // Cross-tab/window real-time sync via storage event
   window.addEventListener('storage', (e) => {
+    if (e.key === 'rm_hero_slides' || e.key === 'rm_last_sync_timestamp') renderHeroSlides();
     if (e.key === 'rm_tiktok_clips' || e.key === 'rm_why_us' || e.key === 'rm_last_sync_timestamp') renderTikTokFeed();
     if (e.key === 'rm_site_info' || e.key === 'rm_last_sync_timestamp') renderSiteInfo();
     if (e.key === 'rm_reviews' || e.key === 'rm_last_sync_timestamp') renderReviews();
@@ -2414,6 +2577,7 @@ function initDynamicCMSContent() {
 
   // In-page real-time sync event
   window.addEventListener('contentUpdated', () => {
+    renderHeroSlides();
     renderSiteInfo();
     renderReviews();
     renderServices();
@@ -2429,6 +2593,7 @@ function initDynamicCMSContent() {
   if (window.CloudSync && typeof window.CloudSync.onUpdate === 'function') {
     window.CloudSync.onUpdate(function (data) {
       const k = data && data.key;
+      if (!k || k === 'rm_hero_slides' || k === 'rm_last_sync_timestamp') renderHeroSlides();
       if (!k || k === 'rm_site_info' || k === 'rm_last_sync_timestamp') renderSiteInfo();
       if (!k || k === 'rm_reviews' || k === 'rm_last_sync_timestamp') renderReviews();
       if (!k || k === 'rm_services' || k === 'rm_last_sync_timestamp') renderServices();
@@ -2460,12 +2625,12 @@ function createReviewCardNode(rev) {
 
   card.innerHTML = `
     <div class="review-stars">${starsStr}</div>
-    <p class="review-text">"${escapeHtml(rev.text)}"</p>
+    <p class="review-text">${rev.text ? `"${escapeHtml(rev.text)}"` : ''}</p>
     <div class="reviewer-meta">
       ${avatarHtml}
       <div>
-        <div class="reviewer-name">${escapeHtml(rev.name)}</div>
-        <div class="reviewer-loc">${escapeHtml(rev.role || 'ลูกค้าสร้างบ้าน RM HOME')}</div>
+        <div class="reviewer-name">${escapeHtml(rev.name || '')}</div>
+        ${rev.role ? `<div class="reviewer-loc">${escapeHtml(rev.role)}</div>` : ''}
       </div>
     </div>
   `;
@@ -2805,18 +2970,21 @@ function renderServices() {
   if (!container) return;
 
   let services = [];
-  try {
-    const raw = localStorage.getItem('rm_services');
-    if (raw) services = JSON.parse(raw);
-  } catch (e) {}
-
-  if (!services || services.length === 0) {
+  const raw = localStorage.getItem('rm_services');
+  if (raw === null) {
     services = [
       { id: 'srv_01', title: 'บริการ สำรวจหน้างาน', freeTag: 'ฟรี', desc: 'สำรวจฟรีไม่มีค่าใช้จ่าย' },
       { id: 'srv_02', title: 'บริการ ยื่นกู้', freeTag: 'ฟรี', desc: 'ลดความยุ่งยาก ประหยัดเวลา พร้อมดูแลจนดำเนินการเสร็จ' },
       { id: 'srv_03', title: 'บริการ ขออนุญาตปลูกสร้าง', freeTag: 'ฟรี', desc: 'อำนวยความสะดวกทุกขั้นตอน พร้อมยื่นเอกสารตามกฎหมาย' },
       { id: 'srv_04', title: 'บริการ ยื่นขอน้ำปะปา-ไฟฟ้า(ชั่วคราว)', freeTag: 'ฟรี', desc: 'ดำเนินการยื่นเอกสารและประสานงานกับหน่วยงานราชการให้ครบ จบในที่เดียว' }
     ];
+  } else {
+    try {
+      const parsed = JSON.parse(raw);
+      services = Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      services = [];
+    }
   }
 
   container.innerHTML = '';
@@ -2831,8 +2999,8 @@ function renderServices() {
         <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
       </div>
       <div class="service-item-body">
-        <h4 class="service-item-title">${escapeHtml(srv.title)}${tagHtml}</h4>
-        <p class="service-item-desc">${escapeHtml(srv.desc)}</p>
+        <h4 class="service-item-title">${escapeHtml(srv.title || '')}${tagHtml}</h4>
+        <p class="service-item-desc">${escapeHtml(srv.desc || '')}</p>
       </div>
     `;
     container.appendChild(card);
@@ -2844,18 +3012,21 @@ function renderStandards() {
   if (!container) return;
 
   let standards = [];
-  try {
-    const raw = localStorage.getItem('rm_standards');
-    if (raw) standards = JSON.parse(raw);
-  } catch (e) {}
-
-  if (!standards || standards.length === 0) {
+  const raw = localStorage.getItem('rm_standards');
+  if (raw === null) {
     standards = [
       { title: 'ฐานรากตอกเสาเข็มลึกถึงชั้นดินดาน (Solid Soil Layer)', desc: 'คำนวณกำลังรับน้ำหนักตามผลเจาะสำรวจดินในระยอง มั่นใจบ้านไม่ทรุดตัว' },
       { title: 'คอนกรีตผสมเสร็จแบรนด์ชั้นนำ (CPAC / SCG Standard)', desc: 'ควบคุมความข้นเหลวและค่าความแข็งแรง (Cylinder Strength) มีใบรับรองทุกคันรถ' },
       { title: 'ระบบท่อและสายไฟร้อยท่อฝังผนัง 100%', desc: 'ใช้อุปกรณ์สายไฟมาตรฐาน มอก. (Thai Yazaki / BCC) พร้อมระบบตัดไฟรั่วอัตโนมัติ Safe-T-Cut' },
       { title: 'รายงานความคืบหน้าแบบเรียลไทม์ผ่าน Mobile Cloud', desc: 'ลูกค้าไม่ต้องลางานมาดูไซต์งานเอง เราอัปเดตภาพและวิดีโอ 360 องศาทุกสัปดาห์' }
     ];
+  } else {
+    try {
+      const parsed = JSON.parse(raw);
+      standards = Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      standards = [];
+    }
   }
 
   container.innerHTML = '';
@@ -2865,8 +3036,8 @@ function renderStandards() {
     li.innerHTML = `
       <div class="check-circle">✓</div>
       <div>
-        <strong>${escapeHtml(std.title)}</strong>
-        <span>${escapeHtml(std.desc)}</span>
+        <strong>${escapeHtml(std.title || '')}</strong>
+        <span>${escapeHtml(std.desc || '')}</span>
       </div>
     `;
     container.appendChild(li);
@@ -2928,7 +3099,7 @@ function getStoredTikTokClipsForWeb() {
     }
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) {
-      return DEFAULT_TIKTOK_CLIPS;
+      return [];
     }
     return parsed;
   } catch (e) {
@@ -2936,79 +3107,121 @@ function getStoredTikTokClipsForWeb() {
   }
 }
 
+function createTikTokCardNode(clip) {
+  const card = document.createElement('article');
+  card.className = 'tiktok-card';
+  const videoId = clip.videoId || extractTikTokVideoId(clip.url);
+  const author = (clip.author !== undefined && clip.author !== null) ? String(clip.author).trim() : '';
+  const tag = (clip.tag !== undefined && clip.tag !== null) ? String(clip.tag).trim() : '';
+  const title = (clip.title !== undefined && clip.title !== null) ? String(clip.title).trim() : '';
+  const clipUrl = clip.url || (videoId ? `https://www.tiktok.com/@rm.home.design.co/video/${videoId}` : '#');
+
+  let mediaHtml = '';
+  if (videoId) {
+    mediaHtml = `
+      <div class="tiktok-frame-wrap">
+        <iframe 
+          src="https://www.tiktok.com/embed/v2/${escapeHtml(videoId)}" 
+          title="${escapeHtml(title || 'TikTok Video')}"
+          loading="lazy" 
+          allowfullscreen 
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture">
+        </iframe>
+      </div>
+    `;
+  } else {
+    mediaHtml = `
+      <div class="tiktok-frame-wrap" style="display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0.75rem; background:radial-gradient(circle, #143f2d 0%, #092117 100%); text-align:center;">
+        <div style="width:40px; height:40px; border-radius:50%; background:#0f2b1f; border:1.5px solid #ebd48e; display:flex; align-items:center; justify-content:center; margin-bottom:0.4rem;">
+          <svg style="width:20px; height:20px; fill:#ebd48e;" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.298-.002.595.042.88.13V9.4a6.33 6.33 0 0 0-1-.08A6.34 6.34 0 0 0 3 15.66a6.34 6.34 0 0 0 10.82 4.49 6.27 6.27 0 0 0 1.95-4.48V8.75a8.16 8.16 0 0 0 4.82 1.57V6.87c-.334-.047-.667-.107-1-.18z"/></svg>
+        </div>
+        <p style="color:#ffffff; font-weight:600; font-size:0.72rem; margin-bottom:0.4rem; line-height:1.25;">${escapeHtml(title)}</p>
+        <a href="${escapeHtml(clipUrl)}" target="_blank" rel="noopener" class="btn btn-gold" style="padding:0.3rem 0.75rem; font-size:0.72rem;">
+          ▶ ชมบน TikTok
+        </a>
+      </div>
+    `;
+  }
+
+  card.innerHTML = `
+    <div class="tiktok-card-header">
+      <div class="tiktok-card-author">
+        <svg style="width:16px; height:16px; fill:#ebd48e;" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.298-.002.595.042.88.13V9.4a6.33 6.33 0 0 0-1-.08A6.34 6.34 0 0 0 3 15.66a6.34 6.34 0 0 0 10.82 4.49 6.27 6.27 0 0 0 1.95-4.48V8.75a8.16 8.16 0 0 0 4.82 1.57V6.87c-.334-.047-.667-.107-1-.18z"/></svg>
+        <span>${escapeHtml(author)}</span>
+      </div>
+      ${tag ? `<span class="tiktok-badge-pill">${escapeHtml(tag)}</span>` : ''}
+    </div>
+    ${mediaHtml}
+    <div class="tiktok-card-body">
+      <h4 class="tiktok-card-title">${escapeHtml(title)}</h4>
+      <div class="tiktok-card-action">
+        <span style="font-size:0.78rem; color:#94a3b8;">RMHome Official Clip</span>
+        <a href="${escapeHtml(clipUrl)}" target="_blank" rel="noopener" class="btn-open-tiktok-clip">
+          ชมคลิปนี้บน TikTok ➔
+        </a>
+      </div>
+    </div>
+  `;
+
+  return card;
+}
+
+function openAllTikTokModal() {
+  const modal = document.getElementById('allTikTokModal');
+  const grid = document.getElementById('allTikTokModalGrid');
+  const countText = document.getElementById('allTikTokModalCountText');
+  if (!modal || !grid) return;
+
+  const clips = getStoredTikTokClipsForWeb();
+  if (countText) {
+    countText.textContent = `(ทั้งหมด ${clips.length} คลิป)`;
+  }
+
+  grid.innerHTML = '';
+  clips.forEach(clip => {
+    grid.appendChild(createTikTokCardNode(clip));
+  });
+
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
 function renderTikTokFeed() {
   const container = document.getElementById('tiktokGridContainer');
   if (!container) return;
 
   const clips = getStoredTikTokClipsForWeb();
+  const totalCount = clips.length;
+
+  const badgeWrap = document.getElementById('tiktokCountBadgeWrap');
+  const moreCountText = document.getElementById('tiktokMoreCountText');
+  const toggleBtn = document.getElementById('btnToggleAllTikTok');
+
+  if (totalCount > 3) {
+    if (badgeWrap) badgeWrap.style.display = 'block';
+    const remaining = totalCount - 3;
+    if (moreCountText) {
+      moreCountText.textContent = `🎬 มีอีก ${remaining} คลิปผลงานบน TikTok (คลิกเพื่อดูทั้งหมด ${totalCount} คลิป ➔)`;
+    }
+  } else {
+    if (badgeWrap) badgeWrap.style.display = 'none';
+  }
+
+  if (toggleBtn && !toggleBtn._hasModalClick) {
+    toggleBtn._hasModalClick = true;
+    toggleBtn.addEventListener('click', () => openAllTikTokModal());
+  }
+
   container.innerHTML = '';
 
-  if (clips.length === 0) {
-    container.innerHTML = `
-      <div style="grid-column:1/-1; text-align:center; padding:3rem; color:#94a3b8; background:rgba(4,20,14,0.6); border-radius:16px; border:1px dashed rgba(212,175,55,0.3);">
-        <p style="font-size:1.1rem; color:#ffd700; margin-bottom:0.5rem;">📱 ยังไม่มีคลิป TikTok ในระบบ</p>
-        <p style="font-size:0.88rem; color:#cbd5e1;">แอดมินสามารถแปะลิงก์คลิปจาก TikTok ผ่านระบบหลังบ้านเพื่ออัปเดตขึ้นหน้านี้ได้ทันที</p>
-      </div>
-    `;
+  if (totalCount === 0) {
     return;
   }
 
-  clips.forEach(clip => {
-    const card = document.createElement('article');
-    card.className = 'tiktok-card';
-    const videoId = clip.videoId || extractTikTokVideoId(clip.url);
-    const author = clip.author || '@rm.home.design.co';
-    const tag = clip.tag || 'คลิปผลงานจริง';
-    const clipUrl = clip.url || `https://www.tiktok.com/@rm.home.design.co/video/${videoId}`;
-
-    let mediaHtml = '';
-    if (videoId) {
-      mediaHtml = `
-        <div class="tiktok-frame-wrap">
-          <iframe 
-            src="https://www.tiktok.com/embed/v2/${videoId}" 
-            title="${clip.title}"
-            loading="lazy" 
-            allowfullscreen 
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture">
-          </iframe>
-        </div>
-      `;
-    } else {
-      mediaHtml = `
-        <div class="tiktok-frame-wrap" style="display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0.75rem; background:radial-gradient(circle, #0e3d29 0%, #03140d 100%); text-align:center;">
-          <div style="width:40px; height:40px; border-radius:50%; background:#010101; border:1.5px solid #25f4ee; display:flex; align-items:center; justify-content:center; margin-bottom:0.4rem; box-shadow:0 0 10px rgba(37,244,238,0.4);">
-            <svg style="width:20px; height:20px; fill:#fff;" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.298-.002.595.042.88.13V9.4a6.33 6.33 0 0 0-1-.08A6.34 6.34 0 0 0 3 15.66a6.34 6.34 0 0 0 10.82 4.49 6.27 6.27 0 0 0 1.95-4.48V8.75a8.16 8.16 0 0 0 4.82 1.57V6.87c-.334-.047-.667-.107-1-.18z"/></svg>
-          </div>
-          <p style="color:#ffffff; font-weight:600; font-size:0.72rem; margin-bottom:0.4rem; line-height:1.25;">${clip.title}</p>
-          <a href="${clipUrl}" target="_blank" rel="noopener" class="btn btn-gold" style="padding:0.25rem 0.65rem; font-size:0.68rem; border-radius:50px;">
-            ▶ ชมบน TikTok
-          </a>
-        </div>
-      `;
-    }
-
-    card.innerHTML = `
-      <div class="tiktok-card-header">
-        <div class="tiktok-card-author">
-          <svg style="width:16px; height:16px; fill:#25f4ee;" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.298-.002.595.042.88.13V9.4a6.33 6.33 0 0 0-1-.08A6.34 6.34 0 0 0 3 15.66a6.34 6.34 0 0 0 10.82 4.49 6.27 6.27 0 0 0 1.95-4.48V8.75a8.16 8.16 0 0 0 4.82 1.57V6.87c-.334-.047-.667-.107-1-.18z"/></svg>
-          <span>${author}</span>
-        </div>
-        <span class="tiktok-badge-pill">${tag}</span>
-      </div>
-      ${mediaHtml}
-      <div class="tiktok-card-body">
-        <h4 class="tiktok-card-title">${clip.title}</h4>
-        <div class="tiktok-card-action">
-          <span style="font-size:0.78rem; color:#94a3b8;">RMHome Official Clip</span>
-          <a href="${clipUrl}" target="_blank" rel="noopener" class="btn-open-tiktok-clip">
-            ชมคลิปนี้บน TikTok ➔
-          </a>
-        </div>
-      </div>
-    `;
-
-    container.appendChild(card);
+  // แสดงบนหน้าแรกไม่เกิน 3 คลิป เพื่อไม่ให้ขึ้นแถวใหม่รกหน้าเว็บ ส่วนที่เกินเปิดในป๊อบอัพ #allTikTokModal
+  const displayedClips = clips.slice(0, 3);
+  displayedClips.forEach(clip => {
+    container.appendChild(createTikTokCardNode(clip));
   });
 }
 
@@ -3017,12 +3230,8 @@ function renderWorkflow() {
   if (!container) return;
 
   let workflow = [];
-  try {
-    const raw = localStorage.getItem('rm_workflow');
-    if (raw) workflow = JSON.parse(raw);
-  } catch (e) {}
-
-  if (!workflow || workflow.length === 0) {
+  const raw = localStorage.getItem('rm_workflow');
+  if (raw === null) {
     workflow = [
       { step: '01', title: 'ปรึกษา & สำรวจที่ดินระยอง ฟรี', desc: 'ทีมสถาปนิกและวิศวกรเข้าสำรวจสภาพดิน ทิศทางแดด ลม และผังเมืองระยอง เพื่อประเมินความเป็นไปได้' },
       { step: '02', title: 'ออกแบบ 3D & ปรับฟังก์ชัน', desc: 'เขียนแบบบ้าน 3D เสมือนจริง ปรับแก้ตามความพึงพอใจและฟังก์ชันการใช้งานของครอบครัวคุณ' },
@@ -3031,6 +3240,13 @@ function renderWorkflow() {
       { step: '05', title: 'ลงมือก่อสร้างตามมาตรฐาน QC', desc: 'วิศวกรและโฟร์แมนควบคุมงานทุกวัน ส่งรายงานความคืบหน้าภาพถ่ายและวิดีโอ 360 องศาให้ท่านทราบ' },
       { step: '06', title: 'ตรวจรับ & ส่งมอบบ้านพร้อมอยู่', desc: 'ทำความสะอาดแบบ Big Cleaning ส่งมอบกุญแจ ใบรับประกันโครงสร้าง 20 ปี และของขวัญขึ้นบ้านใหม่' }
     ];
+  } else {
+    try {
+      const parsed = JSON.parse(raw);
+      workflow = Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      workflow = [];
+    }
   }
 
   container.innerHTML = '';
@@ -3038,9 +3254,9 @@ function renderWorkflow() {
     const card = document.createElement('div');
     card.className = 'step-card';
     card.innerHTML = `
-      <div class="step-number">${escapeHtml(wf.step || (idx + 1).toString().padStart(2, '0'))}</div>
-      <h4>${escapeHtml(wf.title)}</h4>
-      <p>${escapeHtml(wf.desc)}</p>
+      <div class="step-number">${escapeHtml(wf.step !== undefined ? wf.step : (idx + 1).toString().padStart(2, '0'))}</div>
+      <h4>${escapeHtml(wf.title || '')}</h4>
+      <p>${escapeHtml(wf.desc || '')}</p>
     `;
     container.appendChild(card);
   });
@@ -3091,7 +3307,8 @@ function renderSiteInfo() {
     };
     const raw = localStorage.getItem('rm_site_info');
     if (!raw) return;
-    const info = { ...SITE_DEFAULTS, ...JSON.parse(raw) };
+    const parsedInfo = JSON.parse(raw);
+    const info = (parsedInfo && typeof parsedInfo === 'object') ? parsedInfo : {};
 
     const cleanStr = (v) => (v === undefined || v === null) ? '' : String(v).trim();
     const toggleEl = (el, visible) => {
@@ -3218,15 +3435,15 @@ function renderSiteInfo() {
     applyText('siteFooterAbout', info.footerAbout);
     applyText('siteFooterCopyright', info.footerCopyright);
 
-    // LINE Links & Socials
+    // LINE Links & Socials (เคารพค่าว่างหากแอดมินลบออก ไม่เติมค่าเริ่มต้นกลับมา)
     let lineLink = cleanStr(info.lineUrl);
     let lineId = cleanStr(info.lineId);
     if (lineId === '@sunny_anavin' || lineId === '@sunny') lineId = 'sunny_anavin';
     if (lineLink.includes('@sunny_anavin') || lineLink.includes('/R/ti/p/@')) {
       lineLink = 'https://line.me/ti/p/~sunny_anavin';
     }
-    window.RM_LINE_URL = lineLink || 'https://line.me/ti/p/~sunny_anavin';
-    window.RM_LINE_ID = lineId || 'sunny_anavin';
+    window.RM_LINE_URL = lineLink;
+    window.RM_LINE_ID = lineId;
 
     const bannerLink = document.getElementById('siteLineBannerLink');
     const bannerText = document.getElementById('siteLineIdText');
@@ -3252,7 +3469,14 @@ function renderSiteInfo() {
     }
 
     const floatLink = document.getElementById('siteFloatLineLink');
-    if (floatLink && lineLink) floatLink.href = lineLink;
+    if (floatLink) {
+      if (!lineLink) {
+        toggleEl(floatLink, false);
+      } else {
+        toggleEl(floatLink, true);
+        floatLink.href = lineLink;
+      }
+    }
   } catch (e) {}
 }
 
@@ -3263,25 +3487,22 @@ function renderServiceAreas() {
     const data = JSON.parse(raw);
     if (!data || typeof data !== 'object') return;
 
+    const provVal = (data.provinces !== undefined && data.provinces !== null) ? String(data.provinces).trim() : '';
     const provEl = document.getElementById('secAreasProvinces');
-    if (provEl && data.provinces) {
-      provEl.textContent = data.provinces;
+    if (provEl) {
+      provEl.textContent = provVal;
+      provEl.style.display = provVal ? '' : 'none';
     }
 
     const grid = document.getElementById('siteAreasGrid');
-    if (grid && Array.isArray(data.districts) && data.districts.length > 0) {
+    if (grid) {
+      const districtsArr = Array.isArray(data.districts) ? data.districts.filter(d => d && d.trim()) : [];
+      const provincesArr = provVal ? provVal.split(/[·,]/).map(p => p.trim()).filter(Boolean) : [];
       const pinSvg = '<svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" /></svg>';
-      const districtHtml = data.districts
-        .filter(d => d && d.trim())
-        .map(d => `<div class="area-pill">${pinSvg}<span>${escapeHtml(d.trim())}</span></div>`)
-        .join('');
-      const provincesList = (data.provinces || '')
-        .split(/[·,]/)
-        .map(p => p.trim())
-        .filter(Boolean)
-        .map(p => `<div class="area-pill area-pill-gold">${pinSvg}<span>${escapeHtml(p)}</span></div>`)
-        .join('');
+      const districtHtml = districtsArr.map(d => `<div class="area-pill">${pinSvg}<span>${escapeHtml(d.trim())}</span></div>`).join('');
+      const provincesList = provincesArr.map(p => `<div class="area-pill area-pill-gold">${pinSvg}<span>${escapeHtml(p)}</span></div>`).join('');
       grid.innerHTML = districtHtml + provincesList;
+      grid.style.display = (districtHtml || provincesList) ? '' : 'none';
     }
   } catch (e) {}
 }
@@ -3291,6 +3512,7 @@ function renderServiceAreas() {
 // ==========================================================================
 (function initCloudRealtime() {
   function refreshAllUI() {
+    if (typeof renderHeroSlides === 'function') renderHeroSlides();
     if (typeof renderHouseGrid === 'function') renderHouseGrid();
     if (typeof renderReviews === 'function') renderReviews();
     if (typeof renderServices === 'function') renderServices();
@@ -3324,6 +3546,8 @@ function initAllCenterModals() {
   const closeHousesBtn = document.getElementById('closeAllHousesModalBtn');
   const allReviewsModal = document.getElementById('allReviewsModal');
   const closeReviewsBtn = document.getElementById('closeAllReviewsModalBtn');
+  const allTikTokModal = document.getElementById('allTikTokModal');
+  const closeTikTokBtn = document.getElementById('closeAllTikTokModalBtn');
   const btnOpenUserReviewFromAll = document.getElementById('btnOpenUserReviewFromAllModal');
 
   function closeAllHouses() {
@@ -3333,6 +3557,11 @@ function initAllCenterModals() {
 
   function closeAllReviews() {
     if (allReviewsModal) allReviewsModal.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function closeAllTikTok() {
+    if (allTikTokModal) allTikTokModal.classList.remove('open');
     document.body.style.overflow = '';
   }
 
@@ -3347,6 +3576,13 @@ function initAllCenterModals() {
   if (allReviewsModal) {
     allReviewsModal.addEventListener('click', (e) => {
       if (e.target === allReviewsModal) closeAllReviews();
+    });
+  }
+
+  if (closeTikTokBtn) closeTikTokBtn.addEventListener('click', closeAllTikTok);
+  if (allTikTokModal) {
+    allTikTokModal.addEventListener('click', (e) => {
+      if (e.target === allTikTokModal) closeAllTikTok();
     });
   }
 
@@ -3366,6 +3602,7 @@ function initAllCenterModals() {
     if (e.key === 'Escape') {
       closeAllHouses();
       closeAllReviews();
+      closeAllTikTok();
     }
   });
 }
