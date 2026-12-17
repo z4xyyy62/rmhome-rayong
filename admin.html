@@ -768,6 +768,31 @@
           <span class="badge-trend green" id="servicesCountBadge" style="font-size:0.82rem;">4 บริการ</span>
         </div>
 
+        <!-- Form: แก้ไขข้อความหัวข้อหมวดบริการครบวงจร -->
+        <form id="servicesHeadingForm" style="margin-bottom:1.5rem; background:#f8fafc; padding:1.25rem 1.5rem; border-radius:12px; border:1px solid #e2e8f0;">
+          <h4 style="font-size:1.05rem; font-weight:700; color:#0f172a; margin-bottom:0.85rem;">✏️ แก้ไขข้อความหัวข้อด้านบนหมวดบริการครบวงจร</h4>
+          <div class="form-grid-2col" style="margin-bottom:0.85rem;">
+            <div class="form-group">
+              <label class="form-label" for="editSrvSectionBadge">ป้ายกำกับด้านบน (Badge)</label>
+              <input type="text" id="editSrvSectionBadge" class="form-control" placeholder="เช่น OUR SERVICES">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="editSrvSectionTitle">หัวข้อหลัก (รองรับ &lt;span class="text-gold-gradient"&gt;คำสีทอง&lt;/span&gt;)</label>
+              <input type="text" id="editSrvSectionTitle" class="form-control" placeholder="เช่น บริการครบวงจร &lt;span class=&quot;text-gold-gradient&quot;&gt;ของเรา&lt;/span&gt;">
+            </div>
+            <div class="form-group full-width">
+              <label class="form-label" for="editSrvSectionSubtitle">คำอธิบายใต้หัวข้อ</label>
+              <textarea id="editSrvSectionSubtitle" class="form-control" rows="2" placeholder="กรอกคำอธิบายใต้หัวข้อ หรือลบออกทั้งหมดเพื่อซ่อน"></textarea>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:0.85rem; flex-wrap:wrap;">
+            <button type="submit" class="btn-green-submit" id="btnSaveServicesHeading" style="padding:0.6rem 1.35rem;">
+              💾 บันทึกข้อความหัวข้อ
+            </button>
+            <span id="servicesHeadingFeedback" style="display:none; font-size:0.85rem; color:#15803d; font-weight:600;">✅ บันทึกข้อความเรียบร้อยแล้ว!</span>
+          </div>
+        </form>
+
         <!-- Form: เพิ่มบริการใหม่ -->
         <form id="serviceAddForm" style="margin-bottom:2rem;">
           <h4 style="font-size:1.05rem; font-weight:700; color:#0f172a; margin-bottom:1rem;">+ เพิ่มบริการใหม่</h4>
@@ -1910,8 +1935,8 @@
     </div>
   </div>
 
-  <script src="js/cloud-sync.js?v=20261216v10"></script>
-  <script src="js/admin.js?v=20261216v10"></script>
+  <script src="js/cloud-sync.js?v=20261217v11"></script>
+  <script src="js/admin.js?v=20261217v11"></script>
 </body>
 </html>
 

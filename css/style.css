@@ -1681,14 +1681,22 @@ button, input, select, textarea {
 }
 
 .services-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 1.5rem;
   max-width: 980px;
   margin: 0 auto;
 }
 
+.services-grid[data-srv-count="1"] .service-item-card {
+  flex: 0 1 560px;
+  max-width: 100%;
+}
+
 .service-item-card {
+  flex: 0 1 calc((100% - 1.5rem) / 2);
+  min-width: 0;
   background: rgba(45, 10, 16, 0.78);
   border: 1px solid rgba(212, 175, 55, 0.22);
   border-radius: var(--radius-lg);
@@ -3125,9 +3133,10 @@ textarea.form-control {
   .stat-item:nth-child(2)::after {
     display: none;
   }
-  .house-grid, .why-grid, .reviews-grid, .services-grid {
+  .house-grid, .why-grid, .reviews-grid {
     grid-template-columns: 1fr;
   }
+  .services-grid .service-item-card,
   .workflow-grid .step-card {
     flex: 0 1 100%;
   }
@@ -4595,16 +4604,22 @@ textarea.form-control {
     padding: 1.75rem 0 !important;
   }
   .services-grid {
-    display: grid !important;
-    grid-template-columns: repeat(2, 1fr) !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
     gap: 0.5rem !important;
   }
   .service-item-card {
+    flex: 0 1 calc((100% - 0.5rem) / 2) !important;
     padding: 0.65rem 0.6rem !important;
     border-radius: 8px !important;
     display: flex !important;
     flex-direction: column !important;
     min-height: 0 !important;
+  }
+  .services-grid[data-srv-count="1"] .service-item-card {
+    flex: 0 1 100% !important;
+    max-width: 100% !important;
   }
   .service-item-title {
     font-size: 0.78rem !important;

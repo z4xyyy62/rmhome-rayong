@@ -2819,6 +2819,7 @@ function renderServices() {
   }
 
   container.innerHTML = '';
+  container.setAttribute('data-srv-count', String(services.length));
   services.forEach(srv => {
     const card = document.createElement('div');
     card.className = 'service-item-card';
@@ -3468,8 +3469,14 @@ function renderSiteInfo() {
     applyText('secModelsSubtitle', info.secModelsSubtitle);
     applyHtml('secCalcTitle', info.secCalcTitle);
     applyText('secCalcSubtitle', info.secCalcSubtitle);
-    applyHtml('secServicesTitle', info.secServicesTitle);
-    applyText('secServicesSubtitle', info.secServicesSubtitle);
+    if (info.secServicesBadge !== undefined) {
+      const srvBadgeEl = document.getElementById('secServicesBadge');
+      applyText('secServicesBadge', info.secServicesBadge, srvBadgeEl ? srvBadgeEl.closest('.section-tag') : null);
+    }
+    const hasSrvTitle = applyHtml('secServicesTitle', info.secServicesTitle);
+    const hasSrvSub = applyText('secServicesSubtitle', info.secServicesSubtitle);
+    const srvAccent = document.querySelector('#services .title-accent-bar');
+    if (srvAccent) toggleEl(srvAccent, hasSrvTitle || hasSrvSub);
     if (info.secStandardsBadge !== undefined) {
       const stdBadgeEl = document.getElementById('secStandardsBadge');
       applyText('secStandardsBadge', info.secStandardsBadge, stdBadgeEl ? stdBadgeEl.closest('.section-tag') : null);
