@@ -2828,7 +2828,7 @@ function renderServices() {
 
     card.innerHTML = `
       <div class="service-icon-box">
-        <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M12 3L2 12h3v8h6v-6h2v6h6v-8h3L12 3z"/></svg>
       </div>
       <div class="service-item-body">
         <h4 class="service-item-title">${escapeHtml(srv.title || '')}${tagHtml}</h4>
