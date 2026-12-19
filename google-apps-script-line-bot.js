@@ -1,25 +1,8 @@
-/**
- * ============================================================================
- * RM HOME RAYONG - Google Apps Script LINE Notification & Sheet Bridge
- * ============================================================================
- * โค้ดสำหรับวางใน Google Apps Script (extensions -> Apps Script)
- * ทำหน้าที่:
- * 1. รับข้อมูลลูกค้าที่กรอกแบบฟอร์มจากหน้าเว็บ RM HOME
- * 2. บันทึกลงตาราง Google Sheets อัตโนมัติ (เก็บ Lead ประวัติลูกค้า)
- * 3. ส่งข้อความแจ้งเตือน Flex Message ดีไซน์หรูหราเข้า LINE ของทีมงาน/กลุ่มแอดมินทันที
- *    พร้อมปุ่มคลิกโทรออกหาลูกค้าได้ทันที
- * ============================================================================
- */
 
-// ----------------------------------------------------------------------------
-// ⚙️ 1. การตั้งค่าระบบ (Configuration)
-// ----------------------------------------------------------------------------
-// ใส่ Channel Access Token จาก LINE Developers Console (Messaging API)
 const LINE_CHANNEL_ACCESS_TOKEN = 'YOUR_LINE_CHANNEL_ACCESS_TOKEN_HERE';
 
-// ใส่ Group ID (ขึ้นต้นด้วย C...) หรือ User ID (ขึ้นต้นด้วย U...) ของแอดมิน
-// หากต้องการส่งแบบ Broadcast เข้า LINE OA ของทุกคนที่ติดตาม ให้ใส่ 'BROADCAST'
-const TARGET_LINE_ID = 'BROADCAST'; // หรือ 'Cxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+const TARGET_LINE_ID = 'BROADCAST'; // 
+  
 
 // ชื่อชีตที่จะใช้เก็บข้อมูล
 const SHEET_NAME = 'Leads_ลูกค้าติดต่อ';

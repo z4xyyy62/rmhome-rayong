@@ -925,8 +925,8 @@ function openHouseModalById(houseId) {
     <!-- 2. Thumbnail Strip (Multi-angle photos & Floor plans) -->
     <div class="modal-gallery-thumbs-wrap" id="modalThumbStrip">
       ${gallery.map((imgUrl, i) => `
-        <div class="modal-gallery-thumb-item ${i === 0 ? 'active' : ''}" data-index="${i}" data-src="${imgUrl}">
-          <img src="${imgUrl}" alt="${house.title} thumb ${i + 1}" loading="lazy">
+        <div class="modal-gallery-thumb-item ${i === 0 ? 'active' : ''}" data-index="${i}" data-src="${escapeHtml(imgUrl)}">
+          <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(house.title)} thumb ${i + 1}" loading="lazy">
           <span class="thumb-tag">${getImgTag(imgUrl, i)}</span>
         </div>
       `).join('')}
@@ -937,15 +937,15 @@ function openHouseModalById(houseId) {
       <div>
         <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.35rem;">
           <span style="background:linear-gradient(135deg, #0e3d29, #145338); color:#ffd700; border:1px solid #d4af37; padding:0.2rem 0.75rem; border-radius:9999px; font-size:0.78rem; font-weight:700;">
-            ${house.category || 'โมเดิร์น'}
+            ${escapeHtml(house.category || 'โมเดิร์น')}
           </span>
           <span style="background:rgba(212,175,55,0.15); color:#ffd700; border:1px solid rgba(212,175,55,0.4); padding:0.2rem 0.75rem; border-radius:9999px; font-size:0.78rem;">
-            ${house.type || 'แบบบ้านพร้อมสร้าง'}
+            ${escapeHtml(house.type || 'แบบบ้านพร้อมสร้าง')}
           </span>
         </div>
-        <h2 style="font-size:1.85rem; color:#fff; font-weight:800; font-family:var(--font-serif); margin:0.35rem 0;">${house.title}</h2>
+        <h2 style="font-size:1.85rem; color:#fff; font-weight:800; font-family:var(--font-serif); margin:0.35rem 0;">${escapeHtml(house.title)}</h2>
         <div style="font-size:0.9rem; color:#a7f3d0; display:flex; align-items:center; gap:0.4rem;">
-          <span>ทำเลรองรับ: ${house.location || 'จังหวัดระยอง และพื้นที่เศรษฐกิจ EEC'}</span>
+          <span>ทำเลรองรับ: ${escapeHtml(house.location || 'จังหวัดระยอง และพื้นที่เศรษฐกิจ EEC')}</span>
         </div>
       </div>
       <div style="text-align:right;">
@@ -983,7 +983,7 @@ function openHouseModalById(houseId) {
       <h4 style="color:#ffd700; font-size:1rem; margin-bottom:0.4rem; display:flex; align-items:center; gap:0.4rem;">
         รายละเอียดโครงการ (RMHome Design):
       </h4>
-      <p style="color:#e2e8f0; line-height:1.75; font-size:0.95rem; margin:0;">${house.description || 'แบบบ้านคุณภาพพรีเมียมจาก RMHome ระยอง ออกแบบฟังก์ชันครบครัน คุมงบได้จริง 100%'}</p>
+      <p style="color:#e2e8f0; line-height:1.75; font-size:0.95rem; margin:0;">${escapeHtml(house.description || 'แบบบ้านคุณภาพพรีเมียมจาก RMHome ระยอง ออกแบบฟังก์ชันครบครัน คุมงบได้จริง 100%')}</p>
     </div>
 
     <!-- 6. Features & Plan Specs written by Admin -->
@@ -995,7 +995,7 @@ function openHouseModalById(houseId) {
         ${features.map(f => `
           <div style="font-size:0.9rem; color:#cbd5e1; display:flex; align-items:flex-start; gap:0.5rem; background:rgba(255,255,255,0.03); border:1px solid rgba(212,175,55,0.15); padding:0.65rem 0.85rem; border-radius:8px;">
             <span style="color:#ffd700; font-size:0.85rem; line-height:1.4;">✦</span>
-            <span style="line-height:1.5;">${f}</span>
+            <span style="line-height:1.5;">${escapeHtml(f)}</span>
           </div>
         `).join('')}
       </div>
@@ -1013,7 +1013,7 @@ function openHouseModalById(houseId) {
       </div>
       <div style="display:flex; gap:0.75rem; align-items:center;">
         <button class="btn btn-outline-gold" id="btnModalCloseSecondary" style="padding:0.65rem 1.2rem; border-radius:8px;">ปิด</button>
-        <a href="#contact" class="btn btn-gold" onclick="selectHouseToConsult('${house.title}')" style="padding:0.65rem 1.35rem; border-radius:8px; font-weight:700;">
+        <a href="#contact" class="btn btn-gold" id="btnModalConsultHouse" style="padding:0.65rem 1.35rem; border-radius:8px; font-weight:700;">
           ปรึกษาสร้างแบบนี้ ➔
         </a>
       </div>
@@ -1068,8 +1068,21 @@ function openHouseModalById(houseId) {
   const secondaryClose = modalContent.querySelector('#btnModalCloseSecondary');
   if (secondaryClose) {
     secondaryClose.addEventListener('click', () => {
-      modalBackdrop.classList.remove('open');
-      document.body.style.overflow = '';
+      if (typeof window.closeModal === 'function') {
+        window.closeModal();
+      } else {
+        modalBackdrop.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+    });
+  }
+
+  const consultBtn = modalContent.querySelector('#btnModalConsultHouse');
+  if (consultBtn) {
+    consultBtn.addEventListener('click', () => {
+      if (typeof window.selectHouseToConsult === 'function') {
+        window.selectHouseToConsult(house.title || '');
+      }
     });
   }
 

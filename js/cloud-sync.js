@@ -21,7 +21,7 @@
   function encodeForCloud(value) {
     if (Array.isArray(value)) {
       if (value.length === 0) return { __rm_empty_array: true };
-      return value;
+      return value.map(encodeForCloud);
     }
     if (value && typeof value === 'object') {
       if (Object.keys(value).length === 0) return { __rm_empty_obj: true };
