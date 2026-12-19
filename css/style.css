@@ -4032,6 +4032,11 @@ textarea.form-control {
   fill: currentColor;
 }
 
+#orbitSpinIcon {
+  display: inline-flex;
+  align-items: center;
+}
+
 .btn-orbit-control:hover {
   background: #17523a;
   border-color: var(--gold-matte);

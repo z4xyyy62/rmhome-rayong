@@ -205,7 +205,7 @@
 
       <!-- Slide Indicator Badge -->
       <div class="slide-indicator-badge" id="slideIndicatorBadge">
-        🎄 1/2 RMHome Villa
+        1/2 RMHome Villa
       </div>
     </div>
 
@@ -336,10 +336,10 @@
       <!-- Portfolio View Switcher (สลับระหว่าง โหมดวงโคจร 3D Orbit กับ ตารางแบบเดิม) -->
       <div class="portfolio-view-switcher" id="portfolioViewSwitcher">
         <button type="button" class="view-mode-pill active" id="btnModeOrbit" data-mode="orbit">
-          <span>🪐</span> โหมดวงโคจร 3D Orbit (หมุนวนรอบ)
+          โหมดวงโคจร 3D Orbit (หมุนวนรอบ)
         </button>
         <button type="button" class="view-mode-pill" id="btnModeGrid" data-mode="grid">
-          <span>⊞</span> โหมดตารางปกติ (แบบเดิม)
+          โหมดตารางปกติ (แบบเดิม)
         </button>
       </div>
 
@@ -363,7 +363,7 @@
 
           <button type="button" class="btn-orbit-control btn-orbit-toggle" id="btnOrbitToggleSpin"
             title="หยุด/เริ่มหมุนอัตโนมัติ">
-            <span id="orbitSpinIcon">⏸️</span>
+            <span id="orbitSpinIcon" data-state="playing"><svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z" /></svg></span>
             <span id="orbitSpinText">หยุดหมุนชั่วคราว</span>
           </button>
 
@@ -375,7 +375,7 @@
           </button>
         </div>
         <p class="orbit-guide-hint">
-          💡 <b>คำแนะนำ:</b> นำเมาส์ชี้เพื่อหยุดดูรายละเอียด | คลิกที่การ์ดเพื่อดึงมาข้างหน้า | หรือคลิก <b>"ดูสเปก
+          <b>คำแนะนำ:</b> นำเมาส์ชี้เพื่อหยุดดูรายละเอียด | คลิกที่การ์ดเพื่อดึงมาข้างหน้า | หรือคลิก <b>"ดูสเปก
             &amp; แปลน"</b> เพื่อดูรายละเอียดเต็ม
         </p>
       </div>
@@ -385,8 +385,7 @@
       <div id="housesCountBadgeWrap" class="reviews-badge-wrap"
         style="display:none; text-align:center; margin: 0 auto 1.5rem auto;">
         <button type="button" id="btnToggleAllHouses" class="reviews-more-pill" title="คลิกสลับดูผลงานทั้งหมด">
-          <span class="pill-sparkle">✨</span>
-          <span id="housesMoreCountText">ยังมีอีก X แบบบ้าน/ผลงานจริง (คลิกเพื่อดูทั้งหมด ➔)</span>
+                    <span id="housesMoreCountText">ยังมีอีก X แบบบ้าน/ผลงานจริง (คลิกเพื่อดูทั้งหมด ➔)</span>
         </button>
       </div>
 
@@ -396,7 +395,7 @@
         <article class="house-card" data-category="nordic">
           <div class="house-img-wrap">
             <img src="assets/images/house-nordic.jpg" alt="แบบบ้านนอร์ดิก RM-Nordic Grand ระยอง">
-            <span class="house-tag-badge has-ribbon">🔥 ซีรีส์ยอดนิยม 2026</span>
+            <span class="house-tag-badge has-ribbon">ซีรีส์ยอดนิยม 2026</span>
           </div>
           <div class="house-body">
             <span class="house-meta-code">SERIES: NORDIC LUXURY</span>
@@ -447,7 +446,7 @@
         <article class="house-card" data-category="mansion">
           <div class="house-img-wrap">
             <img src="assets/images/house-mansion.jpg" alt="แบบบ้านคฤหาสน์หรู RM-Mansion Elite ระยอง">
-            <span class="house-tag-badge" style="border-color:var(--color-gold-300);">⭐ ULTRA LUXURY</span>
+            <span class="house-tag-badge" style="border-color:var(--color-gold-300);">ULTRA LUXURY</span>
           </div>
           <div class="house-body">
             <span class="house-meta-code">SERIES: MODERN LUXURY</span>
@@ -498,7 +497,7 @@
         <article class="house-card" data-category="tropical">
           <div class="house-img-wrap">
             <img src="assets/images/house-tropical.jpg" alt="แบบบ้านพูลวิลล่า RM-Tropical Pool Villa ระยอง">
-            <span class="house-tag-badge">🌴 RESORT STYLE</span>
+            <span class="house-tag-badge">RESORT STYLE</span>
           </div>
           <div class="house-body">
             <span class="house-meta-code">SERIES: TROPICAL VILLA</span>
@@ -723,7 +722,7 @@
 
         <!-- Result Side -->
         <div class="calc-result-side">
-          <span class="result-badge">✨ ผลประมาณการงบประมาณ</span>
+          <span class="result-badge">ผลประมาณการงบประมาณ</span>
           <div class="result-headline">งบก่อสร้างประมาณการ (รวมฐานราก)</div>
           <div class="result-grand-price" id="calcTotalPrice">฿ 3.70 ล้านบาท</div>
 
@@ -917,8 +916,7 @@
         style="display:none; text-align:center; margin-bottom:1.35rem;">
         <button type="button" id="btnToggleAllTikTok" class="reviews-more-pill"
           title="คลิกเพื่อดูคลิปผลงาน TikTok ทั้งหมด">
-          <span class="pill-sparkle">🎬</span>
-          <span id="tiktokMoreCountText">มีอีก 1 คลิปผลงานบน TikTok (คลิกเพื่อดูทั้งหมด ➔)</span>
+                    <span id="tiktokMoreCountText">มีอีก 1 คลิปผลงานบน TikTok (คลิกเพื่อดูทั้งหมด ➔)</span>
         </button>
       </div>
 
@@ -944,12 +942,11 @@
         <div style="display:inline-flex; align-items:center; justify-content:center; gap:0.65rem; flex-wrap:wrap;">
           <button type="button" id="btnToggleAllHighlights" class="reviews-more-pill"
             title="คลิกเพื่อเปิดดูป๊อบอัพสไลด์รูปส่งมอบบ้านทั้งหมด">
-            <span class="pill-sparkle">📸</span>
-            <span id="highlightsMoreCountText">ดูรูปส่งมอบบ้านทั้งหมดแบบสไลด์ ➔</span>
+                        <span id="highlightsMoreCountText">ดูรูปส่งมอบบ้านทั้งหมดแบบสไลด์ ➔</span>
           </button>
           <button type="button" id="btnToggleSectionHandoverSlide" class="reviews-more-pill"
             title="หยุดหรือเล่นสไลด์รูปภาพ">
-            ⏸ หยุดเลื่อนชั่วคราว
+            หยุดเลื่อนชั่วคราว
           </button>
         </div>
       </div>
@@ -1130,8 +1127,7 @@
           <div id="reviewsCountBadgeWrap" class="reviews-badge-wrap" style="display:none;">
             <button type="button" id="btnToggleAllReviews" class="reviews-more-pill"
               title="คลิกเพื่อสลับดูรีวิวทั้งหมด">
-              <span class="pill-sparkle">✨</span>
-              <span id="reviewsMoreCountText">ยังมีอีก 1 รีวิวจากลูกค้าจริง (คลิกเพื่อดูทั้งหมด ➔)</span>
+                            <span id="reviewsMoreCountText">ยังมีอีก 1 รีวิวจากลูกค้าจริง (คลิกเพื่อดูทั้งหมด ➔)</span>
             </button>
           </div>
         </div>
@@ -1325,7 +1321,7 @@
               ส่งข้อมูลเพื่อนัดหมายปรึกษาวิศวกรฟรี
             </button>
             <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:0.75rem;">
-              🔒 ข้อมูลของท่านจะถูกเก็บเป็นความลับสูงสุดตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล (PDPA)
+              ข้อมูลของท่านจะถูกเก็บเป็นความลับสูงสุดตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล (PDPA)
             </p>
           </form>
         </div>
@@ -1385,7 +1381,7 @@
         <div>
           <h4 class="footer-heading">ที่ตั้งสำนักงานระยอง</h4>
           <div class="footer-contact-info">
-            <div id="siteAddressFooter">📍 41/5 หมู่ 4 หมู่บ้านหนองตะแบก ต.ตาขัน อ.บ้านค่าย จ.ระยอง 21120</div>
+            <div id="siteAddressFooter">41/5 หมู่ 4 หมู่บ้านหนองตะแบก ต.ตาขัน อ.บ้านค่าย จ.ระยอง 21120</div>
             <div>โทร: <a href="tel:0912998797" id="siteFooterPhoneLink"
                 style="color:var(--color-gold-300);">091-299-8797</a></div>
             <div>LINE: <a href="https://line.me/ti/p/~sunny_anavin" target="_blank" rel="noopener"
@@ -1433,7 +1429,7 @@
 
       <div class="user-review-modal-header">
         <div class="section-tag" style="text-align:left; margin-bottom:0.4rem;">
-          <span class="gold-badge">✍️ SHARE YOUR EXPERIENCE</span>
+          <span class="gold-badge">SHARE YOUR EXPERIENCE</span>
         </div>
         <h3 class="user-review-modal-title">ร่วมแชร์ <span class="text-gold-gradient">ความประทับใจกับ RM HOME</span>
         </h3>
@@ -1487,7 +1483,7 @@
           <label class="form-label">แนบรูปถ่ายบ้าน หรือรูปโปรไฟล์ของคุณ (ถ้ามี)</label>
           <div style="display:flex; align-items:center; gap:0.85rem; flex-wrap:wrap;">
             <button type="button" class="btn-review-upload" id="btnUserReviewUploadImg">
-              📷 เลือกรูปถ่าย
+              เลือกรูปถ่าย
             </button>
             <span id="userReviewFileName" style="font-size:0.82rem; color:#94a3b8;">ยังไม่ได้เลือกไฟล์
               (ระบบจะย่อรูปให้อัตโนมัติ)</span>
@@ -1503,8 +1499,7 @@
         <div class="user-review-actions">
           <button type="button" class="btn-cancel-modal" id="btnCancelUserReview">ยกเลิก</button>
           <button type="submit" class="btn-review-add-gold" id="btnSubmitUserReview" style="padding:0.75rem 1.75rem;">
-            <span class="btn-gold-icon">✍️</span>
-            <span class="btn-gold-text">ส่งรีวิวความประทับใจ</span>
+                        <span class="btn-gold-text">ส่งรีวิวความประทับใจ</span>
           </button>
         </div>
       </form>
@@ -1554,7 +1549,7 @@
         <div style="margin-top:0.75rem;">
           <button type="button" class="btn btn-gold" id="btnOpenUserReviewFromAllModal"
             style="padding:0.55rem 1.4rem; font-size:0.85rem; cursor:pointer;">
-            ✍️ + เขียนรีวิวความประทับใจของคุณ
+            + เขียนรีวิวความประทับใจของคุณ
           </button>
         </div>
       </div>
@@ -1616,7 +1611,7 @@
       <div class="handover-popup-controls">
         <button type="button" class="btn btn-outline-gold" id="btnToggleHandoverSlide"
           style="padding:0.45rem 1.1rem; font-size:0.84rem;">
-          ⏸ หยุดเลื่อนชั่วคราว
+          หยุดเลื่อนชั่วคราว
         </button>
       </div>
     </div>
@@ -1705,7 +1700,7 @@
   </div>
 
   <!-- Cute Animated GIF-style Snowman (มนุษย์หิมะตัวเล็กดุ๊กดิ๊ก ขอบล่างซ้าย) -->
-  <div class="bottom-snowman" id="bottomSnowman" title="สวัสดีปีใหม่จาก RM Home ⛄" aria-label="มนุษย์หิมะต้อนรับ">
+  <div class="bottom-snowman" id="bottomSnowman" title="สวัสดีปีใหม่จาก RM Home" aria-label="มนุษย์หิมะต้อนรับ">
     <svg class="snowman-svg" viewBox="0 0 60 76" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <radialGradient id="snowmanBodyGrad" cx="35%" cy="30%" r="65%">

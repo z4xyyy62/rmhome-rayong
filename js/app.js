@@ -79,8 +79,8 @@ function initHeroSlider() {
 
     if (badgeEl) {
       badgeEl.innerHTML = currentSlide === 0
-        ? '🎄 1/2 RMHome Villa'
-        : '🎁 2/2 Christmas Promo';
+        ? '1/2 RMHome Villa'
+        : '2/2 Christmas Promo';
     }
 
     restartAutoSlide();
@@ -491,7 +491,7 @@ function renderHouseGrid() {
     const remaining = totalFiltered - 3;
 
     if (moreCountText) {
-      moreCountText.textContent = `✨ มีอีก ${remaining} แบบบ้าน/ผลงานจริง (คลิกเพื่อดูทั้งหมดกลางจอ ➔)`;
+      moreCountText.textContent = `มีอีก ${remaining} แบบบ้าน/ผลงานจริง (คลิกเพื่อดูทั้งหมดกลางจอ ➔)`;
     }
     if (bottomCountText) {
       bottomCountText.textContent = `${totalFiltered} หลัง`;
@@ -660,7 +660,7 @@ function renderOrbitCarousel(houses) {
   if (orbitCardsData.length === 0) {
     track.innerHTML = `
       <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); text-align:center; color:#94a3b8; background:rgba(3,15,10,0.85); padding:2rem; border-radius:12px; border:1px dashed #d4af37;">
-        <p style="color:#ffd700; font-size:1.1rem; margin-bottom:0.25rem;">🏠 ไม่พบแบบบ้านในหมวดหมู่นี้</p>
+        <p style="color:#ffd700; font-size:1.1rem; margin-bottom:0.25rem;">ไม่พบแบบบ้านในหมวดหมู่นี้</p>
         <p style="font-size:0.85rem;">กรุณาเลือกหมวดหมู่อื่นด้านบน</p>
       </div>
     `;
@@ -686,9 +686,9 @@ function renderOrbitCarousel(houses) {
         <span class="orbit-card-series">SERIES: ${escapeHtml((item.category || 'Modern').toUpperCase())}</span>
         <h4 class="orbit-card-title">${escapeHtml(item.title)}</h4>
         <div class="orbit-card-specs">
-          <span>📐 ${item.area || '250'} ตร.ม.</span>
-          <span>🛏️ ${item.bedrooms || '3'} นอน</span>
-          <span>🚿 ${item.bathrooms || '3'} น้ำ</span>
+          <span>${item.area || '250'} ตร.ม.</span>
+          <span>${item.bedrooms || '3'} นอน</span>
+          <span>${item.bathrooms || '3'} น้ำ</span>
         </div>
         <div class="orbit-card-footer">
           <div class="orbit-card-price">
@@ -759,7 +759,10 @@ function initOrbitCarouselEngine() {
   if (btnToggle) {
     btnToggle.onclick = () => {
       orbitIsPlaying = !orbitIsPlaying;
-      if (iconSpan) iconSpan.textContent = orbitIsPlaying ? '⏸️' : '▶';
+      if (iconSpan) {
+        iconSpan.innerHTML = orbitIsPlaying ? '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z" /></svg>' : '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>';
+        iconSpan.dataset.state = orbitIsPlaying ? 'playing' : 'paused';
+      }
       if (textSpan) textSpan.textContent = orbitIsPlaying ? 'หยุดหมุนชั่วคราว' : 'เริ่มหมุนต่อ';
     };
   }
@@ -769,7 +772,7 @@ function initOrbitCarouselEngine() {
       orbitIsPlaying = false;
     });
     stage.addEventListener('mouseleave', () => {
-      if (!btnToggle || (btnToggle.querySelector('#orbitSpinIcon') && btnToggle.querySelector('#orbitSpinIcon').textContent === '⏸️')) {
+      if (!btnToggle || (btnToggle.querySelector('#orbitSpinIcon') && btnToggle.querySelector('#orbitSpinIcon').dataset.state !== 'paused')) {
         orbitIsPlaying = true;
       }
     });
@@ -915,7 +918,7 @@ function openHouseModalById(houseId) {
         รูปที่ 1/${gallery.length} • ${getImgTag(gallery[0], 0)}
       </div>
       <div class="gallery-zoom-hint">
-        📐 คลิกภาพเพื่อสลับมุมมอง &amp; แปลน
+        คลิกภาพเพื่อสลับมุมมอง &amp; แปลน
       </div>
     </div>
 
@@ -942,7 +945,7 @@ function openHouseModalById(houseId) {
         </div>
         <h2 style="font-size:1.85rem; color:#fff; font-weight:800; font-family:var(--font-serif); margin:0.35rem 0;">${house.title}</h2>
         <div style="font-size:0.9rem; color:#a7f3d0; display:flex; align-items:center; gap:0.4rem;">
-          <span>📍 ทำเลรองรับ: ${house.location || 'จังหวัดระยอง และพื้นที่เศรษฐกิจ EEC'}</span>
+          <span>ทำเลรองรับ: ${house.location || 'จังหวัดระยอง และพื้นที่เศรษฐกิจ EEC'}</span>
         </div>
       </div>
       <div style="text-align:right;">
@@ -954,23 +957,23 @@ function openHouseModalById(houseId) {
     <!-- 4. Quick Specifications Grid (4 Columns) -->
     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:0.75rem; background:rgba(7,31,22,0.85); border:1px solid rgba(212,175,55,0.3); border-radius:14px; padding:1.15rem; margin-bottom:1.5rem; text-align:center;">
       <div>
-        <div style="font-size:0.75rem; color:var(--text-dim); margin-bottom:0.2rem;">📐 พื้นที่ใช้สอย</div>
+        <div style="font-size:0.75rem; color:var(--text-dim); margin-bottom:0.2rem;">พื้นที่ใช้สอย</div>
         <strong style="font-size:1.1rem; color:#fff; font-weight:700;">${house.area} ตร.ม.</strong>
       </div>
       <div>
-        <div style="font-size:0.75rem; color:var(--text-dim); margin-bottom:0.2rem;">🏢 จำนวนชั้น</div>
+        <div style="font-size:0.75rem; color:var(--text-dim); margin-bottom:0.2rem;">จำนวนชั้น</div>
         <strong style="font-size:1.1rem; color:#fff; font-weight:700;">${house.floors || '1'} ชั้น</strong>
       </div>
       <div>
-        <div style="font-size:0.75rem; color:var(--text-dim); margin-bottom:0.2rem;">🛏️ ห้องนอน</div>
+        <div style="font-size:0.75rem; color:var(--text-dim); margin-bottom:0.2rem;">ห้องนอน</div>
         <strong style="font-size:1.1rem; color:#fff; font-weight:700;">${house.bedrooms} ห้อง</strong>
       </div>
       <div>
-        <div style="font-size:0.75rem; color:var(--text-dim); margin-bottom:0.2rem;">🚿 ห้องน้ำ</div>
+        <div style="font-size:0.75rem; color:var(--text-dim); margin-bottom:0.2rem;">ห้องน้ำ</div>
         <strong style="font-size:1.1rem; color:#fff; font-weight:700;">${house.bathrooms} ห้อง</strong>
       </div>
       <div>
-        <div style="font-size:0.75rem; color:var(--text-dim); margin-bottom:0.2rem;">🚗 ที่จอดรถ</div>
+        <div style="font-size:0.75rem; color:var(--text-dim); margin-bottom:0.2rem;">ที่จอดรถ</div>
         <strong style="font-size:1.1rem; color:#fff; font-weight:700;">${house.parking} คัน</strong>
       </div>
     </div>
@@ -978,7 +981,7 @@ function openHouseModalById(houseId) {
     <!-- 5. Description written by Admin -->
     <div style="margin-bottom:1.75rem; background:rgba(6,36,23,0.5); border-left:3px solid #d4af37; padding:1rem 1.25rem; border-radius:0 12px 12px 0;">
       <h4 style="color:#ffd700; font-size:1rem; margin-bottom:0.4rem; display:flex; align-items:center; gap:0.4rem;">
-        <span>📝</span> รายละเอียดโครงการ (RMHome Design):
+        รายละเอียดโครงการ (RMHome Design):
       </h4>
       <p style="color:#e2e8f0; line-height:1.75; font-size:0.95rem; margin:0;">${house.description || 'แบบบ้านคุณภาพพรีเมียมจาก RMHome ระยอง ออกแบบฟังก์ชันครบครัน คุมงบได้จริง 100%'}</p>
     </div>
@@ -1002,10 +1005,10 @@ function openHouseModalById(houseId) {
     <div style="display:flex; gap:0.85rem; justify-content:space-between; align-items:center; flex-wrap:wrap; padding-top:1.25rem; border-top:1px solid rgba(212,175,55,0.2);">
       <div style="display:flex; gap:0.75rem; align-items:center; flex-wrap:wrap;">
         <a href="tel:0912998797" class="btn" style="background:linear-gradient(135deg, #0e3d29, #145338); color:#ffd700; border:1px solid #d4af37; padding:0.65rem 1.25rem; font-weight:700; display:inline-flex; align-items:center; gap:0.5rem; text-decoration:none; border-radius:8px;">
-          <span>📞</span> โทรปรึกษาวิศวกร: 091-299-8797
+          โทรปรึกษาวิศวกร: 091-299-8797
         </a>
         <a href="${window.RM_LINE_URL || 'https://line.me/ti/p/~sunny_anavin'}" target="_blank" rel="noopener" class="btn btn-modal-line" style="background:#06c755; color:#fff; padding:0.65rem 1.25rem; font-weight:600; display:inline-flex; align-items:center; gap:0.5rem; text-decoration:none; border-radius:8px;">
-          <span>💬</span> ขอแปลนฉบับเต็มทาง LINE
+          ขอแปลนฉบับเต็มทาง LINE
         </a>
       </div>
       <div style="display:flex; gap:0.75rem; align-items:center;">
@@ -1383,13 +1386,13 @@ function initContactForm() {
     const message = messageInput ? messageInput.value.trim() : 'ไม่มีข้อความเพิ่มเติม';
 
     if (!name || !phone) {
-      showToast('⚠️ กรุณากรอกชื่อและเบอร์โทรศัพท์สำหรับติดต่อกลับ');
+      showToast('กรุณากรอกชื่อและเบอร์โทรศัพท์สำหรับติดต่อกลับ');
       return;
     }
 
     const submitBtn = form.querySelector('button[type="submit"]');
     const originalText = submitBtn.textContent;
-    submitBtn.textContent = '⏳ กำลังส่งข้อมูล...';
+    submitBtn.textContent = 'กำลังส่งข้อมูล...';
     submitBtn.disabled = true;
 
     // Save lead to localStorage for Admin Report
@@ -1412,7 +1415,7 @@ function initContactForm() {
       submitBtn.disabled = false;
       form.reset();
 
-      showToast(`✨ ขอบคุณคุณ ${name} ทีมวิศวกร RMHome ระยอง ได้รับข้อมูลแล้ว และจะติดต่อกลับที่ ${phone} ภายใน 24 ชม.`);
+      showToast(`ขอบคุณคุณ ${name} ทีมวิศวกร RMHome ระยอง ได้รับข้อมูลแล้ว และจะติดต่อกลับที่ ${phone} ภายใน 24 ชม.`);
     }, 1000);
   });
 }
@@ -2550,7 +2553,7 @@ function renderReviews() {
     if (badgeWrap) badgeWrap.style.display = 'block';
     const remaining = totalCount - 3;
     if (moreCountText) {
-      moreCountText.textContent = `✨ มีอีก ${remaining} รีวิวจากลูกค้าจริง (คลิกเพื่อดูทั้งหมดกลางจอ ➔)`;
+      moreCountText.textContent = `มีอีก ${remaining} รีวิวจากลูกค้าจริง (คลิกเพื่อดูทั้งหมดกลางจอ ➔)`;
     }
   } else {
     if (badgeWrap) badgeWrap.style.display = 'none';
@@ -2670,7 +2673,7 @@ function initUserReviewModal() {
       const file = fileInput.files && fileInput.files[0];
       if (!file) return;
 
-      if (fileNameSpan) fileNameSpan.textContent = `📷 ${file.name}`;
+      if (fileNameSpan) fileNameSpan.textContent = `${file.name}`;
 
       const reader = new FileReader();
       reader.onload = (e) => {
@@ -2791,7 +2794,7 @@ function initUserReviewModal() {
       window.dispatchEvent(new Event('contentUpdated'));
 
       // Friendly notification
-      alert(`🎉 ขอบคุณ คุณ"${nameVal}" มากครับสำหรับรีวิวความประทับใจ!\n\nรีวิวของคุณได้รับการบันทึกและแสดงบนเว็บไซต์ รวมถึงส่งไปยังแดชบอร์ดแอดมินเรียบร้อยแล้วครับ ✨`);
+      alert(`ขอบคุณ คุณ"${nameVal}" มากครับสำหรับรีวิวความประทับใจ!\n\nรีวิวของคุณได้รับการบันทึกและแสดงบนเว็บไซต์ รวมถึงส่งไปยังแดชบอร์ดแอดมินเรียบร้อยแล้วครับ`);
     });
   }
 }
@@ -2886,7 +2889,7 @@ function renderStandards() {
 const DEFAULT_TIKTOK_CLIPS = [
   {
     id: 'tiktok_01',
-    title: '🏡 พาชมแบบบ้านสไตล์นอร์ดิกสร้างเสร็จจริง อ.ปลวกแดง ระยอง คุมงบได้ 100% สเปกวิศวกร กว.',
+    title: 'พาชมแบบบ้านสไตล์นอร์ดิกสร้างเสร็จจริง อ.ปลวกแดง ระยอง คุมงบได้ 100% สเปกวิศวกร กว.',
     url: 'https://www.tiktok.com/@rm.home.design.co/video/7312345678901234567',
     videoId: '7312345678901234567',
     tag: 'พาชมบ้านจริง',
@@ -2895,7 +2898,7 @@ const DEFAULT_TIKTOK_CLIPS = [
   },
   {
     id: 'tiktok_02',
-    title: '🌴 ส่งมอบบ้านพูลวิลล่าสไตล์โมเดิร์น พร้อมสระว่ายน้ำระบบเกลือ อ.แกลง ระยอง สวยตรงปก 100%',
+    title: 'ส่งมอบบ้านพูลวิลล่าสไตล์โมเดิร์น พร้อมสระว่ายน้ำระบบเกลือ อ.แกลง ระยอง สวยตรงปก 100%',
     url: 'https://www.tiktok.com/@rm.home.design.co/video/7323456789012345678',
     videoId: '7323456789012345678',
     tag: 'ส่งมอบบ้าน',
@@ -2904,7 +2907,7 @@ const DEFAULT_TIKTOK_CLIPS = [
   },
   {
     id: 'tiktok_03',
-    title: '👷‍♂️ วิศวกรตรวจงานตอกเสาเข็มลึกถึงชั้นดินดาน (Solid Soil Layer) มั่นใจบ้านไม่ทรุดตัวในระยอง',
+    title: 'วิศวกรตรวจงานตอกเสาเข็มลึกถึงชั้นดินดาน (Solid Soil Layer) มั่นใจบ้านไม่ทรุดตัวในระยอง',
     url: 'https://www.tiktok.com/@rm.home.design.co/video/7334567890123456789',
     videoId: '7334567890123456789',
     tag: 'งานวิศวกรรม',
@@ -3037,7 +3040,7 @@ function renderTikTokFeed() {
     if (badgeWrap) badgeWrap.style.display = 'block';
     const remaining = totalCount - 3;
     if (moreCountText) {
-      moreCountText.textContent = `🎬 มีอีก ${remaining} คลิปผลงานบน TikTok (คลิกเพื่อดูทั้งหมด ${totalCount} คลิป ➔)`;
+      moreCountText.textContent = `มีอีก ${remaining} คลิปผลงานบน TikTok (คลิกเพื่อดูทั้งหมด ${totalCount} คลิป ➔)`;
     }
   } else {
     if (badgeWrap) badgeWrap.style.display = 'none';
@@ -3187,12 +3190,12 @@ function openAllHighlightsModal() {
 
   if (toggleSlideBtn) {
     toggleSlideBtn.style.display = items.length >= 2 ? '' : 'none';
-    toggleSlideBtn.textContent = '⏸ หยุดเลื่อนชั่วคราว';
+    toggleSlideBtn.textContent = 'หยุดเลื่อนชั่วคราว';
     if (!toggleSlideBtn._boundToggle) {
       toggleSlideBtn._boundToggle = true;
       toggleSlideBtn.addEventListener('click', () => {
         const paused = track.classList.toggle('is-paused');
-        toggleSlideBtn.textContent = paused ? '▶ เลื่อนต่ออัตโนมัติ' : '⏸ หยุดเลื่อนชั่วคราว';
+        toggleSlideBtn.textContent = paused ? 'เลื่อนต่ออัตโนมัติ' : 'หยุดเลื่อนชั่วคราว';
       });
     }
   }
@@ -3214,7 +3217,7 @@ function renderHighlightsFeed() {
   if (items.length > 0) {
     if (badgeWrap) badgeWrap.style.display = 'block';
     if (moreCountText) {
-      moreCountText.textContent = `📸 เปิดป๊อบอัพสไลด์ทั้งหมด (${items.length} รูป) ➔`;
+      moreCountText.textContent = `เปิดป๊อบอัพสไลด์ทั้งหมด (${items.length} รูป) ➔`;
     }
   } else {
     if (badgeWrap) badgeWrap.style.display = 'none';
@@ -3231,7 +3234,7 @@ function renderHighlightsFeed() {
       toggleSectionSlideBtn._boundClick = true;
       toggleSectionSlideBtn.addEventListener('click', () => {
         const paused = track.classList.toggle('is-paused');
-        toggleSectionSlideBtn.textContent = paused ? '▶ เลื่อนต่ออัตโนมัติ' : '⏸ หยุดเลื่อนชั่วคราว';
+        toggleSectionSlideBtn.textContent = paused ? 'เลื่อนต่ออัตโนมัติ' : 'หยุดเลื่อนชั่วคราว';
       });
     }
   }
@@ -3436,7 +3439,7 @@ function renderSiteInfo() {
 
     const addrMainEl = document.getElementById('siteAddressMain');
     applyText('siteAddressMain', info.address, addrMainEl ? addrMainEl.closest('.direct-item') : null);
-    applyText('siteAddressFooter', info.address, null, '📍 ');
+    applyText('siteAddressFooter', info.address, null, '');
 
     // หมวด 2: Hero & สถิติ
     const heroBadgeEl = document.getElementById('heroBadgeText');
