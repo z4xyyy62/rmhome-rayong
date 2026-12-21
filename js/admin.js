@@ -130,6 +130,11 @@ document.addEventListener('DOMContentLoaded', () => {
     localStorage.removeItem('rm_admin_users');
     localStorage.removeItem('rm_admin_session');
     sessionStorage.removeItem('rm_admin_session');
+    // หากยังไม่มีเซสชันล็อกอิน ให้ล้างแคชข้อมูลลูกค้าออกจากเครื่องทันที
+    if (!window.RMAuth || !window.RMAuth.hasSession()) {
+      localStorage.removeItem('rm_leads');
+      localStorage.removeItem('rm_line_webhook_url');
+    }
   } catch (e) {}
 
   purgeLegacyDummyData();
@@ -184,6 +189,9 @@ function getActiveSession() {
 function clearActiveSession() {
   _currentAdminProfile = null;
   _cloudSyncStarted = false;
+  if (window.CloudSync && typeof window.CloudSync.stopRealtimeListener === 'function') {
+    window.CloudSync.stopRealtimeListener();
+  }
   if (window.RMAuth) window.RMAuth.signOut();
   // ล้างแคชข้อมูลลูกค้าออกจากเบราว์เซอร์เมื่อออกจากระบบ
   try {

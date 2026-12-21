@@ -92,6 +92,17 @@
   const _saveChains = {};
   let _uiBadgeUpdater = null;
   let _realtimeTimer = null;
+  let _sseSources = [];
+  let _realtimeCallback = null;
+  let _visibilityBound = false;
+  let _syncInFlight = false;
+
+  function closeSseStreams() {
+    _sseSources.forEach(es => {
+      try { es.close(); } catch (e) {}
+    });
+    _sseSources = [];
+  }
 
   function isAdminContext() {
     try {
@@ -415,29 +426,47 @@
       }
     },
 
-    // ฟังการเปลี่ยนแปลงข้อมูลแบบ Real-time (Polling Timestamp + ตรวจ Inbox สำหรับ Admin)
+    stopRealtimeListener: function () {
+      if (_realtimeTimer) {
+        clearInterval(_realtimeTimer);
+        _realtimeTimer = null;
+      }
+      closeSseStreams();
+      _realtimeCallback = null;
+    },
+
+    // ฟังการเปลี่ยนแปลงข้อมูลแบบ Real-time ทันที (Firebase SSE <250ms + Fallback Poll 3 วิ + Focus Sync)
     startRealtimeListener: function (callback) {
       const baseUrl = this.getUrl();
       if (!baseUrl) return;
-      if (_realtimeTimer) clearInterval(_realtimeTimer);
+      CloudSync.stopRealtimeListener();
+      _realtimeCallback = callback;
 
       _listenerLastTs = Math.max(_listenerLastTs, parseInt(originalGetItem('rm_last_sync_timestamp') || '0', 10) || 0);
 
-      _realtimeTimer = setInterval(async () => {
-        try {
-          const hasPending = Object.keys(_pendingSaveCount).some(k => _pendingSaveCount[k] > 0);
-          if (hasPending) return;
+      async function checkForUpdates(forceInboxOnly) {
+        if (_syncInFlight) return;
+        const hasPending = Object.keys(_pendingSaveCount).some(k => _pendingSaveCount[k] > 0);
+        if (hasPending) return;
 
+        _syncInFlight = true;
+        try {
           const adminMode = isAdminContext();
           const token = await getAuthToken();
           if (adminMode && !token) return;
 
-          // Admin: ตรวจ inbox เสมอ เผื่อมีลูกค้าเพิ่งส่งฟอร์ม/รีวิวเข้ามา
           let inboxUpdated = false;
           if (adminMode && token) {
             const gotLeads = await drainInbox(baseUrl, token, 'lead_inbox', 'rm_leads', 'lead');
             const gotReviews = await drainInbox(baseUrl, token, 'review_inbox', 'rm_reviews', 'rev');
             inboxUpdated = gotLeads || gotReviews;
+          }
+
+          if (forceInboxOnly) {
+            if (inboxUpdated && typeof _realtimeCallback === 'function') {
+              _realtimeCallback({ rm_leads: true, rm_reviews: true });
+            }
+            return;
           }
 
           const res = await fetch(appendQuery(`${baseUrl}/rmhome/rm_last_sync_timestamp.json`, {
@@ -457,14 +486,80 @@
           if ((cloudTs && typeof cloudTs === 'number' && cloudTs > currentLocalTs) || inboxUpdated) {
             if (cloudTs && typeof cloudTs === 'number') _listenerLastTs = Math.max(_listenerLastTs, cloudTs);
             const updatedData = await CloudSync.fetchAll();
-            if ((updatedData || inboxUpdated) && typeof callback === 'function') {
-              callback(updatedData);
+            if ((updatedData || inboxUpdated) && typeof _realtimeCallback === 'function') {
+              _realtimeCallback(updatedData);
             }
           }
         } catch (e) {
           // ignore network hiccups
+        } finally {
+          _syncInFlight = false;
         }
-      }, 7000);
+      }
+
+      // 1) เปิด Firebase SSE Stream สำหรับการแจ้งเตือนแบบทันที (<250ms)
+      async function openSseStreams() {
+        if (typeof EventSource === 'undefined') return;
+        closeSseStreams();
+
+        const adminMode = isAdminContext();
+        const token = await getAuthToken();
+        if (adminMode && !token) return;
+
+        const addStream = (path, onChange) => {
+          try {
+            const url = appendQuery(`${baseUrl}/${path}`, { auth: token });
+            const es = new EventSource(url);
+            let initialized = false;
+            const handleEvent = (ev) => {
+              if (!initialized) {
+                initialized = true;
+                return;
+              }
+              onChange(ev);
+            };
+            es.addEventListener('put', handleEvent);
+            es.addEventListener('patch', handleEvent);
+            es.onerror = () => {
+              // ปิด stream ที่หลุด ให้ fallback poll ทำงานต่อโดยไม่ค้าง error
+              try { es.close(); } catch (e) {}
+            };
+            _sseSources.push(es);
+          } catch (e) {}
+        };
+
+        // สตรีม timestamp สำหรับทุกการแก้เนื้อหาหน้าเว็บ (ทั้งลูกค้าและแอดมิน)
+        addStream('rmhome/rm_last_sync_timestamp.json', () => checkForUpdates(false));
+
+        // สำหรับ Admin: สตรีมกล่องรับข้อมูลลูกค้าและรีวิวใหม่แบบทันที
+        if (adminMode && token) {
+          addStream('lead_inbox.json', () => checkForUpdates(true));
+          addStream('review_inbox.json', () => checkForUpdates(true));
+        }
+      }
+
+      openSseStreams();
+
+      // 2) Fallback Poll ทุก 3 วินาที (พักเมื่อพับแท็บเพื่อไม่เปลืองแบต/เน็ต)
+      _realtimeTimer = setInterval(() => {
+        if (document.hidden) return;
+        checkForUpdates(false);
+      }, 3000);
+
+      // 3) รีเฟรชทันทีเมื่อสลับกลับมาเปิดแท็บ
+      if (!_visibilityBound) {
+        _visibilityBound = true;
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden && _realtimeCallback) {
+            checkForUpdates(false);
+          }
+        });
+        window.addEventListener('focus', () => {
+          if (_realtimeCallback) {
+            checkForUpdates(false);
+          }
+        });
+      }
     },
 
     pushAllLocalToCloud: async function () {

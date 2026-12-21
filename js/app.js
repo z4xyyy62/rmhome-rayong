@@ -382,41 +382,41 @@ function createHouseCardNode(item) {
   card.setAttribute('data-category', getCategorySlug(item.categorySlug || item.category));
   card.setAttribute('data-id', item.id);
 
-  const priceText = item.budget.includes('ล้าน') ? item.budget : `${item.budget} ล้านบาท`;
+  const priceText = (item.budget || '').includes('ล้าน') ? item.budget : `${item.budget || ''} ล้านบาท`;
 
   card.innerHTML = `
     <div class="house-img-wrap">
-      <img src="${item.cover}" alt="${item.title}" loading="lazy" onerror="this.src='assets/images/house-nordic.jpg'">
-      <span class="house-tag-badge has-ribbon">${item.type || 'แบบบ้าน'}</span>
+      <img src="${escapeHtml(item.cover || 'assets/images/house-nordic.jpg')}" alt="${escapeHtml(item.title || '')}" loading="lazy" onerror="this.src='assets/images/house-nordic.jpg'">
+      <span class="house-tag-badge has-ribbon">${escapeHtml(item.type || 'แบบบ้าน')}</span>
     </div>
     <div class="house-body">
-      <span class="house-meta-code">SERIES: ${normalizeCategoryName(item.category || item.categorySlug).toUpperCase()}</span>
-      <h3 class="house-name">${item.title}</h3>
+      <span class="house-meta-code">SERIES: ${escapeHtml(normalizeCategoryName(item.category || item.categorySlug).toUpperCase())}</span>
+      <h3 class="house-name">${escapeHtml(item.title || '')}</h3>
       <div class="house-specs-list">
         <div class="spec-pill">
           <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
-          <span>${item.area} ตร.ม.</span>
+          <span>${escapeHtml(item.area || '-')} ตร.ม.</span>
         </div>
         <div class="spec-pill">
           <svg viewBox="0 0 24 24"><path d="M19.5 4H4.5A2.5 2.5 0 0 0 2 6.5v11A2.5 2.5 0 0 0 4.5 20h15a2.5 2.5 0 0 0 2.5-2.5v-11A2.5 2.5 0 0 0 19.5 4zm-7 3a2 2 0 1 1-2 2 2 2 0 0 1 2-2zm-4.5 10a1.5 1.5 0 0 1-1.5-1.5V14h7v1.5a1.5 1.5 0 0 1-1.5 1.5h-4z"/></svg>
-          <span>${item.bedrooms} ห้องนอน</span>
+          <span>${escapeHtml(item.bedrooms || '-')} ห้องนอน</span>
         </div>
         <div class="spec-pill">
           <svg viewBox="0 0 24 24"><path d="M20 13V4.83C20 3.27 18.73 2 17.17 2c-.75 0-1.47.3-2 .83l-1.25 1.25c-.16-.05-.33-.08-.51-.08h-2.82c-.18 0-.35.03-.51.08L8.83 2.83C8.3 2.3 7.58 2 6.83 2 5.27 2 4 3.27 4 4.83V13H2v6c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2v-6h-2z"/></svg>
-          <span>${item.bathrooms} ห้องน้ำ</span>
+          <span>${escapeHtml(item.bathrooms || '-')} ห้องน้ำ</span>
         </div>
         <div class="spec-pill">
           <svg viewBox="0 0 24 24"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
-          <span>${item.parking} ที่จอดรถ</span>
+          <span>${escapeHtml(item.parking || '-')} ที่จอดรถ</span>
         </div>
       </div>
       <div class="house-footer">
         <div class="house-price-block">
           <span class="price-label">ราคาเริ่มต้นพร้อมสร้าง</span>
-          <span class="price-val">฿ ${priceText}</span>
+          <span class="price-val">฿ ${escapeHtml(priceText)}</span>
         </div>
-        <button class="btn btn-outline-gold btn-view-house" data-house-id="${item.id}">
-          ดูสเปก & แปลน
+        <button class="btn btn-outline-gold btn-view-house" data-house-id="${escapeHtml(item.id)}">
+          ดูสเปก &amp; แปลน
         </button>
       </div>
     </div>
@@ -1391,7 +1391,7 @@ function initContactForm() {
 
   if (!form) return;
 
-  form.addEventListener('submit', (e) => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
 
     const name = document.getElementById('formName').value.trim();
@@ -1412,7 +1412,6 @@ function initContactForm() {
     submitBtn.textContent = 'กำลังส่งข้อมูล...';
     submitBtn.disabled = true;
 
-    // Save lead to localStorage for Admin Report
     const leadData = {
       name,
       phone,
@@ -1421,19 +1420,16 @@ function initContactForm() {
       message: message || 'สนใจสร้างบ้านกับ RMHome',
       status: 'new'
     };
-    saveLeadToLocalStorage(leadData);
 
-    // Send LINE Webhook notification if configured
+    // ส่งเข้า Cloud Inbox และแจ้งเตือน LINE พร้อมกันทันที (ไม่มีดีเลย์ปลอม)
     sendLineWebhookNotification(leadData);
+    await saveLeadToLocalStorage(leadData);
 
-    // Simulate instant secure processing
-    setTimeout(() => {
-      submitBtn.textContent = originalText;
-      submitBtn.disabled = false;
-      form.reset();
+    submitBtn.textContent = originalText;
+    submitBtn.disabled = false;
+    form.reset();
 
-      showToast(`ขอบคุณคุณ ${name} ทีมวิศวกร RMHome ระยอง ได้รับข้อมูลแล้ว และจะติดต่อกลับที่ ${phone} ภายใน 24 ชม.`);
-    }, 1000);
+    showToast(`ขอบคุณคุณ ${name} ทีมวิศวกร RMHome ระยอง ได้รับข้อมูลแล้ว และจะติดต่อกลับที่ ${phone} ภายใน 24 ชม.`);
   });
 }
 
@@ -1448,7 +1444,7 @@ function formatLeadDateTime(d = new Date()) {
   return `เวลา ${hours}:${minutes} น. วันที่ ${day} ${month} ${year}`;
 }
 
-function saveLeadToLocalStorage(newLead) {
+async function saveLeadToLocalStorage(newLead) {
   try {
     let leads = [];
     const raw = localStorage.getItem('rm_leads');
@@ -1466,7 +1462,7 @@ function saveLeadToLocalStorage(newLead) {
     leads.unshift(newLead);
     localStorage.setItem('rm_leads', JSON.stringify(leads));
     if (window.CloudSync && window.CloudSync.isConnected() && typeof window.CloudSync.submitPublicLead === 'function') {
-      window.CloudSync.submitPublicLead(newLead);
+      await window.CloudSync.submitPublicLead(newLead);
     }
   } catch (err) {
     console.error('Error saving lead:', err);
