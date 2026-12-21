@@ -1114,6 +1114,7 @@ function initHouseModal() {
     if (msgInput) {
       msgInput.value = `สนใจสร้างแบบบ้าน "${houseTitle}" ต้องการปรึกษาเรื่องแปลงที่ดินและขอรับสเปกวัสดุอย่างละเอียด`;
     }
+    notifyHouseSelected(houseTitle);
   };
 
   if (closeBtn) {
@@ -1474,6 +1475,28 @@ function saveLeadToLocalStorage(newLead) {
 
 const PRICE_CHECK_THROTTLE_MS = 5 * 60 * 1000;
 
+function notifyHouseSelected(houseTitle) {
+  const title = String(houseTitle || '').trim();
+  if (!title) return;
+  try {
+    const key = 'rm_house_select_notified_' + title;
+    const now = Date.now();
+    const last = parseInt(sessionStorage.getItem(key) || '0', 10) || 0;
+    if (now - last < PRICE_CHECK_THROTTLE_MS) return;
+    sessionStorage.setItem(key, String(now));
+  } catch (e) {}
+
+  sendLineWebhookNotification({
+    type: 'house_select',
+    name: 'ลูกค้ากำลังเลือกดูแบบบ้าน',
+    phone: '-',
+    location: '-',
+    budget: title,
+    message: `ลูกค้ากดเลือกแบบบ้าน "${title}" เพื่อขอปรึกษาสร้างบ้าน`,
+    time: formatLeadDateTime(new Date())
+  });
+}
+
 function notifyPriceCheck(area, budgetText, addonsText) {
   try {
     const now = Date.now();
@@ -1495,8 +1518,9 @@ function notifyPriceCheck(area, budgetText, addonsText) {
 
 function sendLineWebhookNotification(lead) {
   try {
-    const webhookUrl = localStorage.getItem('rm_line_webhook_url');
-    if (!webhookUrl || !webhookUrl.trim() || !webhookUrl.trim().startsWith('http')) {
+    const cfgUrl = (window.RM_FIREBASE_CONFIG && window.RM_FIREBASE_CONFIG.lineWebhookUrl) || '';
+    const webhookUrl = (localStorage.getItem('rm_line_webhook_url') || cfgUrl || '').trim();
+    if (!webhookUrl || !webhookUrl.startsWith('http')) {
       return; // Webhook not configured
     }
 
@@ -1506,12 +1530,13 @@ function sendLineWebhookNotification(lead) {
       phone: lead.phone || 'ไม่ระบุเบอร์',
       location: lead.location || 'ไม่ระบุทำเล',
       budget: lead.budget || 'ตามประเมินหน้างาน',
+      rating: lead.rating || 5,
       message: lead.message || 'สนใจสร้างบ้านกับ RMHome',
       time: lead.time || formatLeadDateTime(new Date()),
       isTest: lead.isTest === true
     };
 
-    fetch(webhookUrl.trim(), {
+    fetch(webhookUrl, {
       method: 'POST',
       mode: 'no-cors',
       headers: {
@@ -2822,6 +2847,13 @@ function initUserReviewModal() {
       if (window.CloudSync && window.CloudSync.isConnected() && typeof window.CloudSync.submitPublicReview === 'function') {
         window.CloudSync.submitPublicReview(newReview);
       }
+      sendLineWebhookNotification({
+        type: 'review',
+        name: nameVal,
+        rating: selectedRating,
+        message: textVal,
+        time: formatLeadDateTime(new Date())
+      });
 
       // Close modal & reset
       closeModal();

@@ -637,7 +637,7 @@
           alert('เชื่อมต่อและซิงค์ฐานข้อมูล Cloud สำเร็จแล้ว');
           cloudSyncModal.classList.remove('open');
         } else {
-          alert('บันทึก URL แล้ว แต่ยังซิงค์ไม่ผ่าน กรุณาตรวจสอบว่าล็อกอินด้วยบัญชีแอดมินและตั้งค่า Firebase Rules ตามคู่มือ FIREBASE_SECURITY_SETUP.md เรียบร้อยแล้ว');
+          alert('บันทึก URL แล้ว แต่ยังซิงค์ไม่ผ่าน กรุณาตรวจสอบว่าล็อกอินด้วยบัญชีแอดมินและตั้งค่า Firebase Rules เรียบร้อยแล้ว');
           cloudSyncModal.classList.remove('open');
         }
       };

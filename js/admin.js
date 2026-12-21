@@ -237,7 +237,7 @@ function initAuth() {
   showLoginScreen(loginScreen, true);
 
   if (window.RMAuth && !window.RMAuth.isConfigured()) {
-    setLoginError('ยังไม่ได้ตั้งค่า Firebase Web API Key ในไฟล์ js/firebase-config.js (ดูวิธีตั้งค่าใน FIREBASE_SECURITY_SETUP.md)');
+    setLoginError('ยังไม่ได้ตั้งค่า Firebase Web API Key ในไฟล์ js/firebase-config.js');
   } else if (window.RMAuth && window.RMAuth.hasSession()) {
     window.RMAuth.fetchMyProfile().then((profile) => {
       if (profile) {
