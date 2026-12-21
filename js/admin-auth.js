@@ -241,7 +241,7 @@
         email: cleanEmail,
         name: cleanEmail.split('@')[0],
         role: 'admin',
-        title: String(title || 'แอดมินทั่วไป').slice(0, 60),
+        title: String(title || 'แอดมิน').slice(0, 60),
         createdAt: new Date().toISOString()
       });
       return uid;

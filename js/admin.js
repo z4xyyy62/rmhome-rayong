@@ -378,7 +378,7 @@ async function handleCreateAdminSubmit(emailVal, passwordVal, roleVal, formEl) {
   }
 
   const makeMaster = false;
-  const title = roleVal || 'แอดมินทั่วไป';
+  const title = roleVal || 'แอดมิน';
 
   const btn = formEl ? formEl.querySelector('button[type="submit"]') : null;
   const oldText = btn ? btn.textContent : '';
@@ -420,7 +420,7 @@ function buildAdminUserRows(tbody, users, currentSession) {
 
     const roleBadge = isTargetMaster
       ? `<span class="user-role-badge super">ผู้ดูแลระบบหลัก (Master)</span>`
-      : `<span class="user-role-badge normal">${escapeHtml(user.title || 'แอดมินทั่วไป')}</span>`;
+      : `<span class="user-role-badge normal">${escapeHtml(user.title || 'แอดมิน')}</span>`;
 
     const actionParts = [];
     if (isViewerMaster || isSelf) {
@@ -513,7 +513,7 @@ function initUsersManagement() {
       e.preventDefault();
       const newEmail = document.getElementById('newAdminUsername').value.trim();
       const newPassword = document.getElementById('newAdminPassword').value;
-      const newRole = document.getElementById('newAdminRole').value.trim() || 'แอดมินทั่วไป';
+      const newRole = document.getElementById('newAdminRole').value.trim() || 'แอดมิน';
       handleCreateAdminSubmit(newEmail, newPassword, newRole, addUserForm);
     });
   }
@@ -4371,7 +4371,7 @@ function initTabAdminUsers() {
 
       const email = emailInput ? emailInput.value.trim() : '';
       const password = passwordInput ? passwordInput.value : '';
-      const role = roleSelect ? roleSelect.value : 'แอดมินทั่วไป';
+      const role = roleSelect ? roleSelect.value : 'แอดมิน';
       handleCreateAdminSubmit(email, password, role, form);
     });
   }
