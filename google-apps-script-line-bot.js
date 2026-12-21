@@ -24,6 +24,7 @@ function doPost(e) {
     }
 
     const lead = {
+      type: data.type === 'price_check' ? 'price_check' : 'lead',
       name: data.name || 'ไม่ระบุชื่อ',
       phone: data.phone || 'ไม่ระบุเบอร์โทร',
       location: data.location || 'ไม่ระบุทำเล',
@@ -105,8 +106,8 @@ function appendLeadToSheet(lead) {
       lead.location,
       lead.budget,
       lead.message,
-      lead.isTest ? 'ทดสอบระบบ' : 'ลูกค้าใหม่ (รอติดต่อกลับ)',
-      lead.isTest ? 'ยิงทดสอบจาก Dashboard' : 'ส่งจากฟอร์มหน้าเว็บไซต์'
+      lead.isTest ? 'ทดสอบระบบ' : (lead.type === 'price_check' ? 'กดเช็คราคา (ยังไม่ทิ้งเบอร์)' : 'ลูกค้าใหม่ (รอติดต่อกลับ)'),
+      lead.isTest ? 'ยิงทดสอบจาก Dashboard' : (lead.type === 'price_check' ? 'กดปุ่มเครื่องคำนวณราคา' : 'ส่งจากฟอร์มหน้าเว็บไซต์')
     ]);
 
   } catch (err) {
@@ -120,12 +121,61 @@ function appendLeadToSheet(lead) {
 function sendLineNotification(lead) {
   const cleanPhone = (lead.phone || '').replace(/[^0-9]/g, '');
   const telUrl = cleanPhone ? 'tel:' + cleanPhone : 'https://z4xyyy62.github.io/rmhome-rayong/';
-  const badgeTitle = lead.isTest ? '🧪 ทดสอบระบบแจ้งเตือน LINE' : '🔔 มีลูกค้าติดต่อสร้างบ้านใหม่!';
+  const isPriceCheck = lead.type === 'price_check';
+  const badgeTitle = lead.isTest
+    ? '🧪 ทดสอบระบบแจ้งเตือน LINE'
+    : (isPriceCheck ? '💰 มีลูกค้ากดเช็คราคาบ้าน' : '🔔 มีลูกค้าติดต่อสร้างบ้านใหม่!');
+
+  const contactRows = isPriceCheck ? [] : [
+    {
+      type: 'box',
+      layout: 'horizontal',
+      contents: [
+        { type: 'text', text: '👤 ชื่อลูกค้า:', color: '#64748b', size: 'sm', flex: 3 },
+        { type: 'text', text: lead.name, weight: 'bold', color: '#0f172a', size: 'sm', flex: 7, wrap: true }
+      ]
+    },
+    {
+      type: 'box',
+      layout: 'horizontal',
+      contents: [
+        { type: 'text', text: '📞 เบอร์โทร:', color: '#64748b', size: 'sm', flex: 3 },
+        { type: 'text', text: lead.phone, weight: 'bold', color: '#0e3d29', size: 'sm', flex: 7 }
+      ]
+    },
+    {
+      type: 'box',
+      layout: 'horizontal',
+      contents: [
+        { type: 'text', text: '📍 ทำเลที่ดิน:', color: '#64748b', size: 'sm', flex: 3 },
+        { type: 'text', text: lead.location, color: '#334155', size: 'sm', flex: 7, wrap: true }
+      ]
+    }
+  ];
+
+  const footerButtons = [];
+  if (!isPriceCheck && cleanPhone) {
+    footerButtons.push({
+      type: 'button',
+      action: { type: 'uri', label: '📞 โทรหาลูกค้าทันที', uri: telUrl },
+      style: 'primary',
+      color: '#0e3d29',
+      height: 'sm'
+    });
+  }
+  footerButtons.push({
+    type: 'button',
+    action: { type: 'uri', label: '📊 เข้าแดชบอร์ด RM HOME', uri: 'https://z4xyyy62.github.io/rmhome-rayong/admin.html' },
+    style: 'secondary',
+    height: 'sm'
+  });
 
   // โครงสร้าง Flex Message สไตล์หรูหรา Dark Emerald & Gold
   const flexPayload = {
     type: 'flex',
-    altText: badgeTitle + ' คุณ ' + lead.name + ' (' + lead.phone + ')',
+    altText: isPriceCheck
+      ? badgeTitle + ' งบประเมิน ' + lead.budget
+      : badgeTitle + ' คุณ ' + lead.name + ' (' + lead.phone + ')',
     contents: {
       type: 'bubble',
       size: 'mega',
@@ -150,9 +200,9 @@ function sendLineNotification(lead) {
               },
               {
                 type: 'text',
-                text: lead.isTest ? 'TEST' : 'NEW LEAD',
+                text: lead.isTest ? 'TEST' : (isPriceCheck ? 'PRICE CHECK' : 'NEW LEAD'),
                 weight: 'bold',
-                color: lead.isTest ? '#38bdf8' : '#22c55e',
+                color: lead.isTest ? '#38bdf8' : (isPriceCheck ? '#f59e0b' : '#22c55e'),
                 size: 'xxs',
                 align: 'end'
               }
@@ -174,36 +224,12 @@ function sendLineNotification(lead) {
         backgroundColor: '#ffffff',
         paddingAll: '18px',
         spacing: 'md',
-        contents: [
+        contents: contactRows.concat([
           {
             type: 'box',
             layout: 'horizontal',
             contents: [
-              { type: 'text', text: '👤 ชื่อลูกค้า:', color: '#64748b', size: 'sm', flex: 3 },
-              { type: 'text', text: lead.name, weight: 'bold', color: '#0f172a', size: 'sm', flex: 7, wrap: true }
-            ]
-          },
-          {
-            type: 'box',
-            layout: 'horizontal',
-            contents: [
-              { type: 'text', text: '📞 เบอร์โทร:', color: '#64748b', size: 'sm', flex: 3 },
-              { type: 'text', text: lead.phone, weight: 'bold', color: '#0e3d29', size: 'sm', flex: 7 }
-            ]
-          },
-          {
-            type: 'box',
-            layout: 'horizontal',
-            contents: [
-              { type: 'text', text: '📍 ทำเลที่ดิน:', color: '#64748b', size: 'sm', flex: 3 },
-              { type: 'text', text: lead.location, color: '#334155', size: 'sm', flex: 7, wrap: true }
-            ]
-          },
-          {
-            type: 'box',
-            layout: 'horizontal',
-            contents: [
-              { type: 'text', text: '💰 งบประมาณ:', color: '#64748b', size: 'sm', flex: 3 },
+              { type: 'text', text: isPriceCheck ? '💰 ราคาประเมิน:' : '💰 งบประมาณ:', color: '#64748b', size: 'sm', flex: 3 },
               { type: 'text', text: lead.budget, weight: 'bold', color: '#b45309', size: 'sm', flex: 7 }
             ]
           },
@@ -227,7 +253,7 @@ function sendLineNotification(lead) {
             align: 'end',
             margin: 'sm'
           }
-        ]
+        ])
       },
       footer: {
         type: 'box',
@@ -235,29 +261,7 @@ function sendLineNotification(lead) {
         backgroundColor: '#f1f5f9',
         paddingAll: '14px',
         spacing: 'sm',
-        contents: [
-          {
-            type: 'button',
-            action: {
-              type: 'uri',
-              label: '📞 โทรหาลูกค้าทันที',
-              uri: telUrl
-            },
-            style: 'primary',
-            color: '#0e3d29',
-            height: 'sm'
-          },
-          {
-            type: 'button',
-            action: {
-              type: 'uri',
-              label: '📊 เข้าแดชบอร์ด RM HOME',
-              uri: 'https://z4xyyy62.github.io/rmhome-rayong/admin.html'
-            },
-            style: 'secondary',
-            height: 'sm'
-          }
-        ]
+        contents: footerButtons
       }
     }
   };

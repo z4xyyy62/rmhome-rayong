@@ -29,9 +29,9 @@
 
       <form class="login-form" id="loginForm">
         <div class="login-group">
-          <label class="login-label" for="loginUsername">ชื่อบัญชีผู้ดูแล (Username)</label>
+          <label class="login-label" for="loginUsername">อีเมลผู้ดูแลระบบ (Admin Email)</label>
           <div class="login-input-wrap">
-            <input type="text" id="loginUsername" class="login-input" placeholder="กรอกชื่อผู้ใช้ เช่น z4xy123" required autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
+            <input type="email" id="loginUsername" class="login-input" placeholder="กรอกอีเมลแอดมิน เช่น admin@rmhome.com" required autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false">
           </div>
         </div>
 
@@ -39,11 +39,14 @@
           <label class="login-label" for="loginPassword">รหัสผ่าน (Password)</label>
           <div class="login-input-wrap">
             <input type="password" id="loginPassword" class="login-input" placeholder="กรอกรหัสผ่าน" required autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false">
-            <button type="button" class="login-toggle-pw" id="togglePasswordBtn">👁️ ดู</button>
+            <button type="button" class="login-toggle-pw" id="togglePasswordBtn">ดู</button>
           </div>
         </div>
 
         <button type="submit" class="btn-login-submit" id="btnLoginSubmit">เข้าสู่ระบบ (Sign In)</button>
+        <div style="text-align:right; margin-top:0.5rem;">
+          <button type="button" id="btnForgotPassword" style="background:none; border:none; color:#94a3b8; font-size:0.8rem; cursor:pointer; text-decoration:underline;">ลืมรหัสผ่าน? ส่งลิงก์รีเซ็ตทางอีเมล</button>
+        </div>
       </form>
 
       <a href="index.html" class="login-back-link">← กลับไปยังหน้าแรกของเว็บไซต์</a>
@@ -123,7 +126,7 @@
     </nav>
 
     <div class="sidebar-footer">
-      <div class="user-email-text" id="sidebarUserEmail" title="z4xy123 (ผู้ดูแลระบบ)">z4xy123 • ผู้ดูแลระบบ</div>
+      <div class="user-email-text" id="sidebarUserEmail" title="ผู้ดูแลระบบ">ผู้ดูแลระบบ</div>
       <button class="btn-logout" id="btnLogout" title="ออกจากระบบ">
         <svg viewBox="0 0 24 24" style="width:16px; height:16px; fill:currentColor;"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
         <span>ออกจากระบบ</span>
@@ -138,7 +141,7 @@
     <header class="admin-header">
       <div class="header-left">
         <h1>Dashboard & Report Center</h1>
-        <p id="adminUserGreeting">สวัสดี, z4xy123 (ผู้ดูแลระบบ)</p>
+        <p id="adminUserGreeting">สวัสดี, ผู้ดูแลระบบ</p>
       </div>
       <div class="header-actions">
         <button class="btn-action-outline" id="btnLineNotifyModal" style="background:#f0fdf4; border-color:#22c55e; color:#15803d; font-weight:600;" title="ตั้งค่าระบบแจ้งเตือนเข้า LINE เมื่อมีลูกค้าติดต่อ">
@@ -414,7 +417,7 @@
               <div class="topic-icon-badge">🔐</div>
               <div>
                 <div class="topic-name">ระบบผู้ดูแล (Admin Accounts)</div>
-                <div class="topic-desc">บัญชีหลัก z4xy123 พร้อมระบบเพิ่มรหัสแอดมินคนใหม่ไม่จำกัด</div>
+                <div class="topic-desc">จัดการสิทธิ์ผู้ดูแลระบบผ่าน Firebase Authentication เพิ่ม/ถอดสิทธิ์ได้ไม่จำกัด</div>
               </div>
             </div>
             <div class="topic-col-right">
@@ -1516,15 +1519,15 @@
 
         <!-- Add New Admin Form -->
         <form class="new-user-form" id="tabAddNewAdminForm" style="margin-bottom:2rem;">
-          <h4 style="font-size:0.95rem; font-weight:700; color:#0f172a; margin-bottom:0.75rem;">+ เพิ่มบัญชีแอดมินคนใหม่</h4>
+          <h4 style="font-size:0.95rem; font-weight:700; color:#0f172a; margin-bottom:0.75rem;">+ เพิ่มบัญชีแอดมินคนใหม่ (เฉพาะผู้ดูแลระบบหลัก)</h4>
           <div class="new-user-grid">
             <div>
-              <label class="detail-label">ชื่อผู้ใช้ (Username) *</label>
-              <input type="text" id="tabNewAdminUsername" class="new-user-input" placeholder="เช่น admin_rayong" required>
+              <label class="detail-label">อีเมลแอดมิน (Email) *</label>
+              <input type="email" id="tabNewAdminUsername" class="new-user-input" placeholder="เช่น admin2@rmhome.com" required>
             </div>
             <div>
-              <label class="detail-label">รหัสผ่าน (Password) *</label>
-              <input type="password" id="tabNewAdminPassword" class="new-user-input" placeholder="กำหนดรหัสผ่าน" required>
+              <label class="detail-label">รหัสผ่านเริ่มต้น (อย่างน้อย 6 ตัว) *</label>
+              <input type="password" id="tabNewAdminPassword" class="new-user-input" placeholder="กำหนดรหัสผ่านอย่างน้อย 6 ตัวอักษร" minlength="6" required>
             </div>
             <div>
               <label class="detail-label">ตำแหน่ง / บทบาท</label>
@@ -1533,21 +1536,22 @@
                 <option value="เจ้าหน้าที่ฝ่ายขาย">เจ้าหน้าที่ฝ่ายขาย</option>
                 <option value="วิศวกรประจำโครงการ">วิศวกรประจำโครงการ</option>
                 <option value="ผู้ช่วยผู้จัดการ">ผู้ช่วยผู้จัดการ</option>
+                <option value="master">ผู้ดูแลระบบหลัก (Master)</option>
               </select>
             </div>
             <div>
-              <button type="submit" class="btn-add-user" style="padding:0.65rem 1.25rem;">+ บันทึกแอดมิน</button>
+              <button type="submit" class="btn-add-user" style="padding:0.65rem 1.25rem;">+ เพิ่มแอดมิน</button>
             </div>
           </div>
         </form>
 
-        <h4 style="font-size:0.95rem; font-weight:700; color:#0f172a; margin-bottom:0.75rem;">รายชื่อแอดมินในระบบทั้งหมด</h4>
+        <h4 style="font-size:0.95rem; font-weight:700; color:#0f172a; margin-bottom:0.75rem;">รายชื่อแอดมินในระบบทั้งหมด (ยืนยันตัวตนผ่าน Firebase Auth)</h4>
         <div style="overflow-x:auto;">
           <table class="users-table">
             <thead>
               <tr>
-                <th>ชื่อบัญชีผู้ใช้</th>
-                <th>รหัสผ่าน</th>
+                <th>อีเมลผู้ดูแล</th>
+                <th>ความปลอดภัย</th>
                 <th>สิทธิ์ / บทบาท</th>
                 <th>จัดการ</th>
               </tr>
@@ -1680,15 +1684,15 @@
 
       <!-- Add New Admin Form -->
       <form class="new-user-form" id="addNewAdminForm">
-        <h4 style="font-size:0.9rem; font-weight:700; color:#0f172a; margin-bottom:0.75rem;">+ เพิ่มบัญชีแอดมินคนใหม่</h4>
+        <h4 style="font-size:0.9rem; font-weight:700; color:#0f172a; margin-bottom:0.75rem;">+ เพิ่มบัญชีแอดมินคนใหม่ (เฉพาะผู้ดูแลระบบหลัก)</h4>
         <div class="new-user-grid">
           <div>
-            <label class="detail-label">ชื่อผู้ใช้ (Username) *</label>
-            <input type="text" id="newAdminUsername" class="new-user-input" placeholder="เช่น admin_rayong" required>
+            <label class="detail-label">อีเมลแอดมิน (Email) *</label>
+            <input type="email" id="newAdminUsername" class="new-user-input" placeholder="เช่น admin2@rmhome.com" required>
           </div>
           <div>
-            <label class="detail-label">รหัสผ่าน (Password) *</label>
-            <input type="password" id="newAdminPassword" class="new-user-input" placeholder="กำหนดรหัสผ่าน" required>
+            <label class="detail-label">รหัสผ่านเริ่มต้น (อย่างน้อย 6 ตัว) *</label>
+            <input type="password" id="newAdminPassword" class="new-user-input" placeholder="กำหนดรหัสผ่านอย่างน้อย 6 ตัวอักษร" minlength="6" required>
           </div>
           <div>
             <label class="detail-label">ตำแหน่ง / บทบาท</label>
@@ -1697,10 +1701,11 @@
               <option value="เจ้าหน้าที่ฝ่ายขาย">เจ้าหน้าที่ฝ่ายขาย</option>
               <option value="วิศวกรประจำโครงการ">วิศวกรประจำโครงการ</option>
               <option value="ผู้ช่วยผู้จัดการ">ผู้ช่วยผู้จัดการ</option>
+              <option value="master">ผู้ดูแลระบบหลัก (Master)</option>
             </select>
           </div>
           <div>
-            <button type="submit" class="btn-add-user">+ บันทึกแอดมิน</button>
+            <button type="submit" class="btn-add-user">+ เพิ่มแอดมิน</button>
           </div>
         </div>
       </form>
@@ -1711,8 +1716,8 @@
         <table class="users-table">
           <thead>
             <tr>
-              <th>ชื่อบัญชีผู้ใช้</th>
-              <th>รหัสผ่าน</th>
+              <th>อีเมลผู้ดูแล</th>
+              <th>ความปลอดภัย</th>
               <th>สิทธิ์ / บทบาท</th>
               <th>จัดการ</th>
             </tr>
@@ -1935,8 +1940,10 @@
     </div>
   </div>
 
-  <script src="js/cloud-sync.js?v=20261219v13"></script>
-  <script src="js/admin.js?v=20261219v13"></script>
+  <script src="js/firebase-config.js?v=20261221v15"></script>
+  <script src="js/admin-auth.js?v=20261221v15"></script>
+  <script src="js/cloud-sync.js?v=20261221v15"></script>
+  <script src="js/admin.js?v=20261221v15"></script>
 </body>
 </html>
 

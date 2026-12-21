@@ -1,15 +1,37 @@
 /**
- * RMHome Cloud Sync Engine (Firebase Realtime Database)
- * ซิงค์ข้อมูลแดชบอร์ดและหน้าเว็บหลักแบบ Real-time ทั่วโลก
- * - รองรับ Empty Array ([]) และ Empty Object ({}) ไม่ให้ Firebase ลบทิ้งจนเด้งกลับค่าเริ่มต้น
- * - จัดคิวการบันทึกตามลำดับต่อ Key และกัน Poll ทับข้อมูลที่แอดมินกำลังพิมพ์/ลบ
+ * RMHome Cloud Sync Engine (Firebase Realtime Database — Secured)
+ * - หน้าเว็บหลัก (index.html) อ่านได้เฉพาะข้อมูลสาธารณะ (PUBLIC_KEYS) และส่งข้อมูลลูกค้า/รีวิวผ่าน dropbox แบบเขียนได้อย่างเดียว (lead_inbox / review_inbox)
+ * - หน้าแอดมิน (admin.html) ต้องแนบ Firebase Auth ID Token ทุกครั้งในการอ่านข้อมูลลูกค้าและการแก้ไขข้อมูล
+ * - ไม่ซิงค์ rm_admin_users หรือรหัสผ่านใดๆ ขึ้นฐานข้อมูลอีกต่อไป
  */
 
 (function () {
   const CLOUD_CONFIG_KEY = 'rm_cloud_db_url';
-  const DEFAULT_CLOUD_URL = 'https://rmhome-35591-default-rtdb.asia-southeast1.firebasedatabase.app';
+  const cfg = window.RM_FIREBASE_CONFIG || {};
+  const DEFAULT_CLOUD_URL = cfg.databaseURL || 'https://rmhome-35591-default-rtdb.asia-southeast1.firebasedatabase.app';
 
-  // URL เริ่มต้นเชื่อมต่อกับ Firebase Realtime Database ของคุณอัตโนมัติ
+  const PUBLIC_KEYS = [
+    'rm_company_highlights',
+    'rm_portfolio_items',
+    'rm_reviews',
+    'rm_services',
+    'rm_standards',
+    'rm_tiktok_clips',
+    'rm_why_us',
+    'rm_workflow',
+    'rm_site_info',
+    'rm_calculator_settings',
+    'rm_service_areas',
+    'rm_last_sync_timestamp'
+  ];
+
+  const ADMIN_ONLY_KEYS = [
+    'rm_leads',
+    'rm_line_webhook_url'
+  ];
+
+  const ALL_SYNC_KEYS = PUBLIC_KEYS.concat(ADMIN_ONLY_KEYS);
+
   let cloudDbUrl = localStorage.getItem(CLOUD_CONFIG_KEY) || DEFAULT_CLOUD_URL;
 
   function cleanUrl(url) {
@@ -17,7 +39,6 @@
     return url.trim().replace(/\/+$/, '');
   }
 
-  // Firebase RTDB ลบ [] และ {} อัตโนมัติ จึงต้องแปลงเป็น sentinel ตอนส่งขึ้น Cloud และแปลงกลับตอนดึงลง
   function encodeForCloud(value) {
     if (Array.isArray(value)) {
       if (value.length === 0) return { __rm_empty_array: true };
@@ -48,7 +69,6 @@
     return value;
   }
 
-  // BroadcastChannel สำหรับซิงค์ข้อมูลข้ามแท็บทันทีในเบราว์เซอร์เดียวกัน
   let _bc = null;
   try {
     _bc = new BroadcastChannel('rmhome_sync');
@@ -66,11 +86,37 @@
   let _initialFetchDone = false;
   let _lastLocalWriteTs = parseInt(originalGetItem('rm_last_sync_timestamp') || '0', 10) || 0;
   let _listenerLastTs = _lastLocalWriteTs;
-  let _lastCloudError = null; // null | 'permission_denied' | 'network'
+  let _lastCloudError = null; // null | 'permission_denied' | 'network' | 'auth_required'
   const _dirtyKeyTs = {};
   const _pendingSaveCount = {};
   const _saveChains = {};
   let _uiBadgeUpdater = null;
+  let _realtimeTimer = null;
+
+  function isAdminContext() {
+    try {
+      return /admin\.html/i.test(window.location.pathname) || !!document.getElementById('adminLoginScreen');
+    } catch (e) {
+      return false;
+    }
+  }
+
+  async function getAuthToken() {
+    if (!isAdminContext()) return null;
+    if (window.RMAuth && typeof window.RMAuth.getToken === 'function') {
+      return await window.RMAuth.getToken();
+    }
+    return null;
+  }
+
+  function appendQuery(url, params) {
+    const qs = Object.keys(params)
+      .filter(k => params[k] !== null && params[k] !== undefined && params[k] !== '')
+      .map(k => `${encodeURIComponent(k)}=${encodeURIComponent(params[k])}`)
+      .join('&');
+    if (!qs) return url;
+    return url + (url.includes('?') ? '&' : '?') + qs;
+  }
 
   function markLocalWrite(key) {
     const now = Math.max(Date.now(), _lastLocalWriteTs + 1);
@@ -87,6 +133,76 @@
     if (_lastCloudError !== errType) {
       _lastCloudError = errType;
       if (typeof _uiBadgeUpdater === 'function') _uiBadgeUpdater();
+    }
+  }
+
+  async function fetchSingleKey(baseUrl, key, token) {
+    const url = appendQuery(`${baseUrl}/rmhome/${key}.json`, {
+      auth: token,
+      _t: Date.now()
+    });
+    const res = await fetch(url);
+    if (res.status === 401 || res.status === 403) {
+      return { key, status: 'denied', value: null };
+    }
+    if (!res.ok) {
+      return { key, status: 'error', value: null };
+    }
+    const raw = await res.json();
+    return { key, status: 'ok', value: raw };
+  }
+
+  // Admin: ย้ายข้อมูลลูกค้าใหม่จาก /lead_inbox และรีวิวใหม่จาก /review_inbox เข้าสู่รายการหลักแล้วลบออกจาก inbox
+  async function drainInbox(baseUrl, token, inboxPath, targetKey, idPrefix) {
+    try {
+      const res = await fetch(appendQuery(`${baseUrl}/${inboxPath}.json`, { auth: token, _t: Date.now() }));
+      if (!res.ok) return false;
+      const inboxObj = await res.json();
+      if (!inboxObj || typeof inboxObj !== 'object') return false;
+
+      const pushIds = Object.keys(inboxObj);
+      if (pushIds.length === 0) return false;
+
+      let existing = [];
+      try {
+        const raw = originalGetItem(targetKey);
+        if (raw) existing = JSON.parse(raw) || [];
+      } catch (e) {
+        existing = [];
+      }
+      if (!Array.isArray(existing)) existing = [];
+
+      const existingIds = new Set(existing.map(item => item && item.id).filter(Boolean));
+      const newItems = [];
+
+      pushIds.forEach(pid => {
+        const entry = inboxObj[pid];
+        if (!entry || typeof entry !== 'object') return;
+        const itemId = entry.id || `${idPrefix}_${pid}`;
+        if (existingIds.has(itemId)) return;
+        existingIds.add(itemId);
+        newItems.push({ ...entry, id: itemId });
+      });
+
+      if (newItems.length > 0) {
+        newItems.sort((a, b) => Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0));
+        const merged = newItems.concat(existing);
+        try {
+          originalSetItem(targetKey, JSON.stringify(merged));
+        } catch (e) {}
+        await CloudSync.saveItem(targetKey, merged);
+      }
+
+      // ลบรายการที่ย้ายแล้วออกจาก inbox
+      await Promise.all(pushIds.map(pid =>
+        fetch(appendQuery(`${baseUrl}/${inboxPath}/${encodeURIComponent(pid)}.json`, { auth: token }), {
+          method: 'DELETE'
+        }).catch(() => {})
+      ));
+
+      return newItems.length > 0;
+    } catch (e) {
+      return false;
     }
   }
 
@@ -109,68 +225,89 @@
       return _lastCloudError;
     },
 
-    // ดึงข้อมูลทั้งหมดจาก Cloud Database ลงมาอัปเดตในเครื่อง
     fetchAll: async function () {
       const baseUrl = this.getUrl();
       if (!baseUrl) return null;
 
+      const adminMode = isAdminContext();
+      const token = await getAuthToken();
+
+      // ในหน้า Admin หากยังไม่ได้ล็อกอิน ให้หยุดรอจนกว่าจะล็อกอิน
+      if (adminMode && !token) {
+        setCloudError('auth_required');
+        return null;
+      }
+
       const fetchStartTs = _lastLocalWriteTs;
+      const keysToFetch = adminMode ? ALL_SYNC_KEYS : PUBLIC_KEYS;
 
       try {
-        const res = await fetch(`${baseUrl}/rmhome.json?timeout=6s&_t=${Date.now()}`);
-        if (res.status === 401 || res.status === 403) {
-          setCloudError('permission_denied');
-          throw new Error('Cloud permission denied (401/403)');
-        }
-        if (!res.ok) {
-          setCloudError('network');
-          throw new Error('Cloud fetch failed');
-        }
-        setCloudError(null);
+        const results = await Promise.all(keysToFetch.map(k => fetchSingleKey(baseUrl, k, token)));
 
-        const rawData = await res.json();
-        // หากแอดมินกำลังพิมพ์/บันทึกข้อมูลระหว่างที่ fetchAll กำลังโหลดอยู่ ห้ามทับ localStorage ด้วยข้อมูลเก่า
+        const anyDenied = results.some(r => r.status === 'denied');
+        const allFailed = results.every(r => r.status !== 'ok');
+
+        if (anyDenied && adminMode) {
+          setCloudError('permission_denied');
+        } else if (allFailed) {
+          setCloudError('network');
+          return null;
+        } else {
+          setCloudError(null);
+        }
+
         if (_lastLocalWriteTs > fetchStartTs) {
           return null;
         }
 
-        if (rawData && typeof rawData === 'object') {
-          const decodedData = {};
-          Object.keys(rawData).forEach(key => {
-            if (rawData[key] !== undefined && rawData[key] !== null) {
-              if ((_pendingSaveCount[key] || 0) > 0) return;
-              if (_dirtyKeyTs[key] && _dirtyKeyTs[key] > fetchStartTs) return;
+        const decodedData = {};
+        results.forEach(({ key, status, value }) => {
+          if (status !== 'ok' || value === undefined || value === null) return;
+          if ((_pendingSaveCount[key] || 0) > 0) return;
+          if (_dirtyKeyTs[key] && _dirtyKeyTs[key] > fetchStartTs) return;
 
-              const decoded = decodeFromCloud(rawData[key]);
-              decodedData[key] = decoded;
-              const val = typeof decoded === 'object' ? JSON.stringify(decoded) : String(decoded);
-              try {
-                originalSetItem(key, val);
-              } catch (qErr) {
-                console.warn(`[CloudSync] LocalStorage quota skipped for ${key}`);
-              }
-            }
-          });
-          if (typeof decodedData.rm_last_sync_timestamp === 'number') {
-            _listenerLastTs = Math.max(_listenerLastTs, decodedData.rm_last_sync_timestamp);
+          const decoded = decodeFromCloud(value);
+          decodedData[key] = decoded;
+          const val = typeof decoded === 'object' ? JSON.stringify(decoded) : String(decoded);
+          try {
+            originalSetItem(key, val);
+          } catch (qErr) {
+            console.warn(`[CloudSync] LocalStorage quota skipped for ${key}`);
           }
-          return decodedData;
+        });
+
+        if (typeof decodedData.rm_last_sync_timestamp === 'number') {
+          _listenerLastTs = Math.max(_listenerLastTs, decodedData.rm_last_sync_timestamp);
         }
+
+        // Admin: ดึงข้อมูลลูกค้า/รีวิวใหม่ที่ลูกค้าส่งเข้า dropbox มาเก็บในรายการหลัก
+        if (adminMode && token && !anyDenied) {
+          const gotLeads = await drainInbox(baseUrl, token, 'lead_inbox', 'rm_leads', 'lead');
+          const gotReviews = await drainInbox(baseUrl, token, 'review_inbox', 'rm_reviews', 'rev');
+          if (gotLeads) {
+            try { decodedData.rm_leads = JSON.parse(originalGetItem('rm_leads') || '[]'); } catch (e) {}
+          }
+          if (gotReviews) {
+            try { decodedData.rm_reviews = JSON.parse(originalGetItem('rm_reviews') || '[]'); } catch (e) {}
+          }
+        }
+
+        return decodedData;
       } catch (err) {
-        if (!String(err && err.message).includes('permission denied')) {
-          setCloudError('network');
-        }
+        setCloudError('network');
         console.warn('[CloudSync] Fetch failed, using local cache:', err);
+        return null;
       } finally {
         _initialFetchDone = true;
       }
-      return null;
     },
 
-    // ส่งข้อมูล 1 รายการขึ้น Cloud Database แบบเรียงคิวตาม Key (ป้องกันข้อมูลเก่าทับใหม่)
+    // ส่งข้อมูล 1 รายการขึ้น Cloud Database (เฉพาะ Admin ที่ล็อกอินแล้วเท่านั้น)
     saveItem: function (key, value) {
       const baseUrl = this.getUrl();
       if (!baseUrl) return Promise.resolve(false);
+      if (key === 'rm_admin_users') return Promise.resolve(false);
+      if (!isAdminContext()) return Promise.resolve(false);
 
       const writeTs = markLocalWrite(key);
       _pendingSaveCount[key] = (_pendingSaveCount[key] || 0) + 1;
@@ -178,8 +315,14 @@
       const prevChain = _saveChains[key] || Promise.resolve(true);
       const nextChain = prevChain.catch(() => false).then(async () => {
         try {
+          const token = await getAuthToken();
+          if (!token) {
+            setCloudError('auth_required');
+            return false;
+          }
+
           const payload = encodeForCloud(value);
-          const res = await fetch(`${baseUrl}/rmhome/${key}.json`, {
+          const res = await fetch(appendQuery(`${baseUrl}/rmhome/${key}.json`, { auth: token }), {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
@@ -200,7 +343,7 @@
             try {
               originalSetItem('rm_last_sync_timestamp', String(syncNow));
             } catch (e) {}
-            await fetch(`${baseUrl}/rmhome/rm_last_sync_timestamp.json`, {
+            await fetch(appendQuery(`${baseUrl}/rmhome/rm_last_sync_timestamp.json`, { auth: token }), {
               method: 'PUT',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(syncNow)
@@ -220,20 +363,87 @@
       return nextChain;
     },
 
-    // ฟังการเปลี่ยนแปลงข้อมูลแบบ Real-time ข้ามทุกเครื่อง (Polling Timestamp)
+    // หน้าเว็บลูกค้า: ส่งข้อมูลติดต่อเข้า dropbox แบบเขียนได้อย่างเดียว (อ่าน/ลบของคนอื่นไม่ได้)
+    submitPublicLead: async function (leadObj) {
+      const baseUrl = this.getUrl();
+      if (!baseUrl || !leadObj) return false;
+      try {
+        const safePayload = {
+          id: String(leadObj.id || ('lead_' + Date.now())).slice(0, 64),
+          name: String(leadObj.name || '').slice(0, 120),
+          phone: String(leadObj.phone || '').slice(0, 40),
+          location: String(leadObj.location || '').slice(0, 120),
+          budget: String(leadObj.budget || '').slice(0, 120),
+          message: String(leadObj.message || '').slice(0, 1000),
+          status: 'new',
+          time: String(leadObj.time || '').slice(0, 80),
+          createdAt: String(leadObj.createdAt || new Date().toISOString()).slice(0, 40)
+        };
+        const res = await fetch(`${baseUrl}/lead_inbox.json`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(safePayload)
+        });
+        return res.ok;
+      } catch (e) {
+        return false;
+      }
+    },
+
+    // หน้าเว็บลูกค้า: ส่งรีวิวเข้า dropbox แบบเขียนได้อย่างเดียว (แก้ไข/ลบรีวิวเดิมไม่ได้)
+    submitPublicReview: async function (reviewObj) {
+      const baseUrl = this.getUrl();
+      if (!baseUrl || !reviewObj) return false;
+      try {
+        const safePayload = {
+          id: String(reviewObj.id || ('rev_' + Date.now())).slice(0, 64),
+          name: String(reviewObj.name || '').slice(0, 120),
+          role: String(reviewObj.role || 'ลูกค้าสร้างบ้าน RM HOME').slice(0, 120),
+          image: String(reviewObj.image || '').slice(0, 250000),
+          text: String(reviewObj.text || '').slice(0, 2000),
+          rating: Math.min(5, Math.max(1, parseInt(reviewObj.rating, 10) || 5)),
+          createdAt: String(reviewObj.createdAt || new Date().toISOString()).slice(0, 40)
+        };
+        const res = await fetch(`${baseUrl}/review_inbox.json`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(safePayload)
+        });
+        return res.ok;
+      } catch (e) {
+        return false;
+      }
+    },
+
+    // ฟังการเปลี่ยนแปลงข้อมูลแบบ Real-time (Polling Timestamp + ตรวจ Inbox สำหรับ Admin)
     startRealtimeListener: function (callback) {
       const baseUrl = this.getUrl();
       if (!baseUrl) return;
+      if (_realtimeTimer) clearInterval(_realtimeTimer);
 
       _listenerLastTs = Math.max(_listenerLastTs, parseInt(originalGetItem('rm_last_sync_timestamp') || '0', 10) || 0);
 
-      setInterval(async () => {
+      _realtimeTimer = setInterval(async () => {
         try {
-          // หากยังมีคิวบันทึกที่กำลังส่งขึ้น Cloud ให้งดดึงทับรอบนี้
           const hasPending = Object.keys(_pendingSaveCount).some(k => _pendingSaveCount[k] > 0);
           if (hasPending) return;
 
-          const res = await fetch(`${baseUrl}/rmhome/rm_last_sync_timestamp.json?_t=${Date.now()}`);
+          const adminMode = isAdminContext();
+          const token = await getAuthToken();
+          if (adminMode && !token) return;
+
+          // Admin: ตรวจ inbox เสมอ เผื่อมีลูกค้าเพิ่งส่งฟอร์ม/รีวิวเข้ามา
+          let inboxUpdated = false;
+          if (adminMode && token) {
+            const gotLeads = await drainInbox(baseUrl, token, 'lead_inbox', 'rm_leads', 'lead');
+            const gotReviews = await drainInbox(baseUrl, token, 'review_inbox', 'rm_reviews', 'rev');
+            inboxUpdated = gotLeads || gotReviews;
+          }
+
+          const res = await fetch(appendQuery(`${baseUrl}/rmhome/rm_last_sync_timestamp.json`, {
+            auth: token,
+            _t: Date.now()
+          }));
           if (res.status === 401 || res.status === 403) {
             setCloudError('permission_denied');
             return;
@@ -244,10 +454,10 @@
           const cloudTs = await res.json();
           const currentLocalTs = Math.max(_listenerLastTs, _lastLocalWriteTs, parseInt(originalGetItem('rm_last_sync_timestamp') || '0', 10) || 0);
 
-          if (cloudTs && typeof cloudTs === 'number' && cloudTs > currentLocalTs) {
-            _listenerLastTs = cloudTs;
+          if ((cloudTs && typeof cloudTs === 'number' && cloudTs > currentLocalTs) || inboxUpdated) {
+            if (cloudTs && typeof cloudTs === 'number') _listenerLastTs = Math.max(_listenerLastTs, cloudTs);
             const updatedData = await CloudSync.fetchAll();
-            if (updatedData && typeof callback === 'function') {
+            if ((updatedData || inboxUpdated) && typeof callback === 'function') {
               callback(updatedData);
             }
           }
@@ -257,29 +467,19 @@
       }, 7000);
     },
 
-    // ส่งข้อมูล local ทั้งหมดขึ้น Cloud
     pushAllLocalToCloud: async function () {
       const baseUrl = this.getUrl();
-      if (!baseUrl) return false;
+      if (!baseUrl || !isAdminContext()) return false;
 
-      const keys = [
-        'rm_company_highlights',
-        'rm_portfolio_items',
-        'rm_reviews',
-        'rm_services',
-        'rm_standards',
-        'rm_tiktok_clips',
-        'rm_why_us',
-        'rm_workflow',
-        'rm_site_info',
-        'rm_calculator_settings',
-        'rm_service_areas',
-        'rm_leads',
-        'rm_line_webhook_url'
-      ];
+      const token = await getAuthToken();
+      if (!token) {
+        setCloudError('auth_required');
+        return false;
+      }
 
       const payload = {};
-      keys.forEach(k => {
+      ALL_SYNC_KEYS.forEach(k => {
+        if (k === 'rm_last_sync_timestamp') return;
         const raw = originalGetItem(k);
         if (raw !== null && raw !== undefined && raw !== '') {
           try {
@@ -294,7 +494,7 @@
       payload.rm_last_sync_timestamp = now;
 
       try {
-        const res = await fetch(`${baseUrl}/rmhome.json`, {
+        const res = await fetch(appendQuery(`${baseUrl}/rmhome.json`, { auth: token }), {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
@@ -331,19 +531,7 @@
     }
   };
 
-  // ตรวจว่าเป็นหน้าแดชบอร์ด Admin หรือไม่ (หน้าบ้าน index.html ห้ามเขียนทับข้อมูล CMS บน Cloud)
-  function isAdminContext() {
-    try {
-      return /admin\.html/i.test(window.location.pathname) || !!document.getElementById('adminLoginScreen');
-    } catch (e) {
-      return false;
-    }
-  }
-
-  // คีย์ที่หน้าเว็บผู้เยี่ยมชมอนุญาตให้บันทึกขึ้น Cloud ได้ (เฉพาะตอนลูกค้ากรอกฟอร์ม/รีวิว)
-  const VISITOR_WRITABLE_KEYS = new Set(['rm_leads', 'rm_reviews', 'rm_last_sync_timestamp']);
-
-  // Auto-sync Interceptor: เมื่อมีการเซฟ rm_ ใดๆ จะส่งสัญญาณข้ามแท็บและส่งขึ้น Cloud เฉพาะการแก้ไขจริง
+  // Auto-sync Interceptor: ส่งขึ้น Cloud เฉพาะจากหน้า Admin ที่ล็อกอินแล้ว และห้ามซิงค์ rm_admin_users
   localStorage.setItem = function (key, value) {
     try {
       originalSetItem(key, value);
@@ -353,6 +541,7 @@
     if (
       key &&
       key.startsWith('rm_') &&
+      key !== 'rm_admin_users' &&
       !key.includes('session') &&
       !key.includes('cloud_db') &&
       !key.includes('page_views') &&
@@ -363,11 +552,8 @@
         markLocalWrite(key);
       }
       broadcastUpdate(key);
-      if (CloudSync.isConnected() && key !== 'rm_last_sync_timestamp') {
-        const canWriteCloud = isAdminContext() || VISITOR_WRITABLE_KEYS.has(key);
-        if (!canWriteCloud) return;
-        // ในหน้า Admin: รอให้ดึงข้อมูลจาก Cloud รอบแรกเสร็จก่อน เพื่อป้องกันไม่ให้เผลอทับของเดิมบน Cloud
-        if (isAdminContext() && !_initialFetchDone && key !== 'rm_leads') return;
+      if (CloudSync.isConnected() && key !== 'rm_last_sync_timestamp' && isAdminContext()) {
+        if (!_initialFetchDone && key !== 'rm_leads') return;
         try {
           const parsed = JSON.parse(value);
           CloudSync.saveItem(key, parsed);
@@ -394,14 +580,17 @@
         if (btnCloudSync) btnCloudSync.innerHTML = '<span>☁️ ตั้งค่า Cloud DB</span>';
         return;
       }
-      if (_lastCloudError === 'permission_denied') {
-        if (cloudDbStatusBadge) cloudDbStatusBadge.innerHTML = '<span style="color:#dc2626; font-weight:700;">🔴 Cloud DB ไม่มีสิทธิ์เข้าถึง (Rules หมดอายุ 401)</span>';
+      if (_lastCloudError === 'auth_required') {
+        if (cloudDbStatusBadge) cloudDbStatusBadge.innerHTML = '<span style="color:#ca8a04; font-weight:700;">🔒 รอการเข้าสู่ระบบแอดมิน</span>';
+        if (btnCloudSync) btnCloudSync.innerHTML = '<span>🔒 Cloud DB (รอล็อกอิน)</span>';
+      } else if (_lastCloudError === 'permission_denied') {
+        if (cloudDbStatusBadge) cloudDbStatusBadge.innerHTML = '<span style="color:#dc2626; font-weight:700;">🔴 ไม่มีสิทธิ์เข้าถึง Cloud DB (ตรวจสอบ Firebase Rules / สิทธิ์แอดมิน)</span>';
         if (btnCloudSync) btnCloudSync.innerHTML = '<span>🔴 Cloud DB (401)</span>';
       } else if (_lastCloudError === 'network') {
         if (cloudDbStatusBadge) cloudDbStatusBadge.innerHTML = '<span style="color:#d97706; font-weight:700;">🟠 ขัดข้องชั่วคราว (เช็กเน็ต/Firebase)</span>';
         if (btnCloudSync) btnCloudSync.innerHTML = '<span>🟠 Cloud DB ขัดข้อง</span>';
       } else {
-        if (cloudDbStatusBadge) cloudDbStatusBadge.innerHTML = '<span style="color:#16a34a; font-weight:700;">🟢 เชื่อมต่อ Cloud DB สำเร็จ (ออนไลน์ทั่วโลก)</span>';
+        if (cloudDbStatusBadge) cloudDbStatusBadge.innerHTML = '<span style="color:#16a34a; font-weight:700;">🟢 เชื่อมต่อ Cloud DB สำเร็จ (ระบบป้องกันความปลอดภัยทำงานอยู่)</span>';
         if (btnCloudSync) btnCloudSync.innerHTML = '<span>🟢 Cloud DB ทำงานอยู่</span>';
       }
     }
@@ -435,20 +624,20 @@
         }
 
         btnSaveCloudDbUrl.disabled = true;
-        btnSaveCloudDbUrl.textContent = '⏳ กำลังส่งข้อมูลขึ้น Cloud...';
+        btnSaveCloudDbUrl.textContent = 'กำลังส่งข้อมูลขึ้น Cloud...';
 
         CloudSync.setUrl(val);
         const success = await CloudSync.pushAllLocalToCloud();
 
         btnSaveCloudDbUrl.disabled = false;
-        btnSaveCloudDbUrl.textContent = '💾 บันทึกและซิงค์ข้อมูลขึ้น Cloud ทันที';
+        btnSaveCloudDbUrl.textContent = 'บันทึกและซิงค์ข้อมูลขึ้น Cloud ทันที';
         updateBadge();
 
         if (success) {
-          alert('🎉 ยอดเยี่ยมมากครับ! เชื่อมต่อฐานข้อมูล Cloud สำเร็จ 100%!\n\nต่อจากนี้ไม่ว่าคุณจะแก้ข้อความหรือเพิ่มผลงานอะไรในแดชบอร์ด ข้อมูลจะเด้งไปแสดงผลบนมือถือและคอมของลูกค้าทุกคนในโลกทันทีครับ!');
+          alert('เชื่อมต่อและซิงค์ฐานข้อมูล Cloud สำเร็จแล้ว');
           cloudSyncModal.classList.remove('open');
         } else {
-          alert('บันทึก URL เรียบร้อยแล้วครับ!\n\n⚠️ คำแนะนำ: หากยังส่งข้อมูลไม่ผ่าน ให้ตรวจสอบใน Firebase Console ว่าได้ตั้งค่า Rules เป็น "read: true, write: true" แล้วหรือยังครับ');
+          alert('บันทึก URL แล้ว แต่ยังซิงค์ไม่ผ่าน กรุณาตรวจสอบว่าล็อกอินด้วยบัญชีแอดมินและตั้งค่า Firebase Rules ตามคู่มือ FIREBASE_SECURITY_SETUP.md เรียบร้อยแล้ว');
           cloudSyncModal.classList.remove('open');
         }
       };

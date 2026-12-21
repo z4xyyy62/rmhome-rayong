@@ -1364,6 +1364,9 @@ function initCalculator() {
         msgInput.value = `สนใจสร้างบ้านขนาดพื้นที่ประมาณ ${area} ตร.ม.${addonsSummary} งบประมาณประเมิน ${budgetText} ขอรับรายละเอียดและปรึกษาวิศวกร`;
       }
 
+      // แจ้งเตือน LINE ว่ามีลูกค้ากดเช็คราคาบ้าน (กันยิงซ้ำ 1 ครั้ง / 5 นาที ต่อเบราว์เซอร์)
+      notifyPriceCheck(area, budgetText, summaryParts.join(' | '));
+
       if (contactSection) contactSection.scrollIntoView({ behavior: 'smooth' });
     });
   }
@@ -1461,12 +1464,33 @@ function saveLeadToLocalStorage(newLead) {
     newLead.createdAt = now.toISOString();
     leads.unshift(newLead);
     localStorage.setItem('rm_leads', JSON.stringify(leads));
-    if (window.CloudSync && window.CloudSync.isConnected()) {
-      window.CloudSync.saveItem('rm_leads', leads);
+    if (window.CloudSync && window.CloudSync.isConnected() && typeof window.CloudSync.submitPublicLead === 'function') {
+      window.CloudSync.submitPublicLead(newLead);
     }
   } catch (err) {
     console.error('Error saving lead:', err);
   }
+}
+
+const PRICE_CHECK_THROTTLE_MS = 5 * 60 * 1000;
+
+function notifyPriceCheck(area, budgetText, addonsText) {
+  try {
+    const now = Date.now();
+    const last = parseInt(sessionStorage.getItem('rm_price_check_notified_at') || '0', 10) || 0;
+    if (now - last < PRICE_CHECK_THROTTLE_MS) return;
+    sessionStorage.setItem('rm_price_check_notified_at', String(now));
+  } catch (e) {}
+
+  sendLineWebhookNotification({
+    type: 'price_check',
+    name: 'ลูกค้ายังไม่ได้กรอกชื่อ',
+    phone: '-',
+    location: '-',
+    budget: budgetText || 'ไม่ระบุ',
+    message: `กดเช็คราคาบ้าน พื้นที่ ${area} ตร.ม.` + (addonsText ? ` (${addonsText})` : ''),
+    time: formatLeadDateTime(new Date())
+  });
 }
 
 function sendLineWebhookNotification(lead) {
@@ -1477,6 +1501,7 @@ function sendLineWebhookNotification(lead) {
     }
 
     const payload = {
+      type: lead.type || 'lead',
       name: lead.name || 'ไม่ระบุชื่อ',
       phone: lead.phone || 'ไม่ระบุเบอร์',
       location: lead.location || 'ไม่ระบุทำเล',
@@ -2792,8 +2817,11 @@ function initUserReviewModal() {
       // Prepend so new review is at the top
       reviews.unshift(newReview);
 
-      // Save to localStorage (CloudSync intercepts and sends to Firebase Realtime DB)
+      // Save locally for immediate feedback and submit to write-only review inbox on Cloud
       localStorage.setItem('rm_reviews', JSON.stringify(reviews));
+      if (window.CloudSync && window.CloudSync.isConnected() && typeof window.CloudSync.submitPublicReview === 'function') {
+        window.CloudSync.submitPublicReview(newReview);
+      }
 
       // Close modal & reset
       closeModal();

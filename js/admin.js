@@ -1,23 +1,14 @@
 /**
- * RM Home Admin Dashboard & Multi-Admin Auth Logic
- * Supports Master Admin (z4xy123) and dynamically adding more admin accounts
- * Fully deploy-ready: Cleans old dummy data, waits for live website reports
+ * RM Home Admin Dashboard & Multi-Admin Auth Logic (Firebase Auth Secured)
+ * - ยืนยันตัวตนผ่าน Firebase Authentication ไม่มีรหัสผ่านในโค้ดหรือฐานข้อมูล
+ * - รองรับแอดมินหลายคน และเพิ่ม/ลดสิทธิ์ได้จากผู้ดูแลระบบหลัก (Master)
  */
-
-// Master Admin initial account (ไม่แสดงข้อมูลนี้บนหน้าจอทั่วไป)
-const INITIAL_ADMINS = [
-  {
-    username: 'z4xy123',
-    password: '321z4xy',
-    role: 'ผู้ดูแลระบบ',
-    isMaster: true,
-    createdAt: '2026-11-02'
-  }
-];
 
 const DEFAULT_LEADS = [];
 
 let currentFilter = 'all';
+let _currentAdminProfile = null;
+let _cloudSyncStarted = false;
 
 function bindSafeCardPersistence(card, selector, saveFn) {
   let blurTimer = null;
@@ -113,12 +104,10 @@ function refreshAllDashboardViews(skipActiveForms = false) {
   } catch (err) {}
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-  purgeLegacyDummyData();
-  initAuth();
-  initDashboard();
+function startAuthenticatedCloudSync() {
+  if (_cloudSyncStarted) return;
+  _cloudSyncStarted = true;
 
-  // ดึงข้อมูลล่าสุดจาก Cloud ในพื้นหลัง (ไม่บล็อกหน้าล็อกอินหรือปุ่มต่างๆ)
   if (window.CloudSync && window.CloudSync.isConnected()) {
     window.CloudSync.fetchAll().then((data) => {
       if (data) {
@@ -128,12 +117,24 @@ document.addEventListener('DOMContentLoaded', () => {
     }).catch(() => {});
   }
 
-  // ฟังสัญญาณเมื่อมี Lead ใหม่ส่งมาจากหน้าเว็บ หรือมีการแก้ไขจากเครื่องอื่น
   if (window.CloudSync && typeof window.CloudSync.startRealtimeListener === 'function') {
     window.CloudSync.startRealtimeListener(() => {
       refreshAllDashboardViews(true);
     });
   }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  // ล้างข้อมูลรหัสผ่านแบบเก่าออกจากเบราว์เซอร์อัตโนมัติ (ถ้าเคยมีค้างอยู่)
+  try {
+    localStorage.removeItem('rm_admin_users');
+    localStorage.removeItem('rm_admin_session');
+    sessionStorage.removeItem('rm_admin_session');
+  } catch (e) {}
+
+  purgeLegacyDummyData();
+  initDashboard();
+  initAuth();
 });
 
 /* ---------------------------------------------------------
@@ -170,78 +171,36 @@ function purgeLegacyDummyData() {
 }
 
 /* ---------------------------------------------------------
-   1. Multi-Admin Authentication & Account Management
+   1. Multi-Admin Authentication & Account Management (Firebase Auth)
    --------------------------------------------------------- */
 function isMasterAdmin(u) {
-  if (!u) return false;
-  const name = (u.username || '').toLowerCase();
-  return u.isMaster === true || name === 'z4xy123' || name === '123z4xy' || u.role === 'ผู้ดูแลระบบหลัก';
-}
-
-function getAdminUsers() {
-  try {
-    const raw = localStorage.getItem('rm_admin_users');
-    if (!raw) {
-      localStorage.setItem('rm_admin_users', JSON.stringify(INITIAL_ADMINS));
-      return INITIAL_ADMINS;
-    }
-    const parsed = JSON.parse(raw);
-    let hasMaster = false;
-    parsed.forEach(u => {
-      // Auto-sanitize master accounts (123z4xy / z4xy123)
-      if (isMasterAdmin(u)) {
-        hasMaster = true;
-        u.role = 'ผู้ดูแลระบบหลัก';
-        u.isMaster = true;
-      }
-    });
-    if (!hasMaster) {
-      parsed.unshift(INITIAL_ADMINS[0]);
-    }
-    localStorage.setItem('rm_admin_users', JSON.stringify(parsed));
-    return parsed;
-  } catch (e) {
-    return INITIAL_ADMINS;
-  }
-}
-
-function saveAdminUsers(users) {
-  try {
-    localStorage.setItem('rm_admin_users', JSON.stringify(users));
-  } catch (e) {
-    console.error('Failed to save admin users:', e);
-  }
+  return Boolean(u && (u.isMaster === true || u.role === 'master'));
 }
 
 function getActiveSession() {
-  try {
-    const raw = localStorage.getItem('rm_admin_session') || sessionStorage.getItem('rm_admin_session');
-    if (!raw) return null;
-    const user = JSON.parse(raw);
-    if (user && isMasterAdmin(user)) {
-      user.role = 'ผู้ดูแลระบบหลัก';
-      user.isMaster = true;
-    }
-    return user;
-  } catch (e) {
-    return null;
-  }
-}
-
-function setActiveSession(user) {
-  try {
-    const safeUser = { ...user, role: user.isMaster ? 'ผู้ดูแลระบบ' : (user.role || 'ผู้ดูแลระบบ') };
-    const str = JSON.stringify(safeUser);
-    localStorage.setItem('rm_admin_session', str);
-    sessionStorage.setItem('rm_admin_session', str);
-  } catch (e) {}
+  return _currentAdminProfile;
 }
 
 function clearActiveSession() {
+  _currentAdminProfile = null;
+  _cloudSyncStarted = false;
+  if (window.RMAuth) window.RMAuth.signOut();
+  // ล้างแคชข้อมูลลูกค้าออกจากเบราว์เซอร์เมื่อออกจากระบบ
   try {
-    localStorage.removeItem('rm_admin_session');
-    sessionStorage.removeItem('rm_admin_session');
+    localStorage.removeItem('rm_leads');
+    localStorage.removeItem('rm_line_webhook_url');
   } catch (e) {}
+}
+
+function showLoginScreen(loginScreen, show) {
+  if (!loginScreen) return;
+  if (show) {
+    loginScreen.classList.remove('hidden');
+    loginScreen.style.display = 'flex';
+  } else {
+    loginScreen.classList.add('hidden');
+    loginScreen.style.display = 'none';
+  }
 }
 
 function initAuth() {
@@ -252,81 +211,106 @@ function initAuth() {
   const errorMsg = document.getElementById('loginErrorMsg');
   const togglePwBtn = document.getElementById('togglePasswordBtn');
   const btnLogout = document.getElementById('btnLogout');
+  const submitBtn = document.getElementById('btnLoginSubmit');
+  const forgotBtn = document.getElementById('btnForgotPassword');
 
-  // Toggle Password visibility
   if (togglePwBtn && passwordInput) {
     togglePwBtn.addEventListener('click', () => {
       const isPassword = passwordInput.type === 'password';
       passwordInput.type = isPassword ? 'text' : 'password';
-      togglePwBtn.textContent = isPassword ? '🙈 ซ่อน' : '👁️ ดู';
+      togglePwBtn.textContent = isPassword ? 'ซ่อน' : 'ดู';
     });
   }
 
-  // Check current session
-  const currentSession = getActiveSession();
-  if (currentSession) {
-    if (loginScreen) {
-      loginScreen.classList.add('hidden');
-      loginScreen.style.display = 'none';
-    }
-    updateUserInterface(currentSession);
-  } else {
-    if (loginScreen) {
-      loginScreen.classList.remove('hidden');
-      loginScreen.style.display = 'flex';
+  function setLoginError(msg) {
+    if (!errorMsg) return;
+    if (msg) {
+      errorMsg.textContent = msg;
+      errorMsg.classList.add('show');
+    } else {
+      errorMsg.textContent = '';
+      errorMsg.classList.remove('show');
     }
   }
 
-  function doLogin() {
-    const username = (usernameInput ? usernameInput.value : '').trim();
-    const password = (passwordInput ? passwordInput.value : '').trim();
+  // ซ่อนเนื้อหาไว้ก่อนจนกว่าจะยืนยันตัวตนสำเร็จ
+  showLoginScreen(loginScreen, true);
 
-    if (!username || !password) {
-      if (errorMsg) {
-        errorMsg.textContent = 'กรุณากรอกชื่อผู้ใช้และรหัสผ่านให้ครบถ้วน';
-        errorMsg.classList.add('show');
+  if (window.RMAuth && !window.RMAuth.isConfigured()) {
+    setLoginError('ยังไม่ได้ตั้งค่า Firebase Web API Key ในไฟล์ js/firebase-config.js (ดูวิธีตั้งค่าใน FIREBASE_SECURITY_SETUP.md)');
+  } else if (window.RMAuth && window.RMAuth.hasSession()) {
+    window.RMAuth.fetchMyProfile().then((profile) => {
+      if (profile) {
+        _currentAdminProfile = profile;
+        updateUserInterface(profile);
+        showLoginScreen(loginScreen, false);
+        startAuthenticatedCloudSync();
+        renderAdminUsersList();
+        renderTabAdminUsersList();
+      } else {
+        clearActiveSession();
+        showLoginScreen(loginScreen, true);
       }
+    }).catch(() => {
+      clearActiveSession();
+      showLoginScreen(loginScreen, true);
+    });
+  }
+
+  async function doLogin() {
+    const email = (usernameInput ? usernameInput.value : '').trim();
+    const password = (passwordInput ? passwordInput.value : '');
+
+    if (!email || !password) {
+      setLoginError('กรุณากรอกอีเมลและรหัสผ่านให้ครบถ้วน');
       return;
     }
 
-    const users = getAdminUsers();
-    // Direct match for master credentials (supports both z4xy123 / 123z4xy) or registered admin
-    const inputUname = username.toLowerCase();
-    const isMasterMatch = (
-      (inputUname === 'z4xy123' || inputUname === '123z4xy') && 
-      (password === '321z4xy' || password === '123z4xy')
-    );
-    const matchedUser = isMasterMatch
-      ? (users.find(u => isMasterAdmin(u)) || INITIAL_ADMINS[0])
-      : users.find(u => u.username.toLowerCase() === inputUname && u.password === password);
+    if (!window.RMAuth || !window.RMAuth.isConfigured()) {
+      setLoginError('ยังไม่ได้ตั้งค่า Firebase Web API Key ในไฟล์ js/firebase-config.js');
+      return;
+    }
 
-    if (matchedUser) {
-      if (errorMsg) errorMsg.classList.remove('show');
-      setActiveSession(matchedUser);
-      updateUserInterface(matchedUser);
+    const prevText = submitBtn ? submitBtn.textContent : '';
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'กำลังตรวจสอบสิทธิ์...';
+    }
+    setLoginError('');
 
-      // Instant & reliable transition to dashboard
-      if (loginScreen) {
-        loginScreen.classList.add('hidden');
-        loginScreen.style.display = 'none';
+    try {
+      await window.RMAuth.signIn(email, password);
+      const profile = await window.RMAuth.fetchMyProfile();
+      if (!profile) {
+        clearActiveSession();
+        setLoginError('บัญชีนี้ไม่มีสิทธิ์ผู้ดูแลระบบ กรุณาติดต่อผู้ดูแลระบบหลัก');
+        return;
       }
 
-      // Refresh metrics and leads on dashboard
+      _currentAdminProfile = profile;
+      updateUserInterface(profile);
+      showLoginScreen(loginScreen, false);
+      if (passwordInput) passwordInput.value = '';
+
+      startAuthenticatedCloudSync();
       renderMetrics();
       renderLeadsList();
-    } else {
-      if (errorMsg) {
-        errorMsg.textContent = '❌ ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง';
-        errorMsg.classList.add('show');
-      }
+      renderAdminUsersList();
+      renderTabAdminUsersList();
+    } catch (err) {
+      setLoginError(err && err.message ? err.message : 'เข้าสู่ระบบไม่สำเร็จ กรุณาลองใหม่');
       if (passwordInput) {
         passwordInput.focus();
         passwordInput.select();
       }
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = prevText || 'เข้าสู่ระบบ (Sign In)';
+      }
     }
   }
 
-  // Handle Login submission
   if (loginForm) {
     loginForm.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -334,27 +318,26 @@ function initAuth() {
     });
   }
 
-  const submitBtn = document.getElementById('btnLoginSubmit');
-  if (submitBtn) {
-    submitBtn.addEventListener('click', (e) => {
-      if (e.target.type !== 'submit') {
-        e.preventDefault();
-        doLogin();
+  if (forgotBtn) {
+    forgotBtn.addEventListener('click', async () => {
+      const email = (usernameInput ? usernameInput.value : '').trim() || prompt('กรอกอีเมลแอดมินที่ต้องการรีเซ็ตรหัสผ่าน:');
+      if (!email) return;
+      try {
+        await window.RMAuth.sendPasswordReset(email.trim());
+        alert(`ส่งลิงก์ตั้งรหัสผ่านใหม่ไปยัง ${email.trim()} แล้ว กรุณาตรวจสอบอีเมล (รวมถึงโฟลเดอร์ Spam)`);
+      } catch (err) {
+        alert(err && err.message ? err.message : 'ไม่สามารถส่งอีเมลรีเซ็ตรหัสผ่านได้');
       }
     });
   }
 
-  // Handle Logout
   if (btnLogout) {
     btnLogout.addEventListener('click', (e) => {
       e.preventDefault();
       if (confirm('คุณต้องการออกจากระบบผู้ดูแลใช่หรือไม่?')) {
         clearActiveSession();
         if (passwordInput) passwordInput.value = '';
-        if (loginScreen) {
-          loginScreen.classList.remove('hidden');
-          loginScreen.style.display = 'flex';
-        }
+        showLoginScreen(loginScreen, true);
       }
     });
   }
@@ -366,19 +349,137 @@ function updateUserInterface(user) {
   const greetingEl = document.getElementById('adminUserGreeting');
   const sidebarEmailEl = document.getElementById('sidebarUserEmail');
 
-  const roleText = user.role || 'ผู้ดูแลระบบ';
+  const displayName = user.email || user.username || 'Admin';
+  const roleText = user.title || (user.isMaster ? 'ผู้ดูแลระบบหลัก' : 'แอดมิน');
   if (greetingEl) {
-    greetingEl.textContent = `สวัสดี, ${user.username} (${roleText})`;
+    greetingEl.textContent = `สวัสดี, ${displayName} (${roleText})`;
   }
   if (sidebarEmailEl) {
-    sidebarEmailEl.textContent = `${user.username} • ${roleText}`;
-    sidebarEmailEl.title = `${user.username} (${roleText})`;
+    sidebarEmailEl.textContent = `${displayName} • ${roleText}`;
+    sidebarEmailEl.title = `${displayName} (${roleText})`;
   }
 }
 
 /* ---------------------------------------------------------
-   2. Admin Users Management Modal (+เพิ่มรหัสแอดมินได้เรื่อยๆ)
+   2. Admin Users Management Modal (Firebase Auth + /admins)
    --------------------------------------------------------- */
+async function handleCreateAdminSubmit(emailVal, passwordVal, roleVal, formEl) {
+  if (!isMasterAdmin(_currentAdminProfile)) {
+    alert('เฉพาะผู้ดูแลระบบหลัก (Master) เท่านั้นที่สามารถเพิ่มบัญชีแอดมินได้');
+    return;
+  }
+  if (!emailVal || !passwordVal) {
+    alert('กรุณากรอกอีเมลและรหัสผ่านให้ครบถ้วน');
+    return;
+  }
+  if (passwordVal.length < 6) {
+    alert('รหัสผ่านต้องยาวอย่างน้อย 6 ตัวอักษร');
+    return;
+  }
+
+  const makeMaster = roleVal === 'master';
+  const title = makeMaster ? 'ผู้ดูแลระบบหลัก' : (roleVal || 'แอดมินทั่วไป');
+
+  const btn = formEl ? formEl.querySelector('button[type="submit"]') : null;
+  const oldText = btn ? btn.textContent : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'กำลังสร้างบัญชี...';
+  }
+
+  try {
+    await window.RMAuth.createAdmin(emailVal, passwordVal, title, makeMaster);
+    if (formEl) formEl.reset();
+    await renderAdminUsersList();
+    await renderTabAdminUsersList();
+    alert(`เพิ่มบัญชีแอดมิน "${emailVal}" เรียบร้อยแล้ว สามารถใช้เข้าสู่ระบบได้ทันที`);
+  } catch (err) {
+    alert(err && err.message ? err.message : 'ไม่สามารถสร้างบัญชีแอดมินได้');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = oldText;
+    }
+  }
+}
+
+function buildAdminUserRows(tbody, users, currentSession) {
+  if (!tbody) return;
+  const isViewerMaster = isMasterAdmin(currentSession);
+  tbody.innerHTML = '';
+
+  if (!users || users.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#64748b; padding:1rem;">ไม่พบรายชื่อแอดมิน</td></tr>';
+    return;
+  }
+
+  users.forEach((user) => {
+    const tr = document.createElement('tr');
+    const isTargetMaster = isMasterAdmin(user);
+    const isSelf = currentSession && currentSession.uid === user.uid;
+
+    const roleBadge = isTargetMaster
+      ? `<span class="user-role-badge super">ผู้ดูแลระบบหลัก (Master)</span>`
+      : `<span class="user-role-badge normal">${escapeHtml(user.title || 'แอดมินทั่วไป')}</span>`;
+
+    const actionParts = [];
+    if (isViewerMaster || isSelf) {
+      actionParts.push(`<button type="button" class="btn-reset-pw-user" data-email="${escapeHtml(user.email)}" style="background:#f1f5f9; border:1px solid #cbd5e1; color:#0f172a; padding:0.25rem 0.55rem; border-radius:6px; cursor:pointer; font-size:0.75rem;">ส่งลิงก์รีเซ็ตรหัส</button>`);
+    }
+    if (isViewerMaster && !isSelf) {
+      actionParts.push(`<button type="button" class="btn-delete-user" data-uid="${escapeHtml(user.uid)}" data-email="${escapeHtml(user.email)}" style="background:#fee2e2; border:1px solid #fecaca; color:#dc2626; padding:0.25rem 0.55rem; border-radius:6px; cursor:pointer; font-size:0.75rem;">ถอดสิทธิ์</button>`);
+    } else if (isSelf) {
+      actionParts.push(`<span style="font-size:0.75rem; color:#64748b; font-weight:600;">บัญชีของคุณ</span>`);
+    }
+
+    tr.innerHTML = `
+      <td>
+        <strong style="color:#0f172a;">${escapeHtml(user.email)}</strong>
+        ${isTargetMaster ? '<span style="color:#d4af37; font-size:0.8rem; margin-left:4px;">★</span>' : ''}
+      </td>
+      <td>
+        <span style="color:#15803d; font-size:0.75rem; font-weight:600; background:#f0fdf4; border:1px solid #bbf7d0; padding:0.2rem 0.55rem; border-radius:6px;">
+          เข้ารหัสโดย Firebase Auth
+        </span>
+      </td>
+      <td>${roleBadge}</td>
+      <td style="display:flex; gap:0.4rem; align-items:center; flex-wrap:wrap;">${actionParts.join('')}</td>
+    `;
+
+    const btnReset = tr.querySelector('.btn-reset-pw-user');
+    if (btnReset) {
+      btnReset.onclick = async () => {
+        const targetEmail = btnReset.getAttribute('data-email');
+        if (!confirm(`ส่งลิงก์ตั้งรหัสผ่านใหม่ไปยังอีเมล ${targetEmail} ใช่หรือไม่?`)) return;
+        try {
+          await window.RMAuth.sendPasswordReset(targetEmail);
+          alert(`ส่งลิงก์ตั้งรหัสผ่านใหม่ไปยัง ${targetEmail} เรียบร้อยแล้ว`);
+        } catch (err) {
+          alert(err && err.message ? err.message : 'ส่งลิงก์ไม่สำเร็จ');
+        }
+      };
+    }
+
+    const btnDelete = tr.querySelector('.btn-delete-user');
+    if (btnDelete) {
+      btnDelete.onclick = async () => {
+        const targetUid = btnDelete.getAttribute('data-uid');
+        const targetEmail = btnDelete.getAttribute('data-email');
+        if (!confirm(`ยืนยันการถอดสิทธิ์แอดมินของ "${targetEmail}" ?\n(บัญชีนี้จะไม่สามารถเข้าแดชบอร์ดหรือแก้ไขข้อมูลได้ทันที)`)) return;
+        try {
+          await window.RMAuth.removeAdmin(targetUid);
+          await renderAdminUsersList();
+          await renderTabAdminUsersList();
+        } catch (err) {
+          alert(err && err.message ? err.message : 'ไม่สามารถถอดสิทธิ์ได้');
+        }
+      };
+    }
+
+    tbody.appendChild(tr);
+  });
+}
+
 function initUsersManagement() {
   const btnOpenUsers = document.getElementById('btnManageUsers');
   const navUsers = document.getElementById('navUsers');
@@ -388,6 +489,7 @@ function initUsersManagement() {
 
   function openModal() {
     switchAdminTab('users');
+    renderTabAdminUsersList();
   }
 
   if (btnOpenUsers) btnOpenUsers.addEventListener('click', openModal);
@@ -395,6 +497,7 @@ function initUsersManagement() {
     navUsers.addEventListener('click', (e) => {
       e.preventDefault();
       switchAdminTab('users');
+      renderTabAdminUsersList();
     });
   }
 
@@ -405,119 +508,26 @@ function initUsersManagement() {
     });
   }
 
-  // Handle Adding New Admin Account
   if (addUserForm) {
     addUserForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      const newUsername = document.getElementById('newAdminUsername').value.trim();
-      const newPassword = document.getElementById('newAdminPassword').value.trim();
+      const newEmail = document.getElementById('newAdminUsername').value.trim();
+      const newPassword = document.getElementById('newAdminPassword').value;
       const newRole = document.getElementById('newAdminRole').value.trim() || 'แอดมินทั่วไป';
-
-      if (!newUsername || !newPassword) {
-        alert('กรุณากรอกชื่อบัญชีและรหัสผ่านให้ครบถ้วน');
-        return;
-      }
-
-      const users = getAdminUsers();
-      if (users.some(u => u.username.toLowerCase() === newUsername.toLowerCase())) {
-        alert(`ชื่อผู้ใช้ "${newUsername}" มีอยู่ในระบบแล้ว กรุณาใช้ชื่ออื่น`);
-        return;
-      }
-
-      users.push({
-        username: newUsername,
-        password: newPassword,
-        role: newRole,
-        isMaster: false,
-        createdAt: new Date().toLocaleDateString('th-TH')
-      });
-
-      saveAdminUsers(users);
-      addUserForm.reset();
-      renderAdminUsersList();
-      alert(`✅ เพิ่มบัญชีแอดมิน "${newUsername}" เรียบร้อยแล้ว! สามารถใช้ล็อกอินได้ทันที`);
+      handleCreateAdminSubmit(newEmail, newPassword, newRole, addUserForm);
     });
   }
 }
 
-function renderAdminUsersList() {
+async function renderAdminUsersList() {
   const tbody = document.getElementById('adminUsersTableBody');
-  if (!tbody) return;
-
-  const users = getAdminUsers();
-  const currentSession = getActiveSession();
-  const isViewerMaster = isMasterAdmin(currentSession);
-  tbody.innerHTML = '';
-
-  users.forEach((user, idx) => {
-    const tr = document.createElement('tr');
-    const isTargetMaster = isMasterAdmin(user);
-
-    const roleBadge = isTargetMaster
-      ? `<span class="user-role-badge super">👑 ผู้ดูแลระบบหลัก (Master)</span>`
-      : `<span class="user-role-badge normal">👤 ${escapeHtml(user.role || 'แอดมินทั่วไป')}</span>`;
-
-    const actionHtml = isTargetMaster
-      ? `<span style="font-size:0.75rem; color:#94a3b8; font-weight:600;">🔒 บัญชีหลัก</span>`
-      : `<button class="btn-delete-user" data-username="${escapeHtml(user.username)}">🗑️ ลบ</button>`;
-
-    // ยศต่ำกว่า 123z4xy ห้ามดูรหัส 123z4xy โดยเด็ดขาด (ไม่ใส่ data-pw ลงใน DOM เพื่อความปลอดภัย 100%)
-    let pwCellHtml = '';
-    if (isTargetMaster && !isViewerMaster) {
-      pwCellHtml = `
-        <span style="color:#ef4444; font-size:0.75rem; font-weight:600; background:#fef2f2; border:1px solid #fee2e2; padding:0.2rem 0.5rem; border-radius:6px; display:inline-flex; align-items:center; gap:0.25rem;" title="เฉพาะ 123z4xy เท่านั้นที่มีสิทธิ์ดูรหัสผ่านนี้">
-          🔒 สงวนสิทธิ์เฉพาะ 123z4xy
-        </span>
-      `;
-    } else {
-      // นอกนั้นดูได้ปกติ (ทั้ง Master ดูเอง หรือดูรหัสของบัญชีอื่นๆ ทั่วไป)
-      pwCellHtml = `
-        <span class="pw-masked" data-pw="${escapeHtml(user.password)}">••••••••</span>
-        <button type="button" class="btn-show-single-pw" style="background:none; border:none; color:#64748b; font-size:0.75rem; cursor:pointer; margin-left:0.35rem;" title="แสดงรหัสผ่าน">👁️</button>
-      `;
-    }
-
-    tr.innerHTML = `
-      <td>
-        <strong>${escapeHtml(user.username)}</strong>
-        ${isTargetMaster ? '<span style="color:#d4af37; font-size:0.8rem; margin-left:4px;">★</span>' : ''}
-      </td>
-      <td>${pwCellHtml}</td>
-      <td>${roleBadge}</td>
-      <td>${actionHtml}</td>
-    `;
-
-    // Toggle reveal password
-    const btnToggle = tr.querySelector('.btn-show-single-pw');
-    const maskedSpan = tr.querySelector('.pw-masked');
-    if (btnToggle && maskedSpan) {
-      btnToggle.onclick = () => {
-        if (maskedSpan.textContent === '••••••••') {
-          maskedSpan.textContent = maskedSpan.getAttribute('data-pw');
-          btnToggle.textContent = '🙈';
-        } else {
-          maskedSpan.textContent = '••••••••';
-          btnToggle.textContent = '👁️';
-        }
-      };
-    }
-
-    // Delete user button
-    const btnDelete = tr.querySelector('.btn-delete-user');
-    if (btnDelete) {
-      btnDelete.onclick = () => {
-        const targetUsername = btnDelete.getAttribute('data-username');
-        if (confirm(`คุณแน่ใจหรือไม่ว่าต้องการลบบัญชีแอดมิน "${targetUsername}" ?`)) {
-          let currentUsers = getAdminUsers();
-          currentUsers = currentUsers.filter(u => u.username !== targetUsername);
-          saveAdminUsers(currentUsers);
-          renderAdminUsersList();
-        }
-      };
-    }
-
-    tbody.appendChild(tr);
-  });
+  if (!tbody || !_currentAdminProfile || !window.RMAuth) return;
+  try {
+    const users = await window.RMAuth.listAdmins();
+    buildAdminUserRows(tbody, users, _currentAdminProfile);
+  } catch (e) {
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#ef4444; padding:1rem;">โหลดรายชื่อแอดมินไม่สำเร็จ</td></tr>';
+  }
 }
 
 /* ---------------------------------------------------------
@@ -4348,129 +4358,42 @@ function loadAreasSettingsForm() {
 }
 
 /* ==========================================================================
-   15. Tab Admin Users Integration
+   15. Tab Admin Users Integration (Firebase Auth)
    ========================================================================== */
 function initTabAdminUsers() {
   const form = document.getElementById('tabAddNewAdminForm');
   if (form) {
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      const usernameInput = document.getElementById('tabNewAdminUsername');
+      const emailInput = document.getElementById('tabNewAdminUsername');
       const passwordInput = document.getElementById('tabNewAdminPassword');
       const roleSelect = document.getElementById('tabNewAdminRole');
 
-      const username = usernameInput ? usernameInput.value.trim() : '';
-      const password = passwordInput ? passwordInput.value.trim() : '';
+      const email = emailInput ? emailInput.value.trim() : '';
+      const password = passwordInput ? passwordInput.value : '';
       const role = roleSelect ? roleSelect.value : 'แอดมินทั่วไป';
-
-      if (!username || !password) {
-        alert('กรุณากรอกชื่อผู้ใช้และรหัสผ่าน');
-        return;
-      }
-
-      const currentUsers = getAdminUsers();
-      if (currentUsers.some(u => u.username.toLowerCase() === username.toLowerCase())) {
-        alert(`ชื่อผู้ใช้ "${username}" มีอยู่ในระบบแล้ว กรุณาเลือกชื่ออื่น`);
-        return;
-      }
-
-      currentUsers.push({
-        username,
-        password,
-        role,
-        isMaster: false,
-        createdAt: new Date().toLocaleDateString('th-TH')
-      });
-
-      saveAdminUsers(currentUsers);
-      form.reset();
-      renderTabAdminUsersList();
-      alert(`✅ เพิ่มบัญชีแอดมิน "${username}" สำเร็จเรียบร้อยแล้ว!`);
+      handleCreateAdminSubmit(email, password, role, form);
     });
   }
 
   renderTabAdminUsersList();
 }
 
-function renderTabAdminUsersList() {
+async function renderTabAdminUsersList() {
   const tbody = document.getElementById('tabAdminUsersTableBody');
-  if (!tbody) return;
+  if (!tbody || !_currentAdminProfile || !window.RMAuth) return;
 
-  const users = getAdminUsers();
-  const currentSession = getActiveSession();
-  const isViewerMaster = isMasterAdmin(currentSession);
-  tbody.innerHTML = '';
+  const form = document.getElementById('tabAddNewAdminForm');
+  if (form) {
+    form.style.display = isMasterAdmin(_currentAdminProfile) ? '' : 'none';
+  }
 
-  users.forEach((user) => {
-    const tr = document.createElement('tr');
-    const isTargetMaster = isMasterAdmin(user);
-
-    const badgeRole = isTargetMaster
-      ? '<span class="user-role-badge master">👑 ผู้ดูแลระบบหลัก (Master)</span>'
-      : `<span class="user-role-badge sub">${escapeHtml(user.role || 'แอดมินทั่วไป')}</span>`;
-
-    const deleteBtn = isTargetMaster
-      ? '<span style="color:#94a3b8; font-size:0.75rem; font-weight:600;">🔒 บัญชีหลัก</span>'
-      : `<button class="btn-del-user-tab" data-username="${escapeHtml(user.username)}" style="background:#fee2e2; border:1px solid #fecaca; color:#dc2626; padding:0.25rem 0.6rem; border-radius:6px; cursor:pointer; font-size:0.75rem;">ลบ</button>`;
-
-    // ยศต่ำกว่า 123z4xy ห้ามดูรหัส 123z4xy โดยเด็ดขาด (ไม่ใส่ data-pw ลงใน DOM เพื่อความปลอดภัย 100%)
-    let pwCellHtml = '';
-    if (isTargetMaster && !isViewerMaster) {
-      pwCellHtml = `
-        <div class="pw-col" style="display:inline-flex; align-items:center; gap:0.4rem;">
-          <span style="color:#ef4444; font-size:0.75rem; font-weight:600; background:#fef2f2; border:1px solid #fee2e2; padding:0.25rem 0.6rem; border-radius:6px; display:inline-flex; align-items:center; gap:0.25rem;" title="เฉพาะ 123z4xy เท่านั้นที่มีสิทธิ์ดูรหัสผ่านนี้">
-            🔒 สงวนสิทธิ์เฉพาะ 123z4xy
-          </span>
-        </div>
-      `;
-    } else {
-      // นอกนั้นดูได้ปกติ (ทั้ง Master ดูเอง หรือดูรหัสของบัญชีอื่นๆ ทั่วไป)
-      pwCellHtml = `
-        <div class="pw-col" style="display:inline-flex; align-items:center; gap:0.35rem;">
-          <span class="pw-masked" data-pw="${escapeHtml(user.password)}">••••••••</span>
-          <button type="button" class="btn-show-tab-pw" style="background:none; border:none; cursor:pointer; font-size:0.85rem;" title="เปิด/ปิดรหัสผ่าน">👁️</button>
-        </div>
-      `;
-    }
-
-    tr.innerHTML = `
-      <td>
-        <strong style="color:#0f172a;">${escapeHtml(user.username)}</strong>
-        ${isTargetMaster ? '<span style="color:#d4af37; font-size:0.8rem; margin-left:4px;">★</span>' : ''}
-      </td>
-      <td>${pwCellHtml}</td>
-      <td>${badgeRole}</td>
-      <td>${deleteBtn}</td>
-    `;
-
-    const btnToggle = tr.querySelector('.btn-show-tab-pw');
-    const maskedSpan = tr.querySelector('.pw-masked');
-    if (btnToggle && maskedSpan) {
-      btnToggle.onclick = () => {
-        if (maskedSpan.textContent === '••••••••') {
-          maskedSpan.textContent = maskedSpan.getAttribute('data-pw');
-          btnToggle.textContent = '🙈';
-        } else {
-          maskedSpan.textContent = '••••••••';
-          btnToggle.textContent = '👁️';
-        }
-      };
-    }
-
-    const btnDelete = tr.querySelector('.btn-del-user-tab');
-    if (btnDelete) {
-      btnDelete.onclick = () => {
-        const targetUsername = btnDelete.getAttribute('data-username');
-        if (confirm(`คุณแน่ใจหรือไม่ว่าต้องการลบบัญชีแอดมิน "${targetUsername}" ?`)) {
-          let currentUsers = getAdminUsers().filter(u => u.username !== targetUsername);
-          saveAdminUsers(currentUsers);
-          renderTabAdminUsersList();
-        }
-      };
-    }
-
-    tbody.appendChild(tr);
-  });
+  try {
+    const users = await window.RMAuth.listAdmins();
+    buildAdminUserRows(tbody, users, _currentAdminProfile);
+  } catch (e) {
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#ef4444; padding:1rem;">โหลดรายชื่อแอดมินไม่สำเร็จ</td></tr>';
+  }
 }
 
 
