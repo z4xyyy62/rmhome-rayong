@@ -377,8 +377,8 @@ async function handleCreateAdminSubmit(emailVal, passwordVal, roleVal, formEl) {
     return;
   }
 
-  const makeMaster = roleVal === 'master';
-  const title = makeMaster ? 'ผู้ดูแลระบบหลัก' : (roleVal || 'แอดมินทั่วไป');
+  const makeMaster = false;
+  const title = roleVal || 'แอดมินทั่วไป';
 
   const btn = formEl ? formEl.querySelector('button[type="submit"]') : null;
   const oldText = btn ? btn.textContent : '';

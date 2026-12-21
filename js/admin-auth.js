@@ -227,8 +227,8 @@
         .sort((a, b) => (a.isMaster === b.isMaster ? a.email.localeCompare(b.email) : (a.isMaster ? -1 : 1)));
     },
 
-    // สร้างบัญชีแอดมินใหม่ (เฉพาะ Master — บังคับโดย Firebase Rules)
-    async createAdmin(email, password, title, makeMaster) {
+    // สร้างบัญชีแอดมินใหม่ (เฉพาะ Master — บังคับโดย Firebase Rules, แอดมินใหม่ทุกคนจะได้สิทธิ์ 'admin' เท่านั้น)
+    async createAdmin(email, password, title) {
       if (!isConfigured()) throw toError('API_KEY_INVALID');
       const cleanEmail = String(email || '').trim().toLowerCase();
       const d = await postJson(`${ID_BASE}/accounts:signUp?key=${encodeURIComponent(API_KEY)}`, {
@@ -240,8 +240,8 @@
       await dbRequest(`admins/${encodeURIComponent(uid)}.json`, 'PUT', {
         email: cleanEmail,
         name: cleanEmail.split('@')[0],
-        role: makeMaster ? 'master' : 'admin',
-        title: String(title || (makeMaster ? 'ผู้ดูแลระบบหลัก' : 'แอดมินทั่วไป')).slice(0, 60),
+        role: 'admin',
+        title: String(title || 'แอดมินทั่วไป').slice(0, 60),
         createdAt: new Date().toISOString()
       });
       return uid;
