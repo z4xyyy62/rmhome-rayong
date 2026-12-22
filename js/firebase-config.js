@@ -7,5 +7,5 @@
 window.RM_FIREBASE_CONFIG = {
   apiKey: 'AIzaSyDcUGbCmegGNa03bqBR6czyNA1R8bl25KA',
   databaseURL: 'https://rmhome-35591-default-rtdb.asia-southeast1.firebasedatabase.app',
-  lineWebhookUrl: 'https://script.google.com/macros/s/AKfycbw46EkGXCDTaYZov226NDoOuk0YSP5My_ZOwKnjXFVvTENDVpZjblC1oE07qrHY42YTtQ/exec'
+  lineWebhookUrl: 'https://script.google.com/macros/s/AKfycbw46EkGXCDTaYZov226NDoOuk0YSP5My_ZOwKnjXFVVtENDVpZjblC1oE07qrHY42YTtQ/exec'
 };
