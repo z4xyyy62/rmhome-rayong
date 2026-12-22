@@ -881,7 +881,8 @@ function openLeadDetail(lead) {
           if (typeof renderLeadsTabList === 'function') renderLeadsTabList();
         }
       }
-      window.location.href = `tel:${lead.phone}`;
+      const safeTel = String(lead.phone || '').replace(/[^0-9+]/g, '');
+      if (safeTel) window.location.href = `tel:${safeTel}`;
     };
   }
 
