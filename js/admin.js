@@ -670,8 +670,8 @@ function renderLeadsList() {
       container.innerHTML = `
         <div class="empty-leads-notice">
           <div class="empty-icon">📭</div>
-          <h4>ลบข้อมูลเก่าเรียบร้อย พร้อมรับรายงานตัวใหม่</h4>
-          <p>ระบบอยู่ในสถานะ Standby พร้อมรับรายงานจริง เมื่อมีลูกค้ากรอกแบบฟอร์มหน้าเว็บไซต์ รายงานจะบันทึกและแสดงที่นี่ทันทีแบบอัตโนมัติ</p>
+          <h4>ยังไม่มีรายการติดต่อจากลูกค้า</h4>
+          <p>เมื่อมีลูกค้ากรอกแบบฟอร์มหน้าเว็บไซต์ ข้อมูลจะบันทึกและแสดงที่นี่ทันทีแบบเรียลไทม์</p>
           <button class="btn-action-outline" id="btnQuickTestLead" style="margin-top:0.4rem; font-size:0.8rem; padding:0.4rem 0.9rem;">
             + ทดลองส่งข้อมูลจำลอง 1 รายการ
           </button>
@@ -1018,14 +1018,14 @@ function initActionButtons() {
   const clearOldDataBtn = document.getElementById('btnClearOldData');
   if (clearOldDataBtn) {
     clearOldDataBtn.addEventListener('click', () => {
-      if (confirm('คุณต้องการลบข้อมูล Leads เก่าทั้งหมด และรีเซ็ตตัวเลขเป็น 0 ใช่หรือไม่?\n\n(เพื่อเตรียมพร้อมรับ Deploy รายงานตัวใหม่จากหน้าเว็บ)')) {
+      if (confirm('คุณต้องการลบข้อมูล Leads ทั้งหมด และรีเซ็ตสถิติผู้เข้าชมเป็น 0 ใช่หรือไม่?')) {
         localStorage.setItem('rm_leads', '[]');
         localStorage.setItem('rm_page_views', '0');
         localStorage.setItem('rm_sessions', '0');
         renderMetrics();
         renderLeadsList();
         if (typeof renderLeadsTabList === 'function') renderLeadsTabList();
-        alert('✅ ลบข้อมูลเก่าในแดชบอร์ดออกเรียบร้อยแล้ว!\n\nแดชบอร์ดอยู่ในสถานะ Standby พร้อมรับรายงานตัวใหม่ทันที');
+        alert('ล้างข้อมูลในแดชบอร์ดเรียบร้อยแล้ว');
       }
     });
   }
