@@ -174,14 +174,21 @@
       const pushIds = Object.keys(inboxObj);
       if (pushIds.length === 0) return false;
 
+      // อ่านรายการหลักล่าสุดจาก Firebase โดยตรง (ไม่พึ่ง localStorage อย่างเดียว กันชนกันเมื่อเปิดหลายแท็บ)
       let existing = [];
-      try {
-        const raw = originalGetItem(targetKey);
-        if (raw) existing = JSON.parse(raw) || [];
-      } catch (e) {
-        existing = [];
+      const cloudRes = await fetchSingleKey(baseUrl, targetKey, token);
+      if (cloudRes.status === 'ok' && cloudRes.value !== null && cloudRes.value !== undefined) {
+        const decoded = decodeFromCloud(cloudRes.value);
+        if (Array.isArray(decoded)) existing = decoded;
+      } else {
+        try {
+          const raw = originalGetItem(targetKey);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) existing = parsed;
+          }
+        } catch (e) {}
       }
-      if (!Array.isArray(existing)) existing = [];
 
       const existingIds = new Set(existing.map(item => item && item.id).filter(Boolean));
       const newItems = [];
@@ -195,23 +202,28 @@
         newItems.push({ ...entry, id: itemId });
       });
 
+      let savedOk = true;
       if (newItems.length > 0) {
         newItems.sort((a, b) => Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0));
         const merged = newItems.concat(existing);
-        try {
-          originalSetItem(targetKey, JSON.stringify(merged));
-        } catch (e) {}
-        await CloudSync.saveItem(targetKey, merged);
+        savedOk = await CloudSync.saveItem(targetKey, merged);
+        if (savedOk) {
+          try {
+            originalSetItem(targetKey, JSON.stringify(merged));
+          } catch (e) {}
+        }
       }
 
-      // ลบรายการที่ย้ายแล้วออกจาก inbox
-      await Promise.all(pushIds.map(pid =>
-        fetch(appendQuery(`${baseUrl}/${inboxPath}/${encodeURIComponent(pid)}.json`, { auth: token }), {
-          method: 'DELETE'
-        }).catch(() => {})
-      ));
+      // ลบออกจาก inbox เฉพาะเมื่อบันทึกลงรายการหลักบน Cloud สำเร็จแล้วเท่านั้น
+      if (savedOk) {
+        await Promise.all(pushIds.map(pid =>
+          fetch(appendQuery(`${baseUrl}/${inboxPath}/${encodeURIComponent(pid)}.json`, { auth: token }), {
+            method: 'DELETE'
+          }).catch(() => {})
+        ));
+      }
 
-      return newItems.length > 0;
+      return savedOk && newItems.length > 0;
     } catch (e) {
       return false;
     }

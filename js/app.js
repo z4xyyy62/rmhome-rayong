@@ -1423,13 +1423,17 @@ function initContactForm() {
 
     // ส่งเข้า Cloud Inbox และแจ้งเตือน LINE พร้อมกันทันที (ไม่มีดีเลย์ปลอม)
     sendLineWebhookNotification(leadData);
-    await saveLeadToLocalStorage(leadData);
+    const sentOk = await saveLeadToLocalStorage(leadData);
 
     submitBtn.textContent = originalText;
     submitBtn.disabled = false;
-    form.reset();
 
-    showToast(`ขอบคุณคุณ ${name} ทีมวิศวกร RMHome ระยอง ได้รับข้อมูลแล้ว และจะติดต่อกลับที่ ${phone} ภายใน 24 ชม.`);
+    if (sentOk) {
+      form.reset();
+      showToast(`ขอบคุณคุณ ${name} ทีมวิศวกร RMHome ระยอง ได้รับข้อมูลแล้ว และจะติดต่อกลับที่ ${phone} ภายใน 24 ชม.`);
+    } else {
+      showToast('ส่งข้อมูลไม่สำเร็จ กรุณาลองใหม่อีกครั้ง หรือติดต่อผ่าน LINE / โทร 091-299-8797');
+    }
   });
 }
 
@@ -1446,26 +1450,18 @@ function formatLeadDateTime(d = new Date()) {
 
 async function saveLeadToLocalStorage(newLead) {
   try {
-    let leads = [];
-    const raw = localStorage.getItem('rm_leads');
-    if (raw) {
-      try {
-        leads = JSON.parse(raw) || [];
-      } catch (e) {
-        leads = [];
-      }
-    }
     const now = new Date();
-    newLead.id = 'lead_' + now.getTime();
+    newLead.id = 'lead_' + now.getTime() + '_' + Math.random().toString(36).slice(2, 6);
     newLead.time = formatLeadDateTime(now);
     newLead.createdAt = now.toISOString();
-    leads.unshift(newLead);
-    localStorage.setItem('rm_leads', JSON.stringify(leads));
+
     if (window.CloudSync && window.CloudSync.isConnected() && typeof window.CloudSync.submitPublicLead === 'function') {
-      await window.CloudSync.submitPublicLead(newLead);
+      return await window.CloudSync.submitPublicLead(newLead);
     }
+    return false;
   } catch (err) {
     console.error('Error saving lead:', err);
+    return false;
   }
 }
 

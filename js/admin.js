@@ -149,26 +149,9 @@ function purgeLegacyDummyData() {
   try {
     const isCleaned = localStorage.getItem('rm_deploy_clean_v2');
     if (!isCleaned) {
-      // ตั้งค่าเริ่มต้นตัวนับเฉพาะเครื่องใหม่ (ห้ามลบ rm_leads เพื่อป้องกันข้อมูลลูกค้าหายข้ามเครื่อง)
       if (!localStorage.getItem('rm_page_views')) localStorage.setItem('rm_page_views', '0');
       if (!localStorage.getItem('rm_sessions')) localStorage.setItem('rm_sessions', '0');
       localStorage.setItem('rm_deploy_clean_v2', 'true');
-    } else {
-      // Remove any leftover test items with QA/dummy names or dummy phone numbers
-      const raw = localStorage.getItem('rm_leads');
-      if (raw) {
-        let leads = JSON.parse(raw);
-        if (Array.isArray(leads)) {
-          const filtered = leads.filter(l => {
-            const name = (l.name || '').toLowerCase();
-            const phone = (l.phone || '');
-            return !(name.includes('qa') || name === 'test' || phone === '0899999999' || phone === '0999999999');
-          });
-          if (filtered.length !== leads.length) {
-            localStorage.setItem('rm_leads', JSON.stringify(filtered));
-          }
-        }
-      }
     }
   } catch (e) {
     console.error('Error purging legacy data:', e);
