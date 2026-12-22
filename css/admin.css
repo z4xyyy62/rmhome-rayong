@@ -2826,5 +2826,88 @@ body {
     width: 100%;
     text-align: center;
   }
+
+  /* Strict Mobile Overflow Lock (Fix iOS Safari zoom-out / clipped sidebar) */
+  html,
+  body {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: clip !important;
+  }
+
+  .admin-sidebar,
+  .admin-main,
+  .admin-tab-pane,
+  .dashboard-widgets-grid,
+  .widget-card,
+  .cms-editor-card,
+  .deploy-readiness-banner {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .dashboard-widgets-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 1rem !important;
+  }
+
+  .widget-card {
+    padding: 1rem !important;
+    overflow: hidden !important;
+  }
+
+  .widget-header {
+    flex-wrap: wrap !important;
+    gap: 0.5rem !important;
+    align-items: flex-start !important;
+  }
+
+  .topic-status-row {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.55rem !important;
+    padding: 0.75rem !important;
+  }
+
+  .topic-col-left {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .topic-col-left > div {
+    min-width: 0 !important;
+    flex: 1 !important;
+  }
+
+  .topic-name,
+  .topic-desc {
+    white-space: normal !important;
+    word-break: break-word !important;
+  }
+
+  .topic-col-right {
+    width: 100% !important;
+    justify-content: flex-end !important;
+    flex-wrap: wrap !important;
+  }
+
+  .status-actions {
+    flex-direction: column !important;
+    gap: 0.5rem !important;
+    width: 100% !important;
+  }
+
+  .status-actions .btn-status-link {
+    width: 100% !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+  }
+
+  .lead-card-details,
+  .lead-card-actions {
+    flex-wrap: wrap !important;
+  }
 }
 
