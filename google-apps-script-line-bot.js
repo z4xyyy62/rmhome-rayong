@@ -222,31 +222,36 @@ function sendLineNotification(lead) {
   const isHouseSelect = lead.type === 'house_select';
   const isReview = lead.type === 'review';
 
+  let headerBg = '#0c262c';
   let badgeTag = 'NEW LEAD';
   let badgeColor = '#22c55e';
   let badgeTitle = 'มีลูกค้าติดต่อสร้างบ้านใหม่';
   let altText = badgeTitle + ' คุณ ' + lead.name + ' (' + lead.phone + ')';
 
   if (lead.isTest) {
+    headerBg = '#1e3a5f';
     badgeTag = 'TEST';
     badgeColor = '#38bdf8';
     badgeTitle = 'ทดสอบระบบแจ้งเตือน LINE';
     altText = badgeTitle + ' (' + lead.name + ')';
   } else if (isPriceCheck) {
+    headerBg = '#1e293b';
     badgeTag = 'PRICE CHECK';
     badgeColor = '#f59e0b';
     badgeTitle = 'มีลูกค้ากดเช็คราคาบ้าน';
     altText = badgeTitle + ' งบประเมิน ' + lead.budget;
   } else if (isHouseSelect) {
+    headerBg = '#2e1065';
     badgeTag = 'HOUSE SELECT';
-    badgeColor = '#a855f7';
+    badgeColor = '#c084fc';
     badgeTitle = 'มีลูกค้ากดเลือกแบบบ้าน';
     altText = badgeTitle + ': ' + lead.budget;
   } else if (isReview) {
-    badgeTag = 'NEW REVIEW';
-    badgeColor = '#d4af37';
+    headerBg = '#78350f';
+    badgeTag = 'รีวิวลูกค้า';
+    badgeColor = '#fde68a';
     badgeTitle = 'มีรีวิวใหม่จากลูกค้าหน้าเว็บ';
-    altText = badgeTitle + ' จากคุณ ' + lead.name;
+    altText = 'รีวิวใหม่ (' + lead.rating + '/5 ดาว) จากคุณ ' + lead.name;
   }
 
   const bodyContents = [];
@@ -323,7 +328,7 @@ function sendLineNotification(lead) {
       header: {
         type: 'box',
         layout: 'vertical',
-        backgroundColor: '#0c262c',
+        backgroundColor: headerBg,
         paddingAll: '18px',
         contents: [
           {

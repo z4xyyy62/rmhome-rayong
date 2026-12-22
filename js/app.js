@@ -1114,7 +1114,6 @@ function initHouseModal() {
     if (msgInput) {
       msgInput.value = `สนใจสร้างแบบบ้าน "${houseTitle}" ต้องการปรึกษาเรื่องแปลงที่ดินและขอรับสเปกวัสดุอย่างละเอียด`;
     }
-    notifyHouseSelected(houseTitle);
   };
 
   if (closeBtn) {
@@ -1365,9 +1364,6 @@ function initCalculator() {
         msgInput.value = `สนใจสร้างบ้านขนาดพื้นที่ประมาณ ${area} ตร.ม.${addonsSummary} งบประมาณประเมิน ${budgetText} ขอรับรายละเอียดและปรึกษาวิศวกร`;
       }
 
-      // แจ้งเตือน LINE ว่ามีลูกค้ากดเช็คราคาบ้าน (กันยิงซ้ำ 1 ครั้ง / 5 นาที ต่อเบราว์เซอร์)
-      notifyPriceCheck(area, budgetText, summaryParts.join(' | '));
-
       if (contactSection) contactSection.scrollIntoView({ behavior: 'smooth' });
     });
   }
@@ -1465,49 +1461,6 @@ async function saveLeadToLocalStorage(newLead) {
   }
 }
 
-const PRICE_CHECK_THROTTLE_MS = 5 * 60 * 1000;
-
-function notifyHouseSelected(houseTitle) {
-  const title = String(houseTitle || '').trim();
-  if (!title) return;
-  try {
-    const key = 'rm_house_select_notified_' + title;
-    const now = Date.now();
-    const last = parseInt(sessionStorage.getItem(key) || '0', 10) || 0;
-    if (now - last < PRICE_CHECK_THROTTLE_MS) return;
-    sessionStorage.setItem(key, String(now));
-  } catch (e) {}
-
-  sendLineWebhookNotification({
-    type: 'house_select',
-    name: 'ลูกค้ากำลังเลือกดูแบบบ้าน',
-    phone: '-',
-    location: '-',
-    budget: title,
-    message: `ลูกค้ากดเลือกแบบบ้าน "${title}" เพื่อขอปรึกษาสร้างบ้าน`,
-    time: formatLeadDateTime(new Date())
-  });
-}
-
-function notifyPriceCheck(area, budgetText, addonsText) {
-  try {
-    const now = Date.now();
-    const last = parseInt(sessionStorage.getItem('rm_price_check_notified_at') || '0', 10) || 0;
-    if (now - last < PRICE_CHECK_THROTTLE_MS) return;
-    sessionStorage.setItem('rm_price_check_notified_at', String(now));
-  } catch (e) {}
-
-  sendLineWebhookNotification({
-    type: 'price_check',
-    name: 'ลูกค้ายังไม่ได้กรอกชื่อ',
-    phone: '-',
-    location: '-',
-    budget: budgetText || 'ไม่ระบุ',
-    message: `กดเช็คราคาบ้าน พื้นที่ ${area} ตร.ม.` + (addonsText ? ` (${addonsText})` : ''),
-    time: formatLeadDateTime(new Date())
-  });
-}
-
 function sendLineWebhookNotification(lead) {
   try {
     const cfgUrl = (window.RM_FIREBASE_CONFIG && window.RM_FIREBASE_CONFIG.lineWebhookUrl) || '';
@@ -1516,17 +1469,25 @@ function sendLineWebhookNotification(lead) {
       return; // Webhook not configured
     }
 
-    const payload = {
-      type: lead.type || 'lead',
-      name: lead.name || 'ไม่ระบุชื่อ',
-      phone: lead.phone || 'ไม่ระบุเบอร์',
-      location: lead.location || 'ไม่ระบุทำเล',
-      budget: lead.budget || 'ตามประเมินหน้างาน',
-      rating: lead.rating || 5,
-      message: lead.message || 'สนใจสร้างบ้านกับ RMHome',
-      time: lead.time || formatLeadDateTime(new Date()),
-      isTest: lead.isTest === true
-    };
+    const isReview = lead.type === 'review';
+    const payload = isReview
+      ? {
+          type: 'review',
+          name: lead.name || 'ลูกค้า RMHome',
+          rating: lead.rating || 5,
+          message: lead.message || '',
+          time: lead.time || formatLeadDateTime(new Date())
+        }
+      : {
+          type: lead.type || 'lead',
+          name: lead.name || 'ไม่ระบุชื่อ',
+          phone: lead.phone || 'ไม่ระบุเบอร์',
+          location: lead.location || 'ไม่ระบุทำเล',
+          budget: lead.budget || 'ตามประเมินหน้างาน',
+          message: lead.message || 'สนใจสร้างบ้านกับ RMHome',
+          time: lead.time || formatLeadDateTime(new Date()),
+          isTest: lead.isTest === true
+        };
 
     fetch(webhookUrl, {
       method: 'POST',
